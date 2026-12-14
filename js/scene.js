@@ -1,7 +1,7 @@
 // Rummen i Sudsbury House. Varje rum målas per pixel i js/rooms/<id>.js (Cafe Tycoons stil) och sparas som bild.
 // drawRoom(c, id, ox, oy, o) ritar rummet i rutan 216 × 196 med övre vänstra hörnet i (ox, oy).
 // o: { decor: { wall, rug, lamp }, broken: Set med index på det som fortfarande är trasigt, t, w (ritbredd ≥ 216) }
-import { PAL as P, rect, ellipse, line, ball, sparkle } from './gfx.js';
+import { PAL as P, rect, px, ellipse, line, ball, sparkle } from './gfx.js';
 import { ROOMS, ROOM_IDX } from './data.js';
 import { ART } from './rooms/index.js';
 import { ceilingLamp } from './rooms/kit.js';
