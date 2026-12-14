@@ -50,14 +50,27 @@ function paintCell(i) {
   const g = W.layer.getContext('2d'), x0 = (i % GW) * CELL, y0 = Math.floor(i / GW) * CELL, t = W.dirtType[i], h = W.dirtHp[i];
   g.clearRect(x0, y0, CELL, CELL);
   if (!h) return;
-  const col = t === 1 ? (h > 3 ? P.grime1 : P.grime0) : t === 2 ? (h > 6 ? P.grime3 : h > 3 ? P.grime2 : P.grime1) : P.web;
-  const level = t === 1 ? (h > 3 ? 11 : 6) : t === 2 ? (h > 6 ? 16 : h > 3 ? 12 : 7) : 16;
-  g.fillStyle = col;
+  if (t === 3) { // spindelnät: tunna trådar från cellens mitt mot grannarna som också är nät
+    const isWeb = (dx, dy) => { const gx = (i % GW) + dx, gy = Math.floor(i / GW) + dy; return gx >= 0 && gy >= 0 && gx < GW && gy < GH && W.dirtType[gy * GW + gx] === 3 && W.dirtHp[gy * GW + gx] > 0; };
+    g.fillStyle = P.web; g.fillRect(x0 + 1, y0 + 1, 1, 1);
+    g.fillStyle = 'rgba(238,240,246,0.85)';
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) if (isWeb(dx, dy)) g.fillRect(x0 + 1 + dx, y0 + 1 + dy, 1, 1);
+    return;
+  }
+  // damm: kornig hinna (tätare ju mer det är); fläckar: mörka med mjuk kant
   for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) {
-    if (t === 3) { if ((x + y + i) % 3 === 0) g.fillRect(x0 + x, y0 + y, 1, 1); continue; }
-    if (BAYER[((x0 + x) & 3) + (((y0 + y) & 3) * 4)] < level) g.fillRect(x0 + x, y0 + y, 1, 1);
+    const X = x0 + x, Y = y0 + y, n = hsh(X, Y), b = BAYER[(X & 3) + ((Y & 3) * 4)] / 16;
+    if (t === 1) {
+      if (n > (h > 3 ? 0.8 : 0.55) && b > 0.25) continue;
+      g.fillStyle = n < 0.2 ? 'rgba(98,82,58,0.9)' : n < 0.55 ? (h > 3 ? 'rgba(133,116,85,0.82)' : 'rgba(133,116,85,0.66)') : (h > 3 ? 'rgba(168,152,122,0.78)' : 'rgba(168,152,122,0.6)');
+    } else {
+      if (h <= 3 && b > 0.6) continue;
+      g.fillStyle = h > 6 ? (n < 0.3 ? '#2e261d' : P.grime3) : h > 3 ? (n < 0.3 ? P.grime3 : P.grime2) : P.grime1;
+    }
+    g.fillRect(X, Y, 1, 1);
   }
 }
+const hsh = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
 function buildLayer() {
   W.layer = W.layer || document.createElement('canvas'); W.layer.width = RW; W.layer.height = RH;
   W.layer.getContext('2d').clearRect(0, 0, RW, RH);

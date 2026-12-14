@@ -263,8 +263,9 @@ function drawPainted(c, art, id, ox, oy, o) {
     if (CACHE.size > 30) CACHE.delete(CACHE.keys().next().value);
     CACHE.set(key, cv);
   }
-  c.drawImage(cv, Math.round(ox) - ex, Math.round(oy));
-  c.save(); c.translate(Math.round(ox), Math.round(oy)); c.beginPath(); c.rect(-ex, 0, w, RH); c.clip();
+  // ox = vänsterkanten på hela bredden; rummets x 0 hamnar ex in (samma som rumsrutan i room.js)
+  c.drawImage(cv, Math.round(ox), Math.round(oy));
+  c.save(); c.translate(Math.round(ox) + ex, Math.round(oy)); c.beginPath(); c.rect(-ex, 0, w, RH); c.clip();
   art.anim?.(c, t, k);
   if (o.sparkle) for (let i = 0; i < 8; i++) { const q = (t * 0.6 + i / 8) % 1; sparkle(c, 20 + ((i * 61) % 180), 20 + ((i * 43) % 150), q < 0.5 ? 2 : 1, i % 2 ? P.white : P.butter0); }
   c.restore();
@@ -275,7 +276,7 @@ export function drawRoom(c, id, ox, oy, o = {}) {
   if (art && art.paint) return drawPainted(c, art, id, ox, oy, o);
   const t = o.t || 0, decor = o.decor || {}, broken = o.broken || new Set(), w = o.w || RW;
   const room = ROOMS[ROOM_IDX[id]], ex = Math.round((w - RW) / 2);
-  c.save(); c.translate(Math.round(ox) - ex, Math.round(oy));
+  c.save(); c.translate(Math.round(ox), Math.round(oy));
   c.beginPath(); c.rect(0, 0, w, RH); c.clip();
   // vägg och golv över hela bredden
   wallpaper(c, decor.wall, 0, 0, w, WALL);
