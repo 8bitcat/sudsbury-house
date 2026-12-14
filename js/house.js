@@ -63,8 +63,8 @@ export function drawHouse(c) {
     if (state === 'locked' || state === 'next') {
       rect(c, rx, ry, cw, ch, state === 'next' ? P.ink2 : P.ink1);
       for (let k = 0; k < 6; k++) rect(c, rx + 4 + k * (cw - 8) / 6, ry + 4, 1, ch - 8, P.ink0);
-      icon(c, 'lock', rx + cw / 2 - 8, ry + ch / 2 - 14);
-      if (state === 'next') { text(c, L(r.name), rx + cw / 2, ry + ch / 2 + 4, { align: 'c', color: P.sea5 }); }
+      if (state === 'next') { icon(c, 'lock', rx + cw / 2 - 8, ry + Math.max(3, ch - 56)); text(c, L(r.name), rx + cw / 2, ry + ch - 38, { align: 'c', color: P.sea5 }); }
+      else icon(c, 'lock', rx + cw / 2 - 8, ry + ch / 2 - 10);
     } else {
       const im = thumb(r.id, state);
       c.save(); c.beginPath(); c.rect(rx, ry, cw, ch); c.clip();

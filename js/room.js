@@ -396,5 +396,5 @@ function scrubLine(a, b2) {
 export function _cleanAll() { if (!W.dirtHp) return; for (let i = 0; i < W.dirtHp.length; i++) { W.dirtHp[i] = 0; W.dirtType[i] = 0; } W.left = 0; buildLayer(); W.left = 0; checkClean(); }
 export function _tidyAll() { const j = curJob(); if (!j?.items) return; for (const it of j.items) it.done = true; persist(); nextStage(); }
 export function _fixAll() { const j = curJob(); if (!j) return; j.fixed = roomOf(j.room).fixes.map((_, i) => i); persist(); nextStage(); }
-export function _decorAll() { const j = curJob(); if (!j) return; setDecor(j.room, 'wall', 'stripe'); setDecor(j.room, 'rug', 'rag'); setDecor(j.room, 'lamp', 'shade'); nextStage(); }
+export function _decorAll(d = { wall: 'stripe', rug: 'rag', lamp: 'shade' }) { const j = curJob(); if (!j) return; for (const k of Object.keys(d)) setDecor(j.room, k, d[k]); nextStage(); }
 void ROOMS; void iconButton; void glow; void hasStyles;
