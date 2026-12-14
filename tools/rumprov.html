@@ -9,9 +9,11 @@
 import { drawRoom, RW, RH } from '../js/scene.js';
 import { ROOMS, ROOM_IDX, ITEMS } from '../js/data.js';
 import { item } from '../js/items.js';
+import { SPR_A } from '../js/sprites-a.js';
+import { SPR_B } from '../js/sprites-b.js';
 const q = new URLSearchParams(location.search), S = +(q.get('s') || 4), cv = document.getElementById('ut'), c = cv.getContext('2d');
 if (q.get('sheet')) {
-  const ks = Object.keys(ITEMS), cols = 10, cell = 26;
+  const sh = q.get('sheet'), ks = sh === 'a' ? Object.keys(SPR_A) : sh === 'b' ? Object.keys(SPR_B) : Object.keys(ITEMS), cols = 10, cell = 26;
   cv.width = cols * cell * S; cv.height = Math.ceil(ks.length / cols) * cell * S; c.imageSmoothingEnabled = false; c.scale(S, S);
   c.fillStyle = '#d6cab2'; c.fillRect(0, 0, cv.width, cv.height);
   ks.forEach((k, i) => { const x = (i % cols) * cell + 13, y = Math.floor(i / cols) * cell + 13; c.fillStyle = (i + Math.floor(i / cols)) % 2 ? '#c9bda4' : '#d6cab2'; c.fillRect(x - 13, y - 13, cell, cell); item(c, k, x, y); });

@@ -1,7 +1,7 @@
 // Provbilder av rummen i den nya stilen: node tools/rumprov.mjs <rum|sheet> [varianter]
 // Sparar shots/rum-<rum>-<variant>.png. Varianter: smutsig (oinrett + trasigt + stökigt), fin (inrett, helt),
 // bred (264 px bred, inrett), stilar (rosa/hamnrand/damast). Standard: smutsig,fin.
-// Exempel: node tools/rumprov.mjs hall    ·   node tools/rumprov.mjs sheet
+// Exempel: node tools/rumprov.mjs hall    ·   node tools/rumprov.mjs sheet [a|b]  (a/b = bara sprites-a.js/-b.js)
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 import fs from 'node:fs';
@@ -14,8 +14,8 @@ const V = {
 };
 const pg = await br.newPage({ viewport: { width: 1400, height: 1000 } }), errs = [];
 pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-for (const v of id === 'sheet' ? ['alla'] : vars) {
-  const qs = id === 'sheet' ? 'sheet=1&s=4' : `room=${id}&${V[v] || v}`;
+for (const v of id === 'sheet' ? [process.argv[3] || 'alla'] : vars) {
+  const qs = id === 'sheet' ? `sheet=${v === 'alla' ? 1 : v}&s=4` : `room=${id}&${V[v] || v}`;
   await pg.goto(`http://127.0.0.1:${PORT}/tools/rumprov.html?${qs}`);
   await pg.waitForFunction(() => window.KLAR, null, { timeout: 15000 }).catch(() => {});
   const ms = await pg.evaluate(() => window.MS);
