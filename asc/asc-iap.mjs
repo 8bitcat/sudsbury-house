@@ -1,6 +1,6 @@
 // Sudsbury Houses köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
-// quillmoor-cases/app/tools/asc-iap.mjs 2026-12-13 (via Pebblepond), köpen ändrade för Sudsbury House 2026-12-14. Priser i SEK med Sverige som basland (Apple räknar om övriga länder):
-// exakt kronpriset i KONCEPT.md (eller närmaste svenska nivå). Alla länder utom Kina.
+// quillmoor-cases/app/tools/asc-iap.mjs 2026-12-13 (via Pebblepond), köpen ändrade för Sudsbury House 2026-12-14. Priser i USD med USA som basland (Apple räknar om övriga länder):
+// exakt dollarpriset i PLAN.md. En förbrukningsvara (CONSUMABLE, Myntburken) och fyra engångsköp. Alla länder utom Kina.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
 // (köpen följer med 1.0 i samma reviewSubmission: node asc/asc-app.mjs skicka).
 //   node asc/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
@@ -14,10 +14,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'app', 'store');
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846817380';   // Sudsbury House
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6847179957';   // Sudsbury House
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1242×2208 (spelsessionen tar den)
-const REVIEW = 'The shop opens with the SHOP button in the tab bar at the bottom of the workshop screen. Starter Pack (non-consumable): 500 coins, 3 tubes of gold glue and a rare spare part; always in the shop, and offered once as a box on the counter after the end of the third day (valid 72 hours). Extra Workbench (non-consumable): a second bench so two things can be repaired side by side – two more customers every day, and the second bench does the final polish. The Toolbox (non-consumable): the soldering iron and the sewing machine right away, so radios and teddy bears can be repaired days earlier. Purchases are never offered in the middle of a repair, and the whole lane can be restored without paying. Restore purchases is in the shop and in the settings.';
+const REVIEW = 'The shop opens with the SHOP button in the tab bar at the bottom of the screen. Coin Jar (consumable): 800 coins. Starter Kit (non-consumable): 1,500 coins and the Steam Mop, which scrubs faster; always in the shop, and also offered once from the third session for 72 hours. Pro Tools (non-consumable): wide sponge, steam mop and the shine finder that points out the last spots. Style Collection (non-consumable): every premium wallpaper, rug and lamp style. Whole House (non-consumable, best value): Pro Tools + Style Collection + 10,000 coins + every room opened now. Purchases are never offered in the middle of cleaning a room, and every room can be opened without paying. Restore purchases is in the shop and under More.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -40,29 +40,34 @@ async function call(method, p, body) {
 async function alla(p) { const out = []; let next = p; while (next) { const j = await call('GET', next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
-// ---------- köpen (1.0, betalplanen i KONCEPT.md). Namn ≤ 30, beskrivning ≤ 45 tecken. kr = målpris i Sverige. ----------
+// ---------- köpen (1.0, betalplanen i PLAN.md). Namn ≤ 30, beskrivning ≤ 45 tecken. usd = pris i USA (basland). ----------
 const PFX = 'io.eightbitcat.sudsbury.';
 const PRODUKTER = [
-  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', kr: 22, loc: {
-    'en-US': ['Starter Pack', '500 coins, 3 gold glue, rare spare part'], sv: ['Startpaket', '500 mynt, 3 tuber guldlim, sällsynt reservdel'] } },
-  { sku: PFX + 'arbetsbank', typ: 'NON_CONSUMABLE', kr: 29, loc: {
-    'en-US': ['Extra Workbench', 'Repair two things side by side'], sv: ['Extra arbetsbänk', 'Laga två saker samtidigt, fler kunder'] } },
-  { sku: PFX + 'verktygslada', typ: 'NON_CONSUMABLE', kr: 49, loc: {
-    'en-US': ['The Toolbox', 'Soldering iron and sewing machine now'], sv: ['Verktygslådan', 'Lödkolv och symaskin direkt'] } },
+  { sku: PFX + 'mynt', typ: 'CONSUMABLE', usd: 0.99, loc: {
+    'en-US': ['Coin Jar', '800 coins'], sv: ['Myntburk', '800 mynt'] } },
+  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ['Starter Kit', '1,500 coins and the Steam Mop'], sv: ['Startpaket', '1 500 mynt och ångmoppen'] } },
+  { sku: PFX + 'proffs', typ: 'NON_CONSUMABLE', usd: 2.99, loc: {
+    'en-US': ['Pro Tools', 'Wide sponge, steam mop, shine finder'], sv: ['Proffsverktyg', 'Bred svamp, ångmopp och glansfinnare'] } },
+  { sku: PFX + 'stilar', typ: 'NON_CONSUMABLE', usd: 4.99, loc: {
+    'en-US': ['Style Collection', 'Every premium wallpaper, rug and lamp'], sv: ['Stilsamlingen', 'Alla premiumtapeter, mattor och lampor'] } },
+  { sku: PFX + 'allt', typ: 'NON_CONSUMABLE', usd: 19.99, loc: {
+    'en-US': ['Whole House', 'Pro Tools, styles, 10,000 coins, all rooms'], sv: ['Hela huset', 'Proffsverktyg, stilar, 10 000 mynt, alla rum'] } },
 ];
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
   for (const [l, [n, d]] of Object.entries(P.loc)) if (!n || !d || n.length > 30 || d.length > 45) throw new Error(`fel längd (${P.sku} ${l}): "${n}" ${n?.length}/30, "${d}" ${d?.length}/45`);
 }
-// Sudsbury House (2026-12-14): Sverige är basland och kronpriset sätts exakt. Med USA som basland blir de svenska priserna
-// bara 19/29/39/49 kr, och konceptets 22 kr finns inte där. Övriga länder räknas om av Apple; USD-priset visas för loggen.
-async function prispunkt(id, kr) {
-  const swe = await alla(`/v2/inAppPurchases/${id}/pricePoints?filter[territory]=SWE&limit=200`);
+// Sudsbury House (2026-12-14): USA är basland och dollarpriset sätts exakt. Övriga länder räknas om av Apple;
+// det svenska kronpriset visas för loggen.
+async function prispunkt(id, usd) {
+  const usa = await alla(`/v2/inAppPurchases/${id}/pricePoints?filter[territory]=USA&limit=200`);
   let bast = null;
-  for (const p of swe) { const d = Math.abs(+p.attributes.customerPrice - kr); if (!bast || d < bast.d) bast = { p, d, sek: +p.attributes.customerPrice }; }
-  if (!bast) throw new Error(`hittar ingen svensk prisnivå nära ${kr} kr`);
-  const eq = await call('GET', `/v1/inAppPurchasePricePoints/${bast.p.id}/equalizations?filter[territory]=USA&limit=5`);
-  bast.usd = +(eq.data?.[0]?.attributes?.customerPrice ?? NaN);
+  for (const p of usa) { const d = Math.abs(+p.attributes.customerPrice - usd); if (!bast || d < bast.d) bast = { p, d, usd: +p.attributes.customerPrice }; }
+  if (!bast) throw new Error(`hittar ingen prisnivå i USA nära $${usd}`);
+  if (bast.d > 0.001) throw new Error(`$${usd} finns inte som prisnivå i USA (närmast $${bast.usd})`);
+  const eq = await call('GET', `/v1/inAppPurchasePricePoints/${bast.p.id}/equalizations?filter[territory]=SWE&limit=5`);
+  bast.sek = +(eq.data?.[0]?.attributes?.customerPrice ?? NaN);
   return bast;
 }
 
@@ -153,13 +158,13 @@ if (cmd === 'allt') {
       if (!fin) { await call('POST', '/v1/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations', attributes: { locale, name, description }, relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id } } } } }); console.log(`  + ${locale}: ${name} – ${description}`); }
       else if (fin.attributes.name !== name || fin.attributes.description !== description) console.log(`  (${locale} finns redan: "${fin.attributes.name}" / "${fin.attributes.description}" – lämnas)`);
     }
-    // priset: Sverige som basland, exakt kronpris
+    // priset: USA som basland, exakt dollarpris
     const sched = await tyst404(call('GET', `/v2/inAppPurchases/${id}/iapPriceSchedule`));
     if (!sched?.data) {
-      const { p: pt, sek, usd } = await prispunkt(id, P.kr);
-      P.usd = usd; P.sek = sek; console.log(`  pris: ${sek} kr i Sverige (mål ${P.kr} kr) = $${usd} i USA`);
-      await call('POST', '/v1/inAppPurchasePriceSchedules', { data: { type: 'inAppPurchasePriceSchedules', relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id } }, baseTerritory: { data: { type: 'territories', id: 'SWE' } }, manualPrices: { data: [{ type: 'inAppPurchasePrices', id: '${p0}' }] } } }, included: [{ type: 'inAppPurchasePrices', id: '${p0}', attributes: { startDate: null }, relationships: { inAppPurchasePricePoint: { data: { type: 'inAppPurchasePricePoints', id: pt.id } } } }] });
-      console.log(`  + pris ${P.sek} kr (basland Sverige)`);
+      const { p: pt, sek, usd } = await prispunkt(id, P.usd);
+      console.log(`  pris: $${usd} i USA = ${sek} kr i Sverige`);
+      await call('POST', '/v1/inAppPurchasePriceSchedules', { data: { type: 'inAppPurchasePriceSchedules', relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id } }, baseTerritory: { data: { type: 'territories', id: 'USA' } }, manualPrices: { data: [{ type: 'inAppPurchasePrices', id: '${p0}' }] } } }, included: [{ type: 'inAppPurchasePrices', id: '${p0}', attributes: { startDate: null }, relationships: { inAppPurchasePricePoint: { data: { type: 'inAppPurchasePricePoints', id: pt.id } } } }] });
+      console.log(`  + pris $${usd} (basland USA)`);
     }
     // alla länder utom Kina, även nya
     const avail = await tyst404(call('GET', `/v2/inAppPurchases/${id}/inAppPurchaseAvailability`));

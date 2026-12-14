@@ -1,52 +1,60 @@
 # Sudsbury House – svenska App Store-sidan (sv)
 
 Läses av `node asc/asc-app.mjs` (kodblocken under varje fetstilt rubrik). Engelska sidan (huvudspråk) är
-`app/appstore-en.md`, där också granskningsnoterna står. Skriven 2026-12-14 ur KONCEPT.md.
+`app/appstore-en.md`, där också granskningsnoterna står. Skriven 2026-12-14 ur PLAN.md (ASC-agenten).
 
 **Name** (max 30)
 ```
-Sudsbury House
+Sudsbury House: Tidy Rooms
 ```
 
 **Subtitle** (max 30)
 ```
-Mysig lagningsverkstad
+Mysig städning i pixelstil
 ```
 
 **Promotional Text** (max 170)
 ```
-Regn mot kullerstenarna och en ringklocka över dörren. Laga grannarnas älskade saker, hör deras historier och tänd varje fönster på gatan igen.
+Ett gammalt pensionat vid havet har stått stängt i många år. Sopa, skrubba och inred det rum för rum, med katten Pip i hälarna, och välkomna gästerna tillbaka.
 ```
 
 **Description** (max 4 000)
 ```
-Längst in på en regnig kullerstensgata ligger en liten lagningsverkstad med en ringklocka över dörren. Nu är den din. Byborna kommer in med trasiga saker som betyder allt för dem – farfars väckarklocka, en nalle med lös arm, en radio som bara brusar, en speldosa som tystnat, en sprucken tekopp, en cykellampa – och du får dem att fungera igen.
+Sudsbury House är ett gammalt pensionat vid havet som har stått stängt i många år. Damm på varje hylla, spindelnät i hörnen och saker över hela golvet. Du är husets nya städare, och katten Pip följer med dig från rum till rum. Öppna huset igen, ett rum i taget.
 
-LAGA MED FINGERTOPPARNA
-Varje lagning är några korta, sköna handgrepp på pekskärmen: skruva loss, byt fjäder, sy sömmen, löd tråden, limma porslinet med guld, smörj kugghjulen och putsa tills det glänser. Sedan tickar klockan igen, radion spelar och ett leende går ut genom dörren.
+PLOCKA, SKRUBBA, GÖR DET FINT
+Varje rum städas i tre lugna steg:
+• Plocka – dra varje sak till rätt ställe: soppåsen, tvättkorgen eller lådan.
+• Skrubba – välj verktyg och gnugga med fingret. Trasan tar damm, svampen tar fläckar och dammvippan tar spindelnät.
+• Gör det fint – laga det trasiga med ett tryck (rätta tavlan, byt glödlampan) och välj tapet, matta och lampa.
 
-VARJE SAK HAR EN HISTORIA
-Kunderna berättar vem sakerna tillhörde, en liten bit i taget. Kom tillbaka så fortsätter historien: vem som gav bort speldosan, varför lampan fortfarande betyder något, vad som hände med tekoppen.
+ÅTTA RUM ATT VÄCKA TILL LIV
+Hallen, Köket, Badrummet, Gästrummet, Vardagsrummet, Biblioteket, Vinden och Vinterträdgården. Husvyn visar vilka rum som glänser, vilket som står på tur och vad det kostar att öppna.
 
-VÄCK GATAN TILL LIV
-Mynten du tjänar köper nya verktyg och renoverar butikerna på gatan – bageriet, bokhandeln, blomsterbutiken, kaféet och fyren längst ut vid hamnen. Varje lagad sak tänder ett nytt fönster, och den grå gatan vaknar sakta till liv.
+GÄSTERNA FLYTTAR IN
+När ett rum glänser flyttar en gäst in. Gästerna betalar varje dag – och stökar till lite igen, så det finns alltid något att snabbstäda. Dagens första städning ger dubbel dricks.
 
-EN LUGN STUND VARJE DAG
-Öppna verkstaden, möt dagens kunder och stäng för kvällen när arbetet är gjort. Dagens belöning med sju kort, en specialbeställning varje dag som ger en sällsynt reservdel och en förlåtande svit med frysskydd som räddar en missad dag.
+EN MYSIG STUND VARJE DAG
+Dagens gåva med sju kort, en förlåtande svit med frysskydd en dag i veckan och små firanden vid 3, 7, 14 och 30 dagar.
 
-VÄNNER PÅ ANDRA GATOR
-Byt kompiskod och följ dina vänners verkstäder: öppnade butiker, svit och dagens lagningar. Inga konton och ingen chatt.
+VÄNNER LÄNGS KUSTEN
+Byt sexsiffrig kompiskod och se hur dina vänners hus blir. Inga konton och ingen chatt.
 
-Varm pixelgrafik med regnblå gator och orangea lampor inne i verkstaden, runda kunder med stora ögon och saker som ritas stort och detaljerat.
+Mjuk pixelgrafik med havsljus genom fönstren, sköna ljud och Pip som lägger sig på den renaste platsen.
 
-Gratis att spela, utan annonser, utan energitimrar och utan spårning. Hela gatan går att väcka till liv utan att betala. Köpen gör verkstaden snabbare: Startpaketet, en Extra arbetsbänk och Verktygslådan.
+Gratis att spela, utan annonser, utan energitimrar och utan spårning. Alla rum går att öppna utan att betala. Köpen är frivilliga: Myntburk, Startpaket, Proffsverktyg, Stilsamlingen och Hela huset.
 
 Svenska och engelska.
 ```
 
 **Keywords** (max 100, kommatecken utan mellanslag – ord i namn och undertitel indexeras ändå)
 ```
-laga,reparera,verkstad,pixel,avkopplande,mysigt,by,gata,klocka,nalle,radio,hantverk,berättelse,lugnt
+städa,städspel,inreda,renovera,dekorera,sortera,avkopplande,asmr,skönt,hus,pensionat,katt,lugnt
+```
+
+**What's New** (används först från första uppdateringen)
+```
+Välkommen till Sudsbury House! Åtta rum att städa och inreda, gäster som flyttar in och katten Pip.
 ```
 
 **Support URL**

@@ -13,7 +13,7 @@
 // Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
 import { DurableObject } from 'cloudflare:workers';
 
-const APPSTORE = 'https://apps.apple.com/app/id6846817380';
+const APPSTORE = 'https://apps.apple.com/app/id6847179957';
 const TILLATNA = new Set(['capacitor://localhost', 'https://sudsbury.8bitcat.io']);
 const LOKALT = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/; // utveckling i webbläsaren
 function cors(req) {
@@ -132,7 +132,7 @@ async function tillbaka(env, nu) {
 
 function landning(kod) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="apple-itunes-app" content="app-id=6846817380"><meta name="robots" content="noindex"><title>Sudsbury House</title>
+<meta name="apple-itunes-app" content="app-id=6847179957"><meta name="robots" content="noindex"><title>Sudsbury House</title>
 <style>html,body{height:100%;margin:0}body{background:#2a2233;color:#f6ecd8;font:17px/1.5 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;text-align:center}
 main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px}p{margin:0 0 20px;color:#d9c7a8}
 .kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#f2a03d;margin:0 0 28px}
