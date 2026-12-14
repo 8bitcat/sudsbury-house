@@ -269,14 +269,28 @@ export function rug(P, style, cx, cy, rx = 48, ry = 15) {
     const x = Math.round(cx - rx), y = Math.round(cy - ry), w = rx * 2, h = ry * 2;
     shadow(P, cx, cy + ry, rx, 3, 0.3);
     const pat = ['patch'].includes(style) ? [0xf79a86, 0x6dbf98, 0xffe08a, 0xc4b6e6, 0x8fd0d3, 0xf2a7b8] : null;
+    const mcx = (w - 1) / 2, mcy = (h - 1) / 2;
     P.area(x, y, w, h, (X, Y, i, j) => {
-      if (i === 0 || j === 0 || i === w - 1 || j === h - 1) return 0x1d1b2a;
+      if (i === 0 || j === 0 || i === w - 1 || j === h - 1) return 0x3a2a3a;
       let c;
       if (pat) { c = pat[(Math.floor(i / 8) + Math.floor(j / 7) * 2) % 6]; if (i % 8 === 0 || j % 7 === 0) c = mix(c, 0xfffaf0, 0.6); }
-      else { c = 0x2f7a8c; if (i > 3 && i < w - 4 && j > 3 && j < h - 4) c = 0x4fa6b3; if (j > 5 && j < h - 6 && i > 6 && i < w - 7 && (i + j) % 9 < 2) c = 0xfffaf0; if (i === 3 || j === 3 || i === w - 4 || j === h - 4) c = 0xf2c14e; }
-      return jit(c, X, Y, 6, 0.06);
+      else {
+        const e = Math.min(i, j, w - 1 - i, h - 1 - j);
+        if (e <= 1) c = 0x7a2f3a;                                   // yttre kant, vinröd
+        else if (e <= 4) { c = 0xc9a24a; if (e === 3 && (i + j) % 4 === 0) c = 0x7a2f3a; if (e === 2 || e === 4) c = 0x9a7a34; } // guldbård med prickar
+        else {
+          const dx = Math.abs(i - mcx) / Math.max(4, w * 0.2), dy = Math.abs(j - mcy) / Math.max(3, h * 0.36), d = dx + dy;
+          c = 0x2a6a7c;                                             // fält
+          if ((i * 2 + j) % 7 === 0 && (i - j * 2) % 5 === 0) c = 0x4fa6b3;
+          if (d < 1) c = d > 0.82 ? 0xc9a24a : d > 0.55 ? 0x7a2f3a : d > 0.3 ? 0xf2c14e : 0xfffaf0; // medaljong
+          else if (Math.abs(i - 6) + Math.abs(j - mcy) < 3 || Math.abs(i - (w - 7)) + Math.abs(j - mcy) < 3) c = 0xc9a24a;
+        }
+        if (j === h - 2 || i === w - 2) c = mul(c, 0.8); else if (j === 1 || i === 1) c = mix(c, 0xfffaf0, 0.15);
+        if ((i + (j >> 1)) % 2 === 0) c = mul(c, 0.94);              // vävd textur
+      }
+      return jit(c, X, Y, 6, 0.05);
     });
-    for (let j = 1; j < h - 1; j += 2) { P.px(x - 1, y + j, 0xfffaf0); P.px(x + w, y + j, 0xfffaf0); }
+    for (let j = 1; j < h - 1; j++) { const t = j % 2 ? 0xfffaf0 : 0xe6d6b8; P.px(x - 1, y + j, t); P.px(x + w, y + j, t); if (j % 2) { P.px(x - 2, y + j, 0xe6d6b8); P.px(x + w + 1, y + j, 0xe6d6b8); } }
   }
 }
 

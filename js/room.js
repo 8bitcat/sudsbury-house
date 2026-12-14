@@ -12,6 +12,8 @@ import { ROOMS, ROOM_IDX, BINS, ITEMS, FIXES, TOOLS, DIRT_NAME, SLOTS, STYLES, R
 import { S, persist, startJob, finishJob, curJob, stars, roomOf, decorOf, setDecor, styleOwned, buyStyle, hasPro, hasSteam, hasStyles, unfinished, messy, nextRoom } from './state.js';
 import { item, bin } from './items.js';
 import { drawRoom, cat, fixSpot, RW, RH } from './scene.js';
+import { Pix } from './pix.js';
+import * as K from './rooms/kit.js';
 
 const CELL = 3, GW = Math.ceil(RW / CELL), GH = Math.ceil(RH / CELL);
 const rndf = (seed) => { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
@@ -335,13 +337,20 @@ function trayDecor(c, tb, j) {
   const ready = d.wall && d.rug && d.lamp;
   button(c, tb.x + 6, tb.y + tb.h - 26, tb.w - 12, 22, ready ? L(['Done – open the room!', 'Klart – öppna rummet!']) : L(['Pick a wallpaper, rug and lamp', 'Välj tapet, matta och lampa']), () => { if (ready) nextStage(); else { const miss = SLOTS.find((s) => !d[s.id]); W.slot = miss.id; play('fel'); } }, { kind: ready ? 'coral' : 'card', icon: ready ? 'sparkles' : null });
 }
+// förhandsvisning av en stil, målad med samma verktyg som rummen (tapeten, mattan på ett golv, lampan mot en vägg)
+const SW = new Map();
 function swatch(c, slot, id, x, y, w, h) {
-  rect(c, x, y, w, h, P.ink0);
-  c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip();
-  if (slot === 'wall') { const col = { cream: [P.cream, P.cream3], stripe: [P.sea5, P.sea4], rose: [P.rose0, P.rose1], damask: [P.sea1, P.butter2] }[id]; rect(c, x, y, w, h, col[0]); for (let xx = x + 2; xx < x + w; xx += 6) for (let yy = y + 2 + ((xx / 6) % 2) * 3; yy < y + h; yy += 6) rect(c, xx, yy, id === 'stripe' ? 2 : 1, id === 'stripe' ? 6 : 1, col[1]); }
-  else if (slot === 'rug') { const col = { rag: [P.coral1, P.sea3], runner: [P.sea2, P.paper], patch: [P.mint1, P.lav1], shell: [P.sea1, P.butter1] }[id]; rect(c, x, y, w, h, P.wood1); rect(c, x + 3, y + 3, w - 6, h - 6, col[0]); for (let k = 0; k < 4; k++) rect(c, x + 5 + k * ((w - 10) / 4), y + h / 2 - 1, 3, 3, col[1]); }
-  else { rect(c, x, y, w, h, P.sea1); rect(c, x + w / 2, y, 1, 5, P.ink0); const col = { shade: P.paper, lantern: P.coral0, tulip: P.rose1, chandelier: P.butter2 }[id]; disc(c, x + w / 2, y + 10, 5, col); glow(c, x + w / 2, y + 12, 12, P.butter0, 1); }
-  c.restore();
+  w = Math.max(4, Math.round(w)); h = Math.max(4, Math.round(h));
+  const key = slot + id + w + 'x' + h; let cv = SW.get(key);
+  if (!cv) {
+    let Px;
+    if (slot === 'wall') { Px = new Pix(w, h); K.wall(Px, id, 3, h); }
+    else if (slot === 'rug') { Px = new Pix(w, h, 0, K.WALL); K.floor(Px, 'planks'); K.rug(Px, id, w / 2, K.WALL + h / 2, Math.max(6, w / 2 - 3), Math.max(4, h / 2 - 4)); }
+    else { Px = new Pix(w, h); K.wall(Px, 'cream', 3, h); K.ceilingLamp(Px, id, Math.floor(w / 2), true); }
+    Px.box(0, slot === 'rug' ? K.WALL : 0, w, h, 0x1d1b2a);
+    cv = Px.flush(); SW.set(key, cv);
+  }
+  c.drawImage(cv, Math.round(x), Math.round(y));
 }
 function pickStyle(st, own) {
   const j = W.job;
