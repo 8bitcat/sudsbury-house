@@ -37,10 +37,14 @@ function jwt() {
 }
 const API = 'https://api.appstoreconnect.apple.com';
 async function call(method, p, body) {
-  const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-  const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
-  if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
-  return j;
+  // Apple svarar ibland 500/502/503 mitt i en lång bilduppladdning (14 dec): försök igen upp till 4 gånger
+  for (let forsok = 1; ; forsok++) {
+    const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
+    if (r.status >= 500 && forsok < 5) { console.log(`  (${method} ${p} → ${r.status}, försök ${forsok + 1} om ${forsok * 5} s)`); await new Promise((res) => setTimeout(res, forsok * 5000)); continue; }
+    if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
+    return j;
+  }
 }
 async function alla(p) { const out = []; let next = p; while (next) { const j = await call('GET', next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
@@ -220,6 +224,9 @@ async function bilderFor(sv, mapp) {
     if (!set) set = (await call('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: B.typ }, relationships: { appStoreVersionLocalization: rel('appStoreVersionLocalizations', sv.id) } } })).data;
     const gamla = await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots`);
     if (gamla.length && !args.includes('--om')) { console.log(`- ${B.typ}: ${gamla.length} bilder finns redan (--om byter ut dem)`); continue; }
+    // samma bilder redan uppe (md5 i rätt ordning)? hoppa över, så att --om kan köras om efter ett avbrott
+    const md5 = filer.map((f) => crypto.createHash('md5').update(fs.readFileSync(path.join(mapp, f))).digest('hex'));
+    if (gamla.length === filer.length && gamla.every((g, i) => g.attributes.sourceFileChecksum === md5[i] && g.attributes.assetDeliveryState?.state === 'COMPLETE')) { console.log(`= ${B.typ}: redan samma ${filer.length} bilder`); continue; }
     for (const g of gamla) await call('DELETE', `/v1/appScreenshots/${g.id}`);
     for (const f of filer) console.log(`  ${B.typ} ${f}: ${await laddaUppBild(set.id, path.join(mapp, f))}`);
     console.log(`✓ ${B.typ}: ${filer.length} bilder`);
