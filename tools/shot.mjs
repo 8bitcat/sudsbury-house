@@ -29,7 +29,8 @@ let g = await geo();
 const job = await ev(() => { const j = window.__sh.curJob(); return { items: j.items, room: j.room }; });
 const bins = await ev(() => window.__sh.curJob() && ['trash', 'laundry', 'box']);
 const binW = Math.floor((g.V.cw - 8 - 16) / 3);
-const binX = (i) => g.V.cx + 4 + 6 + i * (binW + 2) + binW / 2, binY = g.tray + 16 + 20;
+const tidyR = await ev(() => window.__sh.tipRect('tidy'));
+const binX = (i) => g.V.cx + 4 + 6 + i * (binW + 2) + binW / 2, binY = tidyR.y + tidyR.h / 2;
 // en fel sak först (för stjärnorna och skakningen)
 const first = job.items[0];
 await drag([g.ox + first.x, g.oy + first.y], [binX(2), binY]);
@@ -40,12 +41,13 @@ await shot('skrubba');
 // skrubba med trasan i sicksack, sedan svampen och dammvippan
 const zig = async () => { for (let y = 6; y < 196; y += 10) await drag([g.ox + 4, g.oy + y], [g.ox + 212, g.oy + y + 5], 22); };
 const toolX = (i) => { const w = Math.floor((g.V.cw - 8 - 12 - 9) / 4); return g.V.cx + 4 + 6 + i * (w + 3) + w / 2; };
+const scrubR = await ev(() => window.__sh.tipRect('scrub')), toolY = scrubR.y + scrubR.h / 2;
 await zig(); await shot('skrubbat-trasa');
-await tap(toolX(1), g.tray + 30); await zig();
-await tap(toolX(2), g.tray + 30); await zig();
+await tap(toolX(1), toolY); await zig();
+await tap(toolX(2), toolY); await zig();
 const left = await ev(() => ({ left: window.__sh.W.left, total: window.__sh.W.total, stage: window.__sh.curJob()?.stage }));
 console.log('efter skrubb:', JSON.stringify(left));
-if (left.stage === 'scrub') { await tap(toolX(3), g.tray + 30); await pg.waitForTimeout(300); await shot('lodder'); await ev(() => window.__sh.cleanAll()); }
+if (left.stage === 'scrub') { await tap(toolX(3), toolY); await pg.waitForTimeout(300); await shot('lodder'); await ev(() => window.__sh.cleanAll()); }
 await pg.waitForTimeout(1200);
 await shot('laga');
 // laga: tryck på varje trasig sak
@@ -55,10 +57,10 @@ for (const [x, y] of spots) await tap(g.ox + x, g.oy + y);
 await pg.waitForTimeout(1300);
 await shot('inred');
 // inred: en stil per plats
+const trayH = g.V.H - g.V.bot - 35 - g.tray, swH = Math.max(28, Math.min(70, trayH - 60)), swY = g.tray + 26 + Math.max(0, Math.floor((trayH - 60 - swH) / 2)) + swH / 2;
 const sw = Math.floor((g.V.cw - 8 - 12 - 9) / 4), tabW = Math.floor((g.V.cw - 8 - 12) / 3);
-for (let s = 0; s < 3; s++) { await tap(g.V.cx + 4 + 6 + s * (tabW + 1) + tabW / 2, g.tray + 12); await tap(g.V.cx + 4 + 6 + (s % 2) * (sw + 3) + sw / 2, g.tray + 40); }
+for (let s = 0; s < 3; s++) { await tap(g.V.cx + 4 + 6 + s * (tabW + 1) + tabW / 2, g.tray + 12); await tap(g.V.cx + 4 + 6 + (s % 2) * (sw + 3) + sw / 2, swY); }
 await shot('inrett');
-const trayH = g.V.H - g.V.bot - 35 - g.tray;
 await tap(g.V.cx + g.V.cw / 2, g.tray + trayH - 15);
 await pg.waitForTimeout(1500);
 await shot('rum-klart');

@@ -94,6 +94,8 @@ export function ensureJob(id, quick, o) {
   return j;
 }
 export const _w = W;
+// guiden går vidare när spelaren har gjort det rutan bad om
+const guideTo = (n) => { if ((S.seen.guide | 0) < n) { S.seen.guide = n; persist(); } };
 const saveDirt = () => { if (W.job && W.dirtType) { W.job.dirt = enc(W); persist(); } };
 let saveTimer = 0;
 
@@ -164,7 +166,7 @@ export function drawClean(c, dt) {
   if (j.stage === 'fix') hit(b.x, b.y, RW, RH, (tp) => tryFix(tp.x, tp.y, b), { quiet: true });
   c.save(); c.beginPath(); c.rect(b.x, b.y, RW, RH); c.clip();
   c.drawImage(W.layer, b.x, b.y);
-  if (j.stage === 'fix') for (const i of brokenSet(j)) { const [x, y, r] = fixSpot(j.room, i), bob = Math.round(Math.sin(G.t * 5 + i) * 2); disc(c, b.x + x, b.y + y - r - 4 + bob, 5, P.ink0); disc(c, b.x + x, b.y + y - r - 4 + bob, 4, P.coral1); rect(c, b.x + x, b.y + y - r - 7 + bob, 1, 4, P.ink0); px(c, b.x + x, b.y + y - r - 2 + bob, P.ink0); }
+  if (j.stage === 'fix') for (const i of brokenSet(j)) { const [x, y0, r] = fixSpot(j.room, i), y = Math.max(y0, r + 11), bob = Math.round(Math.sin(G.t * 5 + i) * 2); disc(c, b.x + x, b.y + y - r - 4 + bob, 5, P.ink0); disc(c, b.x + x, b.y + y - r - 4 + bob, 4, P.coral1); rect(c, b.x + x, b.y + y - r - 7 + bob, 1, 4, P.ink0); px(c, b.x + x, b.y + y - r - 2 + bob, P.ink0); }
   // sakerna på golvet
   if (j.stage === 'tidy') for (const it of j.items) if (!it.done && it !== W.drag?.it) { rect(c, b.x + it.x - 6, b.y + it.y + 6, 12, 2, 'rgba(0,0,0,0.18)'); item(c, it.k, b.x + it.x, b.y + it.y); }
   cat(c, b.x + W.cat.x, b.y + W.cat.y, { t: W.cat.t, face: W.cat.face, sit: W.cat.sit > 0.3, happy: W.fx.length > 0 });
@@ -199,7 +201,16 @@ function drawIdle(c, b) {
 }
 
 // ---------- Plocka ----------
-function binRects(tb, room) { const w = Math.floor((tb.w - 16) / 3); return room.bins.map((id, i) => ({ id, x: tb.x + 6 + i * (w + 2), y: tb.y + 16, w, h: Math.min(52, tb.h - 30) })); }
+// på höga telefoner växer korgar och verktyg och hamnar mitt i ytan
+const fill = (tb, top, min, max) => { const h = Math.max(min, Math.min(max, tb.h - top - 8)); return { h, y: tb.y + top + Math.max(0, Math.floor((tb.h - top - 4 - h) / 2)) }; };
+// rutan guiden pekar på: korgarna, verktygen eller inredningsflikarna
+export function tipRect(stage) {
+  const tb = trayBox();
+  if (stage === 'tidy') { const f = fill(tb, 16, 40, 66); return { x: tb.x + 4, y: f.y - 1, w: tb.w - 8, h: f.h + 2 }; }
+  if (stage === 'scrub') { const f = fill(tb, 17, 40, 56); return { x: tb.x + 4, y: f.y - 1, w: tb.w - 8, h: f.h + 2 }; }
+  return { x: tb.x + 4, y: tb.y + 3, w: tb.w - 8, h: 20 };
+}
+function binRects(tb, room) { const w = Math.floor((tb.w - 16) / 3), f = fill(tb, 16, 40, 66); return room.bins.map((id, i) => ({ id, x: tb.x + 6 + i * (w + 2), y: f.y, w, h: f.h })); }
 function trayTidy(c, tb, j, room) {
   const left = j.items.filter((i) => !i.done).length;
   text(c, L(['Drag each thing to where it belongs · {0} left', 'Dra varje sak dit den hör · {0} kvar'], left), tb.x + tb.w / 2, tb.y + 4, { align: 'c', color: P.ink1 });
@@ -216,19 +227,19 @@ function trayScrub(c, tb, j) {
   const pct = W.total ? 1 - W.left / W.total : 1;
   text(c, L(['Clean: {0}%', 'Rent: {0}%'], Math.floor(pct * 100)), tb.x + 8, tb.y + 4, { color: P.ink1 });
   const bw = tb.w - 80; rect(c, tb.x + 70, tb.y + 5, bw, 7, P.ink0); rect(c, tb.x + 71, tb.y + 6, Math.round((bw - 2) * pct), 5, P.mint2);
-  const n = TOOLS.length + 1, w = Math.floor((tb.w - 12 - (n - 1) * 3) / n), h = Math.min(46, tb.h - 22);
+  const n = TOOLS.length + 1, w = Math.floor((tb.w - 12 - (n - 1) * 3) / n), f = fill(tb, 17, 40, 56), h = f.h, ty = f.y;
   TOOLS.forEach((t, i) => {
-    const x = tb.x + 6 + i * (w + 3), y = tb.y + 17, on = W.tool === t.id;
+    const x = tb.x + 6 + i * (w + 3), y = ty, on = W.tool === t.id;
     const leftType = dirtLeft(t.works);
     button(c, x, y, w, h, '', () => { W.tool = t.id; play('verktyg'); }, { kind: on ? 'coral' : 'card', dot: leftType > 0 && !on && W.wrongT > G.t - 2 && W.wrongType === t.works });
-    icon(c, t.icon, x + w / 2 - 8, y + 6);
+    icon(c, t.icon, x + w / 2 - 8, y + Math.floor((h - 30) / 2) + 2);
     text(c, L(t.name), x + w / 2, y + h - 15, { align: 'c', color: P.ink0 });
     if (!leftType) icon(c, 'check', x + w - 16, y + 2);
   });
   // lödderbomb
-  const x = tb.x + 6 + TOOLS.length * (w + 3), y = tb.y + 17;
+  const x = tb.x + 6 + TOOLS.length * (w + 3), y = ty, by = y + Math.floor((h - 30) / 2);
   button(c, x, y, w, h, '', () => useSoap(), { kind: S.soap > 0 ? 'mint' : 'dark', disabled: false });
-  bubble(c, x + w / 2 - 3, y + 12, 4); bubble(c, x + w / 2 + 4, y + 9, 3); bubble(c, x + w / 2 + 2, y + 16, 2);
+  bubble(c, x + w / 2 - 3, by + 10, 4); bubble(c, x + w / 2 + 4, by + 7, 3); bubble(c, x + w / 2 + 2, by + 14, 2);
   text(c, L(['Soap ×{0}', 'Lödder ×{0}'], S.soap), x + w / 2, y + h - 15, { align: 'c', color: S.soap > 0 ? P.ink0 : P.ink4 });
 }
 function dirtLeft(type) { let n = 0; for (let i = 0; i < W.dirtHp.length; i++) if (W.dirtType[i] === type && W.dirtHp[i]) n++; return n; }
@@ -268,7 +279,7 @@ function trayFix(c, tb, j, room) {
   const br = brokenSet(j);
   text(c, L(['Tap what is broken · {0} left', 'Tryck på det trasiga · {0} kvar'], br.size), tb.x + tb.w / 2, tb.y + 4, { align: 'c', color: P.ink1 });
   room.fixes.forEach(([k], i) => {
-    const y = tb.y + 18 + i * 16, ok = !br.has(i);
+    const gap = Math.min(24, Math.floor((tb.h - 22) / Math.max(1, room.fixes.length))), y0 = tb.y + 18 + Math.max(0, Math.floor((tb.h - 22 - gap * room.fixes.length) / 2)), y = y0 + i * gap, ok = !br.has(i);
     icon(c, ok ? 'check' : 'hand', tb.x + 10, y - 3);
     text(c, ok ? L(FIXES[k].done) : L(FIXES[k].name), tb.x + 30, y, { color: ok ? P.mint4 : P.ink1 });
   });
@@ -278,7 +289,7 @@ function tryFix(px2, py, b) {
   for (const i of br) {
     const [x, y, r] = fixSpot(j.room, i);
     if (Math.hypot(px2 - (b.x + x), py - (b.y + y)) <= r + 6) {
-      j.fixed.push(i); persist(); play('laga');
+      j.fixed.push(i); guideTo(3); persist(); play('laga');
       const k = roomOf(j.room).fixes[i][0];
       for (let n = 0; n < 8; n++) fx(x, y, 'spark', { vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 60, life: 0.7, col: P.butter0 });
       fx(x, y - 14, 'text', { col: L(FIXES[k].done), life: 1.1 });
@@ -293,9 +304,9 @@ function trayDecor(c, tb, j) {
   const d = decorOf(j.room);
   const tw = Math.floor((tb.w - 12) / 3);
   SLOTS.forEach((s, i) => { button(c, tb.x + 6 + i * (tw + 1), tb.y + 4, tw - 1, 18, L(s.name), () => { W.slot = s.id; }, { kind: W.slot === s.id ? 'coral' : 'card', noShine: true, dot: !d[s.id] }); });
-  const list = STYLES[W.slot], sw = Math.floor((tb.w - 12 - 9) / 4), sh = Math.max(28, Math.min(44, tb.h - 60));
+  const list = STYLES[W.slot], sw = Math.floor((tb.w - 12 - 9) / 4), sh = Math.max(28, Math.min(70, tb.h - 60));
   list.forEach((st, i) => {
-    const x = tb.x + 6 + i * (sw + 3), y = tb.y + 26, own = styleOwned(W.slot, st.id), on = d[W.slot] === st.id;
+    const x = tb.x + 6 + i * (sw + 3), y = tb.y + 26 + Math.max(0, Math.floor((tb.h - 60 - sh) / 2)), own = styleOwned(W.slot, st.id), on = d[W.slot] === st.id;
     panel(c, x, y, sw, sh, on ? 'butter' : 'card');
     swatch(c, W.slot, st.id, x + 4, y + 4, sw - 8, sh - 18);
     hit(x, y, sw, sh, () => pickStyle(st, own));
@@ -315,7 +326,7 @@ function swatch(c, slot, id, x, y, w, h) {
 }
 function pickStyle(st, own) {
   const j = W.job;
-  if (own) { setDecor(j.room, W.slot, st.id); play('stil'); const nxt = SLOTS.find((s) => !decorOf(j.room)[s.id]); if (nxt) setTimeout(() => { W.slot = nxt.id; }, 250); return; }
+  if (own) { setDecor(j.room, W.slot, st.id); guideTo(4); play('stil'); const nxt = SLOTS.find((s) => !decorOf(j.room)[s.id]); if (nxt) setTimeout(() => { W.slot = nxt.id; }, 250); return; }
   if (st.premium) { G.st8('stil_last'); G.go('shop', { mark: 'stilar' }); return; }
   if (buyStyle(W.slot, st.id)) { setDecor(j.room, W.slot, st.id); play('kop'); G.st8('stil_kopt'); }
   else { play('fel'); say1(L(['Not enough coins yet. Guests pay rent every day.', 'Inte tillräckligt med mynt än. Gästerna betalar hyra varje dag.']), 'bad'); }
@@ -338,7 +349,7 @@ function input(j, b, tb, dt) {
       const tgt = binRects(tb, roomOf(j.room)).find((r) => P2.x >= r.x && P2.x < r.x + r.w && P2.y >= r.y - 10 && P2.y < r.y + r.h + 20);
       if (tgt) {
         if (tgt.id === it.bin) {
-          it.done = true; W.box = { id: tgt.id, t: G.t }; play(tgt.id === 'trash' ? 'soppase' : tgt.id === 'sink' ? 'plask' : 'ratt');
+          it.done = true; guideTo(1); W.box = { id: tgt.id, t: G.t }; play(tgt.id === 'trash' ? 'soppase' : tgt.id === 'sink' ? 'plask' : 'ratt');
           persist();
           if (j.items.every((x) => x.done)) setTimeout(() => { if (W.job?.stage === 'tidy') nextStage(); }, 400);
         } else {

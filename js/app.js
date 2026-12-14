@@ -31,7 +31,7 @@ export function drawToast(c) {
 let bubble = null;
 export function say(msg, x, y, secs = 2.4) { bubble = { msg: L(msg), x, y, t: G.t, secs }; }
 export function drawBubble(c) {
-  if (!bubble) return;
+  if (!bubble || G.tipShown) return;
   const age = G.t - bubble.t;
   if (age > bubble.secs) { bubble = null; return; }
   const lines = wrap(bubble.msg, 120), w = Math.max(...lines.map((l) => textW(l))) + 10, h = lines.length * LINE + 6;

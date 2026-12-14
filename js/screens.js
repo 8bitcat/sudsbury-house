@@ -13,7 +13,7 @@ import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { VERSION, WEB, APP_STORE_ID } from './config.js';
-import { drawClean, roomBox, W } from './room.js';
+import { drawClean, roomBox, tipRect, W } from './room.js';
 import { drawHouse } from './house.js';
 import { drawRoom, cat, RW, RH } from './scene.js';
 
@@ -63,7 +63,7 @@ export function drawShop(c) {
   for (let yy = top; yy < bot; yy += 12) for (let xx = (yy / 12) % 2 ? 6 : 0; xx < V.W; xx += 12) rect(c, xx, yy, 1, 1, P.sea1);
   const mark = G.data?.mark;
   const coinStyles = SLOTS.flatMap((s) => STYLES[s.id].filter((st) => st.cost).map((st) => ({ slot: s.id, st })));
-  const rowH = 44, contentH = 18 + rowH + 18 + coinStyles.length * rowH + 22 + 72 + (ORDER.length - 1) * 58 + 80;
+  const rowH = 44, contentH = 18 + rowH + 18 + coinStyles.length * rowH + 22 + 80 + (ORDER.length - 1) * 66 + 80;
   const off = scroll(c, 'shop', 0, top, V.W, bot - top, contentH);
   let y = top + 4 - off;
   heading(c, L(['Cleaning supplies', 'Städförråd']), x, y); y += 16;
@@ -89,13 +89,13 @@ export function drawShop(c) {
   heading(c, L(['For the house', 'Till huset']), x, y); y += 16;
   for (const k of ORDER) {
     const own = owns(k) && PRODUCTS[k].once, big = k === 'allt', hl = mark === k && Math.sin(G.t * 6) > 0;
-    const h = big ? 68 : 54;
+    const h = big ? 76 : 62;
     panel(c, x, y, w, h - 4, big ? 'butter' : hl ? 'butter' : 'card');
     icon(c, PRODUCTS[k].icon, x + 6, y + 6);
     text(c, productName(k), x + 26, y + 7, { color: P.ink1 });
     if (big) { const b = L(['Best value', 'Bäst värde']); rect(c, x + w - textW(b) - 14, y - 4, textW(b) + 10, 12, P.ink0); rect(c, x + w - textW(b) - 13, y - 3, textW(b) + 8, 10, P.coral2); text(c, b, x + w - textW(b) - 9, y - 2, { color: P.paper }); }
     if (k === 'stilar' && !own) { const b = L(['Most popular', 'Populärast']); rect(c, x + w - textW(b) - 14, y - 4, textW(b) + 10, 12, P.ink0); rect(c, x + w - textW(b) - 13, y - 3, textW(b) + 8, 10, P.sea3); text(c, b, x + w - textW(b) - 9, y - 2, { color: P.ink0 }); }
-    para(c, productAbout(k), x + 8, y + 19, w - 96, { color: P.ink3, lh: 9 });
+    para(c, productAbout(k), x + 26, y + 19, w - 112, { color: P.ink3, lh: 9 });
     if (own) text(c, '✓ ' + L(['Unlocked', 'Upplåst']), x + w - 8, y + 20, { align: 'r', color: P.mint4 });
     else button(c, x + w - 80, y + (big ? 20 : 14), 74, 24, priceText(k), () => doBuy(k), { kind: 'coral' });
     y += h + 4;
@@ -226,9 +226,10 @@ M.roominfo = (c, d) => {
 // startpaketet: en hink med presenter på trappan i 72 timmar
 M.offer = (c) => {
   if (owns('startpaket')) { G.close(); return; }
-  const r = modal(c, 226, 236, L(['A parcel on the doorstep', 'Ett paket på trappan']), G.close);
+  const r = modal(c, 226, 206, L(['A parcel on the doorstep', 'Ett paket på trappan']), G.close);
   icon(c, 'crate', r.x + r.w / 2 - 8, r.y + 2);
-  para(c, L(['Someone left a parcel for the house. Inside: 1,500 coins and a steam mop that scrubs twice as fast – enough to open the next rooms sooner.', 'Någon har lämnat ett paket till huset. I det: 1 500 mynt och en ångmopp som skrubbar dubbelt så fort – nog för att öppna nästa rum tidigare.']), r.x + 2, r.y + 22, r.w - 4, { color: P.ink1, align: 'c' });
+  para(c, L(['Someone left a parcel for the house. Inside: 1500 coins and a steam mop that scrubs twice as fast – enough to open the next rooms sooner.', 'Någon har lämnat ett paket till huset. I det: 1500 mynt och en ångmopp som skrubbar dubbelt så fort – nog för att öppna nästa rum tidigare.']), r.x + 2, r.y + 22, r.w - 4, { color: P.ink1, align: 'c' });
+  const iy = r.y + 70, cx = r.x + r.w / 2; icon(c, 'coin', cx - 40, iy); text(c, '1500', cx - 22, iy + 4, { color: P.butter4 }); icon(c, 'mop', cx + 14, iy); text(c, '×2', cx + 32, iy + 4, { color: P.sea2 });
   const left = offerLeft();
   if (left > 0) { const h = Math.floor(left / 3600e3), m = Math.floor((left % 3600e3) / 60e3); text(c, L(['Here for {0} h {1} min', 'Står kvar i {0} h {1} min'], h, m), r.x + r.w / 2, r.y + r.h - 82, { align: 'c', color: P.coral3 }); }
   button(c, r.x + 10, r.y + r.h - 64, r.w - 20, 26, productName('startpaket') + ' · ' + priceText('startpaket'), () => { G.close(); doBuy('startpaket'); }, { kind: 'coral', icon: 'crate' });
@@ -339,27 +340,29 @@ M.more = (c) => {
 // ---------- tipsen första gången (guiden pekar på de riktiga knapparna) ----------
 export function drawTips(c) {
   const g = S.seen.guide | 0;
-  if (g >= 99 || G.modal) { G.tipBlock = false; return; }
+  if (g >= 99 || G.modal) { G.tipBlock = false; G.tipShown = false; return; }
   let tip = null;
-  const j = curJob(), b = roomBox(), trayY = b.y + RH + 2, trayH = V.H - V.bot - 35 - trayY;
+  const j = curJob(), b = roomBox();
   if (G.screen === 'clean' && j) {
-    if (g <= 0 && j.stage === 'tidy' && !W.drag) tip = { t: ['Drag each thing on the floor into the right basket below.', 'Dra varje sak på golvet till rätt korg här nedanför.'], at: { x: V.cx + 6, y: trayY + 16, w: V.cw - 12, h: Math.min(52, trayH - 30) }, step: 0 };
-    else if (g <= 1 && j.stage === 'scrub' && !(W.left < W.total * 0.97)) tip = { t: ['Pick a tool and rub the dirt with your finger. Stains need the sponge, cobwebs the duster.', 'Välj ett verktyg och gnugga bort smutsen med fingret. Fläckar kräver svampen, spindelnät dammvippan.'], at: { x: V.cx + 6, y: trayY + 17, w: V.cw - 12, h: Math.min(46, trayH - 22) }, step: 1 };
-    else if (g <= 2 && j.stage === 'fix') tip = { t: ['Tap the red bubbles to fix what is broken.', 'Tryck på de röda bubblorna och laga det som är trasigt.'], at: { x: b.x + 20, y: b.y + 10, w: RW - 40, h: 60 }, step: 2, below: true };
-    else if (g <= 3 && j.stage === 'decor') tip = { t: ['Choose a wallpaper, a rug and a lamp. Tap a style to try it!', 'Välj tapet, matta och lampa. Tryck på en stil och prova!'], at: { x: V.cx + 6, y: trayY + 4, w: V.cw - 12, h: 18 }, step: 3 };
+    if (g <= 0 && j.stage === 'tidy' && !W.drag) tip = { t: ['Drag each thing on the floor into the right basket below.', 'Dra varje sak på golvet till rätt korg här nedanför.'], at: tipRect('tidy'), step: 0 };
+    else if (g <= 1 && j.stage === 'scrub' && !(W.left < W.total * 0.97)) tip = { t: ['Pick a tool and rub the dirt with your finger. Stains need the sponge, cobwebs the duster.', 'Välj ett verktyg och gnugga bort smutsen med fingret. Fläckar kräver svampen, spindelnät dammvippan.'], at: tipRect('scrub'), step: 1 };
+    else if (g <= 2 && j.stage === 'fix') tip = { t: ['Tap the red bubbles to fix what is broken.', 'Tryck på de röda bubblorna och laga det som är trasigt.'], at: { x: b.x + 30, y: b.y + RH - 1, w: RW - 60, h: 0 }, step: 2, below: true, noFrame: true };
+    else if (g <= 3 && j.stage === 'decor') tip = { t: ['Choose a wallpaper, a rug and a lamp. Tap a style to try it!', 'Välj tapet, matta och lampa. Tryck på en stil och prova!'], at: tipRect('decor'), step: 3 };
   }
   if (g === 4 && G.screen === 'clean' && !j) tip = { t: ['Guests are moving in! Tap House to see your home and open the next room.', 'Gäster flyttar in! Tryck på Huset och öppna nästa rum.'], at: tabRect(1), step: 4, block: true };
   else if (g === 4 && G.screen === 'house') { S.seen.guide = 5; persist(); }
   if (g === 5 && G.screen === 'house') tip = { t: ['Come back every day for a gift, rent and rooms to tidy. Tap here when you are ready!', 'Kom tillbaka varje dag för en gåva, hyra och rum att städa. Tryck här när du är redo!'], at: { x: V.cx + V.cw - 28, y: V.top + 1, w: 24, h: 24 }, step: 5, below: true };
-  G.tipBlock = !!tip?.block;
+  G.tipBlock = !!tip?.block; G.tipShown = !!tip;
   if (!tip) return;
   if ((S.seen.guide | 0) < tip.step) { S.seen.guide = tip.step; persist(); }
   const a = tip.at, msg = L(tip.t), w = Math.min(V.cw - 16, 200), lines = wrap(msg, w - 12), h = lines.length * LINE + 22;
   const x = Math.max(V.cx + 4, Math.min(V.cx + V.cw - w - 4, a.x + a.w / 2 - w / 2));
   const y = tip.below ? a.y + a.h + 8 : Math.max(V.top + 28, a.y - h - 10);
   const pulse = Math.sin(G.t * 6) > 0 ? 1 : 0;
-  rect(c, a.x - 2 - pulse, a.y - 2 - pulse, a.w + 4 + pulse * 2, 1, P.butter0); rect(c, a.x - 2 - pulse, a.y + a.h + 1 + pulse, a.w + 4 + pulse * 2, 1, P.butter0);
-  rect(c, a.x - 2 - pulse, a.y - 2 - pulse, 1, a.h + 4 + pulse * 2, P.butter0); rect(c, a.x + a.w + 1 + pulse, a.y - 2 - pulse, 1, a.h + 4 + pulse * 2, P.butter0);
+  if (!tip.noFrame) {
+    rect(c, a.x - 2 - pulse, a.y - 2 - pulse, a.w + 4 + pulse * 2, 1, P.butter0); rect(c, a.x - 2 - pulse, a.y + a.h + 1 + pulse, a.w + 4 + pulse * 2, 1, P.butter0);
+    rect(c, a.x - 2 - pulse, a.y - 2 - pulse, 1, a.h + 4 + pulse * 2, P.butter0); rect(c, a.x + a.w + 1 + pulse, a.y - 2 - pulse, 1, a.h + 4 + pulse * 2, P.butter0);
+  }
   panel(c, x, y, w, h, 'butter');
   lines.forEach((l, i) => text(c, l, x + 6, y + 5 + i * LINE, { color: P.ink0 }));
   const ax = Math.round(a.x + a.w / 2);
