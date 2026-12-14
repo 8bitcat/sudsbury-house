@@ -2,13 +2,13 @@
   "appId": "io.eightbitcat.sudsbury",
   "appName": "Sudsbury House",
   "webDir": "www",
-  "backgroundColor": "#12111f",
+  "backgroundColor": "#183a4a",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#12111f"
+    "backgroundColor": "#183a4a"
   },
   "plugins": {
     "CapacitorUpdater": {
@@ -29,7 +29,7 @@
       ]
     },
     "LocalNotifications": {
-      "iconColor": "#f2b134"
+      "iconColor": "#e8836f"
     }
   }
 }
