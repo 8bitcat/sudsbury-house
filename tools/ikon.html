@@ -1,0 +1,48 @@
+<!doctype html><html><body style="margin:0;background:#000"><canvas id="game"></canvas><canvas id="ut"></canvas>
+<script type="module">
+// Appikonen och startbilden ritas med spelets egna ritfunktioner (tools/ikon.mjs sparar dem).
+// Ikonen: den lagade väckarklockan på verkstadsbänken under lampan, med en skruvmejsel.
+import { PAL, rect, ellipse, glow, dither, line, rnd } from '../js/gfx.js';
+import { ITEMS } from '../js/items.js';
+const ut = document.getElementById('ut');
+function sak(c, id, x, y, t = 0.4) {
+  const it = ITEMS[id], st = { fixed: true, open: false, parts: {} };
+  it.body(c, st, x, y, t);
+  it.cover?.(c, st, x, y, t);
+  it.needle?.(c, st, x, y, -Math.PI / 2 + 0.7);
+}
+function ikon() {
+  const S = 128, k = document.createElement('canvas'); k.width = k.height = S; const c = k.getContext('2d');
+  // vägg med varm lampa
+  rect(c, 0, 0, S, S, PAL.wood4);
+  for (let y = 0; y < 92; y += 6) rect(c, 0, y, S, 1, PAL.ink1);
+  glow(c, 64, 30, 70, PAL.lamp1, 0.55);
+  dither(c, 0, 0, S, 92, 'rgba(242,160,61,0.10)', 3);
+  // lampan
+  rect(c, 63, 0, 2, 10, PAL.ink0); rect(c, 54, 10, 20, 5, PAL.brass3); rect(c, 56, 15, 16, 2, PAL.lamp0);
+  // bänken
+  rect(c, 0, 92, S, 36, PAL.wood2); rect(c, 0, 92, S, 3, PAL.wood1); rect(c, 0, 95, S, 1, PAL.wood0);
+  for (let i = 0; i < 12; i++) rect(c, Math.floor(rnd(i * 5) * S), 100 + Math.floor(rnd(i * 9) * 26), 4, 1, PAL.wood3);
+  // klockan, lite förstorad
+  const k2 = document.createElement('canvas'); k2.width = k2.height = 96; const c2 = k2.getContext('2d');
+  sak(c2, 'klocka', 0, 0);
+  c.imageSmoothingEnabled = false;
+  ellipse(c, 64, 101, 34, 5, 'rgba(26,18,14,0.45)');
+  c.drawImage(k2, 16, 6, 96, 96);
+  // skruvmejseln på bänken
+  line(c, 82, 120, 100, 104, PAL.ink0, 6); line(c, 83, 119, 99, 105, PAL.red1, 4); line(c, 85, 116, 96, 107, PAL.red2, 1);
+  line(c, 100, 104, 114, 92, PAL.ink0, 3); line(c, 101, 103, 113, 93, PAL.grey1, 1);
+  // gnistor
+  for (const [x, y] of [[24, 30], [106, 40], [30, 66]]) { rect(c, x, y - 2, 1, 5, PAL.lamp0); rect(c, x - 2, y, 5, 1, PAL.lamp0); rect(c, x, y, 1, 1, PAL.white); }
+  ut.width = ut.height = 1024; const g = ut.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(k, 0, 0, 1024, 1024);
+  return ut.toDataURL('image/png');
+}
+function splash() {
+  const S = 2732; ut.width = ut.height = S; const g = ut.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.fillStyle = PAL.ink1; g.fillRect(0, 0, S, S);
+  const k = document.createElement('canvas'); k.width = k.height = 96; sak(k.getContext('2d'), 'klocka', 0, 0);
+  g.drawImage(k, S / 2 - 192, S / 2 - 192, 384, 384);
+  return ut.toDataURL('image/png');
+}
+window.__ut = { ikon, splash };
+</script></body></html>
