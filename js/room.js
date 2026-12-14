@@ -158,8 +158,11 @@ export function drawClean(c, dt) {
   stepCat(dt);
   // rubrikraden: rummets namn och stegen
   rect(c, 0, top, V.W, 16, P.sea1); rect(c, 0, top + 16, V.W, 1, P.ink0);
-  text(c, L(room.name) + (j.quick ? ' · ' + L(['quick clean', 'snabbstädning']) : ''), V.cx + 5, top + 4, { color: P.paper });
   const st = STAGES(j); let sx = V.cx + V.cw - 4;
+  // rummets namn får plats till vänster om stegen (långa språk kortas med …)
+  { const chips = st.reduce((a, k) => a + textW(L(STAGE_NAME[k])) + 8, 0), room0 = L(room.name) + (j.quick ? ' · ' + L(['quick clean', 'snabbstädning']) : ''), room1 = L(room.name), max = V.cw - 10 - chips;
+    let nm = textW(room0) <= max ? room0 : room1; while (nm.length > 3 && textW(nm) > max) nm = nm.slice(0, -2) + '…';
+    text(c, nm, V.cx + 5, top + 4, { color: P.paper }); }
   for (let i = st.length - 1; i >= 0; i--) { const nm = L(STAGE_NAME[st[i]]), w = textW(nm) + 6, on = st[i] === j.stage, done = st.indexOf(j.stage) > i; sx -= w; rect(c, sx, top + 3, w - 1, 11, on ? P.coral1 : done ? P.mint2 : P.sea2); text(c, nm, sx + 2, top + 4, { color: on || done ? P.ink0 : P.sea4 }); sx -= 2; }
   // rummet
   drawRoom(c, j.room, b.fullX, b.y, { decor, broken: brokenSet(j), t: G.t, w: b.fullW });
@@ -314,7 +317,7 @@ function trayDecor(c, tb, j) {
     text(c, own ? (on ? '✓' : '') : st.premium ? '★' : String(st.cost), x + sw / 2, y + sh - 12, { align: 'c', color: own ? P.mint4 : st.premium ? P.coral3 : P.butter4 });
   });
   const ready = d.wall && d.rug && d.lamp;
-  button(c, tb.x + 20, tb.y + tb.h - 26, tb.w - 40, 22, ready ? L(['Done – open the room!', 'Klart – öppna rummet!']) : L(['Pick a wallpaper, rug and lamp', 'Välj tapet, matta och lampa']), () => { if (ready) nextStage(); else { const miss = SLOTS.find((s) => !d[s.id]); W.slot = miss.id; play('fel'); } }, { kind: ready ? 'coral' : 'card', icon: ready ? 'sparkles' : null });
+  button(c, tb.x + 6, tb.y + tb.h - 26, tb.w - 12, 22, ready ? L(['Done – open the room!', 'Klart – öppna rummet!']) : L(['Pick a wallpaper, rug and lamp', 'Välj tapet, matta och lampa']), () => { if (ready) nextStage(); else { const miss = SLOTS.find((s) => !d[s.id]); W.slot = miss.id; play('fel'); } }, { kind: ready ? 'coral' : 'card', icon: ready ? 'sparkles' : null });
 }
 function swatch(c, slot, id, x, y, w, h) {
   rect(c, x, y, w, h, P.ink0);
