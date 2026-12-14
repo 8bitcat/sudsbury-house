@@ -1,6 +1,6 @@
 # Sudsbury House – servern
 
-`https://sudsbury.8bitcat.io` · Cloudflare Worker `sudsbury` + en SQLite-Durable Object (`Hub`) + en cron.
+`https://sudsbury.8bitcat.io` · Cloudflare Worker `sudsbury` + en SQLite-Durable Object (`Hub`); cron avstängd (`crons = []`).
 Gratisnivån, ingen kostnad. Koden: [src/index.js](src/index.js). Klienten: [../js/vanner.js](../js/vanner.js).
 
 Servern gör tre saker: kompisar via sexsiffrig kod, dagens resultat (så att kompisar kan jämföra) och push
@@ -36,7 +36,7 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://sudsbury.8bit
 - **`/van`** gör relationen ömsesidig. `fel:'kod'` = koden finns inte, `'egen'` = din egen kod, `'full'` = någon av
   er har redan 30 kompisar, `'id'` = du har inte anropat `/reg` än.
 - **`/vanner`** – varje kompis: `{ kod, namn, rang, streak, idag, inne }`.
-  - `idag` = `{ stjarnor, tips, ledtradar, t }` om kompisen spelat dagens is för dagen `dag` (i Sudsbury House är `tips` närmaste avståndet till mitten i px, 99 = ingen sten i boet, och `ledtradar` antal försök), annars `null`.
+  - `idag` = `{ stjarnor, tips, ledtradar, t }` om kompisen har rapporterat dagens städning för dagen `dag` (i Sudsbury House är `stjarnor` antal rum som fått glänsa i dag; `tips` och `ledtradar` är fria tal 0–99 som spelet bestämmer), annars `null`.
     `t` är när resultatet kom in (ms). Utelämnas `dag` används dagens datum i din tidszon.
   - `inne` = hördes av de senaste 5 minuterna.
   - Okänt id → `{ ok:false, fel:'id', kod:null, vanner:[] }`.
@@ -48,13 +48,14 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://sudsbury.8bit
 
 Pushens data: `{ djup: 'dagens', typ: 'van' | 'tillbaka' }`, titel «Sudsbury House». Språk efter mottagaren.
 
-- **Kompispush** (vid `/dag`): till kompisar som har pushkod och inte spelat dagens is.
-  «{namn} mended {stjarnor} things in their workshop today. Customers are waiting at yours too!» / «{namn} lagade {stjarnor} saker i sin verkstad i
-  is. Kommer du närmare?». Högst en per mottagare och dag (mottagarens datum), aldrig 22–08 i mottagarens tid.
-- **Kom tillbaka** (cron var 20:e minut): en gång efter 3 dagar utan besök och en gång efter 7, sedan tyst tills
-  spelaren öppnar spelet igen. Skickas 17–20 i mottagarens tid, högst 40 per varv.
-  «The pond froze over again – today's ice is waiting, and your rival wants a rematch.» / «Dammen har frusit på
-  nytt – dagens is väntar, och din rival vill ha revansch.»
+- **Kompispush** (vid `/dag`): till kompisar som har pushkod och inte rapporterat dagens städning.
+  «{namn} made {stjarnor} rooms sparkle at their seaside guesthouse today. Your guests are waiting too!» / «{namn} fick
+  {stjarnor} rum att glänsa i sitt pensionat vid havet i dag. Dina gäster väntar också!». Högst en per mottagare och dag
+  (mottagarens datum), aldrig 22–08 i mottagarens tid.
+- **Kom tillbaka** (avstängd i 1.0, `crons = []`: kontots fem gratis cron-triggers är slut; appens lokala påminnelser
+  gör samma sak): en gång efter 3 dagar utan besök och en gång efter 7, sedan tyst tills spelaren öppnar spelet igen.
+  Skickas 17–20 i mottagarens tid, högst 40 per varv. «The sea wind has blown dust into Sudsbury House again. Pip is
+  waiting for you by the door.» / «Havsvinden har blåst in damm i Sudsbury House igen. Pip väntar på dig vid dörren.»
 - Svarar Apple 410, `BadDeviceToken` eller `Unregistered` tas pushkoden bort.
 
 ## Vad som lagras

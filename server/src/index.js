@@ -35,12 +35,12 @@ const PER_VARV = 40; // gratisnivån: högst 50 utgående anrop per körning
 const TITEL = 'Sudsbury House';
 const TEXT = {
   van: {
-    en: (n, t) => `${n} mended ${t} ${t === 1 ? 'thing' : 'things'} in their workshop today. Customers are waiting at yours too!`,
-    sv: (n, t) => `${n} lagade ${t} ${t === 1 ? 'sak' : 'saker'} i sin verkstad i dag. Hos dig väntar också kunder!`,
+    en: (n, t) => `${n} made ${t} ${t === 1 ? 'room' : 'rooms'} sparkle at their seaside guesthouse today. Your guests are waiting too!`,
+    sv: (n, t) => `${n} fick ${t} rum att glänsa i sitt pensionat vid havet i dag. Dina gäster väntar också!`,
   },
   tillbaka: {
-    en: () => 'The rain has stopped on Sudsbury House, and the villagers have saved broken things for you.',
-    sv: () => 'Regnet har slutat på Sudsbury House, och byborna har sparat trasiga saker åt dig.',
+    en: () => 'The sea wind has blown dust into Sudsbury House again. Pip is waiting for you by the door.',
+    sv: () => 'Havsvinden har blåst in damm i Sudsbury House igen. Pip väntar på dig vid dörren.',
   },
 };
 const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
@@ -138,7 +138,7 @@ main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-s
 .kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#f2a03d;margin:0 0 28px}
 a.knapp{display:block;background:#f2a03d;color:#2a2233;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
 a.lank{color:#e8c48a;font-size:15px}</style></head><body><main>
-<h1>Sudsbury House</h1><p>A friend wants you to visit their workshop on Sudsbury House.</p>
+<h1>Sudsbury House</h1><p>A friend wants you to visit their seaside guesthouse in Sudsbury House.</p>
 <div class="kod">${kod}</div>
 <a class="knapp" href="sudsbury://v/${kod}">Open Sudsbury House</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
@@ -153,7 +153,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Sudsbury House – the workshop is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Sudsbury House – the guesthouse is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
