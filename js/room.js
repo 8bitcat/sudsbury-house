@@ -62,7 +62,7 @@ function paintCell(i) {
     const X = x0 + x, Y = y0 + y, n = hsh(X, Y), b = BAYER[(X & 3) + ((Y & 3) * 4)] / 16;
     if (t === 1) {
       if (n > (h > 3 ? 0.8 : 0.55) && b > 0.25) continue;
-      g.fillStyle = n < 0.2 ? 'rgba(98,82,58,0.9)' : n < 0.55 ? (h > 3 ? 'rgba(133,116,85,0.82)' : 'rgba(133,116,85,0.66)') : (h > 3 ? 'rgba(168,152,122,0.78)' : 'rgba(168,152,122,0.6)');
+      g.fillStyle = n < 0.2 ? 'rgba(98,82,58,0.75)' : n < 0.55 ? (h > 3 ? 'rgba(133,116,85,0.66)' : 'rgba(133,116,85,0.5)') : (h > 3 ? 'rgba(176,162,134,0.62)' : 'rgba(176,162,134,0.46)');
     } else {
       if (h <= 3 && b > 0.6) continue;
       g.fillStyle = h > 6 ? (n < 0.3 ? '#2e261d' : P.grime3) : h > 3 ? (n < 0.3 ? P.grime3 : P.grime2) : P.grime1;
