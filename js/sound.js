@@ -1,4 +1,4 @@
-// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/tl_kedja.sh).
+// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/sh_kedja.sh).
 // Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik och ljud slås av var för sig.
 const KEY = 'sudsbury.ljud';
 const S = (() => { try { return { music: true, sfx: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true }; } })();
@@ -7,8 +7,8 @@ export const soundOn = () => S.sfx, musicOn = () => S.music;
 
 let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null;
 const bufs = new Map(), missing = new Set();
-const SFX = ['klick', 'oppna', 'stang', 'fel', 'ringklocka', 'skruv', 'skruv_ut', 'snapp', 'fjader', 'olja', 'putsa', 'borste', 'sy', 'symaskin', 'loda', 'lim', 'porslin', 'knack', 'radio_brus', 'pling', 'lagad', 'mynt', 'fonster', 'butik_oppnar', 'mummel_glad', 'mummel_hm', 'kop', 'gava', 'streak', 'amb_regn', 'amb_tick'];
-const MUSIC = ['verkstad', 'gatan'];
+const SFX = ['klick', 'oppna', 'stang', 'fel', 'plocka', 'soppase', 'plask', 'ratt', 'skrubb', 'svamp', 'damma', 'lodder', 'glans', 'laga', 'stil', 'steg', 'rum_klart', 'dorr', 'mjau', 'verktyg', 'mynt', 'kop', 'gava', 'streak'];
+const MUSIC = ['stada', 'huset'];
 
 function ctxOk() {
   if (!ac) {
@@ -38,14 +38,12 @@ export function preload() { if (!ctxOk()) return; for (const n of SFX) loadBuf(`
 
 // reservljud: korta synttoner. [vågform, frekvenser, längd per ton, styrka]
 const SYN = {
-  klick: ['square', [1100], 0.025, 0.04], oppna: ['triangle', [330, 440], 0.05, 0.07], stang: ['triangle', [440, 330], 0.05, 0.07], fel: ['square', [140], 0.12, 0.07],
-  ringklocka: ['sine', [1568, 1319, 1568, 1319], 0.09, 0.09], skruv: ['square', [700, 0, 760], 0.02, 0.03], skruv_ut: ['triangle', [1200, 1600], 0.04, 0.07],
-  snapp: ['square', [900, 300], 0.02, 0.08], fjader: ['triangle', [300, 600, 400], 0.05, 0.06], olja: ['sine', [500, 380], 0.06, 0.06], putsa: ['sawtooth', [2400, 0, 2200], 0.02, 0.015],
-  borste: ['sawtooth', [1800, 0, 1600], 0.02, 0.015], sy: ['square', [1200, 0, 1300], 0.015, 0.025], symaskin: ['square', [220, 0, 220, 0, 220], 0.02, 0.04], loda: ['sawtooth', [3000, 2600], 0.08, 0.02],
-  lim: ['sine', [260, 200], 0.06, 0.06], porslin: ['sine', [2093, 2637], 0.04, 0.08], knack: ['square', [520, 260], 0.025, 0.1], radio_brus: ['sawtooth', [90, 2400, 120], 0.05, 0.02],
-  pling: ['sine', [1319, 1976], 0.08, 0.11], lagad: ['triangle', [523, 659, 784, 1047, 1319], 0.1, 0.12], mynt: ['square', [1568, 2093], 0.04, 0.06], fonster: ['sine', [784, 1175, 1568], 0.09, 0.09],
-  butik_oppnar: ['triangle', [392, 523, 659, 784, 1047, 1319], 0.12, 0.13], mummel_glad: ['square', [300, 380, 340], 0.05, 0.05], mummel_hm: ['square', [220, 200], 0.07, 0.05],
-  kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.11], streak: ['sawtooth', [220, 330, 494], 0.09, 0.06],
+  klick: ['square', [1100], 0.025, 0.04], oppna: ['triangle', [392, 523], 0.05, 0.07], stang: ['triangle', [523, 392], 0.05, 0.07], fel: ['square', [150, 120], 0.08, 0.06],
+  plocka: ['triangle', [660, 880], 0.03, 0.06], soppase: ['sawtooth', [180, 0, 140], 0.04, 0.05], plask: ['sine', [600, 900, 500], 0.04, 0.07], ratt: ['triangle', [784, 1047], 0.05, 0.08],
+  skrubb: ['sawtooth', [2600, 0, 2300], 0.015, 0.012], svamp: ['sine', [700, 900], 0.03, 0.03], damma: ['sawtooth', [3200, 0, 3400], 0.012, 0.01], lodder: ['sine', [400, 600, 800, 1000, 1200], 0.04, 0.07],
+  glans: ['sine', [1568, 2093, 2637, 3136], 0.06, 0.08], laga: ['triangle', [523, 784], 0.06, 0.09], stil: ['sine', [880, 1319], 0.05, 0.08], steg: ['triangle', [523, 659, 784], 0.07, 0.09],
+  rum_klart: ['triangle', [523, 659, 784, 1047, 1319, 1568], 0.1, 0.12], dorr: ['square', [220, 330, 440], 0.06, 0.06], mjau: ['sine', [700, 900, 600], 0.07, 0.07], verktyg: ['triangle', [988], 0.03, 0.06],
+  mynt: ['square', [1568, 2093], 0.04, 0.06], kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.11], streak: ['sawtooth', [330, 440, 660], 0.09, 0.06],
 };
 function synth(name, vol) {
   const d = SYN[name]; if (!d) return;

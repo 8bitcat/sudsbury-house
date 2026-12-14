@@ -2,7 +2,7 @@
 import { L } from './i18n.js';
 
 export async function shareInvite(link, code) {
-  const msg = L(['Come and visit my workshop in Sudsbury House! My friend code: {0}', 'Kom och hälsa på i min verkstad i Sudsbury House! Min kompiskod: {0}'], code);
+  const msg = L(['Come and see my seaside guesthouse in Sudsbury House! My friend code: {0}', 'Kom och titta på mitt pensionat i Sudsbury House! Min kompiskod: {0}'], code);
   const P = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
   try { if (P?.Share) await P.Share.share({ text: msg, url: link }); else if (navigator.share) await navigator.share({ text: msg, url: link }); else await navigator.clipboard?.writeText(msg + ' ' + link); return true; } catch { return false; }
 }

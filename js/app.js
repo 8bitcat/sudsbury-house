@@ -5,7 +5,7 @@ import { L } from './i18n.js';
 import { play } from './sound.js';
 
 export const G = {
-  t: 0, screen: 'workshop', data: null, modal: null, mdata: null, queue: [],
+  t: 0, screen: 'clean', data: null, modal: null, mdata: null, queue: [],
   // byter skärm: den öppna rutan stängs, och nästa ruta i kön (pris, notisfråga …) visas i stället för att försvinna
   go(screen, data = null) { G.screen = screen; G.data = data; G.modal = null; G.mdata = null; const n = G.queue.shift(); if (n) { G.modal = n[0]; G.mdata = n[1]; } G.onScreen?.(screen); },
   // rutor som ska visas efter varandra (belöning, erbjudande …): nästa visas när den förra stängs
@@ -23,11 +23,11 @@ export function drawToast(c) {
   if (age > 2.6) { toast = null; return; }
   const lines = wrap(toast.msg, V.cw - 40), w = Math.max(...lines.map((l) => textW(l))) + 16, h = lines.length * LINE + 9;
   const y = V.top + 40 + Math.round(Math.max(0, 1 - age * 8) * -20), x = Math.round(V.W / 2 - w / 2);
-  panel(c, x, y, w, h, toast.kind === 'bad' ? 'dark' : 'paper');
-  lines.forEach((l, i) => text(c, l, V.W / 2, y + 5 + i * LINE, { align: 'c', color: toast.kind === 'bad' ? PAL.red0 : PAL.ink1 }));
+  panel(c, x, y, w, h, toast.kind === 'bad' ? 'dark' : 'card');
+  lines.forEach((l, i) => text(c, l, V.W / 2, y + 5 + i * LINE, { align: 'c', color: toast.kind === 'bad' ? PAL.coral1 : PAL.ink1 }));
 }
 
-// ---------- pratbubbla från en groda: say(text, x, y) där (x,y) är grodans mun ----------
+// ---------- pratbubbla från katten Pip: say(text, x, y) där (x,y) är kattens mun ----------
 let bubble = null;
 export function say(msg, x, y, secs = 2.4) { bubble = { msg: L(msg), x, y, t: G.t, secs }; }
 export function drawBubble(c) {

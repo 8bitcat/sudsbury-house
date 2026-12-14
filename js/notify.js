@@ -1,13 +1,13 @@
 // Notiserna (grundreglerna: lokala påminnelser + push från vår egen server sudsbury.8bitcat.io).
 // - Lokalt, schemalagt när appen går i bakgrunden: nya kunder nästa dag vid den tid man brukar spela (texterna
-//   roterar), en räddning för verkstadslampan (sviten) på kvällen, och en sista efter 3 och 7 dagar. Högst 2 per dag,
+//   roterar), en räddning för sviten på kvällen, och en sista efter 3 och 7 dagar. Högst 2 per dag,
 //   aldrig 21–08, och ingenting efter 14 dagar utan appen.
 // - Frågan ställs efter första dagens slut: först spelets egen ruta (screens.js «notis»), sedan Apples.
 // - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis har öppnat en ny butik».
 import { L, LANG } from './i18n.js';
-import { S, streakNow, today, nick } from './state.js';
+import { S, streakNow, today, nick, nextRoom } from './state.js';
 import { vanner } from './vanner.js';
-import { PEOPLE, SHOPS } from './data.js';
+import { ROOMS } from './data.js';
 
 const KEY = 'sudsbury.notis';
 const plugins = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins || {} : {}; } catch { return {}; } };
@@ -22,12 +22,12 @@ const N = read();
 const persistN = () => { try { localStorage.setItem(KEY, JSON.stringify(N)); } catch { /* ok */ } };
 
 export const KNOCKS = [
-  ['The bell over the door just rang. Someone has brought you something broken.', 'Klockan över dörren plingade nyss. Någon har kommit med något trasigt.'],
-  ['Rain on the windows and a queue at the counter. The workshop is waiting.', 'Regn på rutorna och kö vid disken. Verkstaden väntar.'],
-  ['A new day on the lane. Three villagers are waiting with things to mend.', 'En ny dag på gatan. Tre bybor väntar med saker att laga.'],
-  ['Someone left a parcel on the doorstep. It rattles a little.', 'Någon har lämnat ett paket på trappan. Det skramlar lite.'],
-  ['The workshop lamp is warm and the kettle is on. Time to open up?', 'Verkstadslampan är varm och vattnet kokar. Dags att öppna?'],
-  ['Today\'s special order has a gold tag. It pays in rare parts.', 'Dagens specialbeställning har guldetikett. Den betalar med sällsynta delar.'],
+  ['Guests checked out this morning. A few rooms in Sudsbury House need a quick tidy.', 'Gäster checkade ut i morse. Några rum i Sudsbury House behöver städas.'],
+  ['Pip found a sock under the bed again. Come and help!', 'Pip hittade en strumpa under sängen igen. Kom och hjälp till!'],
+  ['The sea is calm and the guests have paid their rent. Come and collect it!', 'Havet är lugnt och gästerna har betalat hyran. Kom och hämta den!'],
+  ['Your daily gift is waiting on the doorstep.', 'Dagens gåva väntar på trappan.'],
+  ['The first quick clean today pays double tips.', 'Dagens första snabbstädning ger dubbel dricks.'],
+  ['A new guest rang the bell. Is their room ready?', 'En ny gäst ringde på. Är rummet klart?'],
 ];
 function allowed(ms) { const d = new Date(ms); if (d.getHours() >= 21) { d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } else if (d.getHours() < 8) d.setHours(9, 0, 0, 0); return d.getTime(); }
 const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate() + daysAhead); d.setHours(h, m, 0, 0); return d.getTime(); };
@@ -36,12 +36,11 @@ const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate(
 export function plan(now = Date.now()) {
   const out = [], solved = S.streak.last === today(), sn = streakNow(), h = Math.min(20, Math.max(9, N.hour | 0));
   const dayNo = Math.floor(now / DAY);
-  if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(solved ? 1 : 0, 20, 15), body: L(['Your workshop lamp has burned for {0} days. Mend one thing tonight to keep it lit.', 'Verkstadslampan har lyst i {0} dagar. Laga en sak i kväll så slocknar den inte.'], sn) });
+  if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(solved ? 1 : 0, 20, 15), body: L(['You have cleaned {0} days in a row. Tidy one room tonight to keep your streak.', 'Du har städat {0} dagar i rad. Städa ett rum i kväll så håller sviten.'], sn) });
   out.push({ id: IDS.knock, prio: 1, t: at(1, h, 5), body: L(KNOCKS[(dayNo + 1) % KNOCKS.length]) });
-  const who = S.waiting?.[0] ? L(PEOPLE[S.waiting[0].p]?.name || ['A villager', 'En bybo']) : L(['A villager', 'En bybo']);
-  const sh = SHOPS[S.shopIdx];
-  out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: sh ? L(['{0} is still waiting for you. A few more repairs and {1} can open on the lane.', '{0} väntar fortfarande på dig. Några lagningar till så kan {1} öppna på gatan.'], who, L(sh.name)) : L(['{0} is still waiting at the workshop door.', '{0} väntar fortfarande vid verkstadsdörren.'], who) });
-  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: L(['The rain has stopped on Sudsbury House, and the villagers have saved up broken things for you.', 'Regnet har slutat på Sudsbury House, och byborna har sparat ihop trasiga saker åt dig.']) });
+  const nr = nextRoom();
+  out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: nr ? L(['{0} is still dusty and waiting for you. Pip is keeping it warm.', '{0} är fortfarande dammigt och väntar på dig. Pip håller det varmt.'], L(nr.name)) : L(['The guests miss you. Their rooms could use a little shine.', 'Gästerna saknar dig. Rummen behöver lite glans.']) });
+  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: L(['The seagulls are back at Sudsbury House, and so is the dust. Come and make it sparkle again!', 'Måsarna är tillbaka vid Sudsbury House, och dammet också. Kom och få det att glänsa igen!']) });
   for (const n of out) { n.t = allowed(n.t); n.title = 'Sudsbury House'; }
   const perDay = new Map(), keep = [];
   for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), k = perDay.get(d) || 0; if (k < 2) { perDay.set(d, k + 1); keep.push(n); } }
@@ -54,12 +53,12 @@ async function schedule() {
   try {
     await clearLocal();
     const list = plan();
-    if (list.length) await ln.schedule({ notifications: list.map((n) => ({ id: n.id, title: n.title, body: n.body, extra: { djup: 'verkstad' }, schedule: { at: new Date(n.t), allowWhileIdle: true } })) });
+    if (list.length) await ln.schedule({ notifications: list.map((n) => ({ id: n.id, title: n.title, body: n.body, extra: { djup: 'huset' }, schedule: { at: new Date(n.t), allowWhileIdle: true } })) });
   } catch (e) { console.warn('notiser:', e?.message || e); }
 }
 // servern får veta att vi finns (och pushkoden om lov getts); anropas vid start och när appen kommer fram
 export function tellServer() {
-  try { vanner.reg({ namn: nick(), sprak: LANG, rang: S.shopIdx | 0, streak: streakNow(), ...(N.token ? { token: N.on === false ? null : N.token } : {}) }); } catch { /* inget nät */ }
+  try { vanner.reg({ namn: nick(), sprak: LANG, rang: ROOMS.filter((r) => S.rooms[r.id].done).length, streak: streakNow(), ...(N.token ? { token: N.on === false ? null : N.token } : {}) }); } catch { /* inget nät */ }
 }
 async function registerPush() {
   const pn = PN(); if (!pn) return;
