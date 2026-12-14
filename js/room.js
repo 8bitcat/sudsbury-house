@@ -68,13 +68,16 @@ function buildLayer() {
 
 // ---------- jobbet ----------
 function placeItems(room, seed, quick) {
-  const r = rndf(seed + 99), list = quick ? [...room.items].sort(() => r() - 0.5).slice(0, 4) : room.items, out = [];
+  // ett stökigt rum: saker på golvet och på möblerna (rummets spots), bakifrån och fram så att de ligger rätt i lager
+  const r = rndf(seed + 99), list = quick ? [...room.items].sort(() => r() - 0.5).slice(0, Math.min(8, room.items.length)) : room.items, out = [];
+  const spots = [...(room.spots || [])].sort(() => r() - 0.5);
   for (const [k, b] of list) {
     let x = 0, y = 0;
-    for (let tries = 0; tries < 30; tries++) { x = 16 + r() * (RW - 32); y = 130 + r() * (RH - 146); if (out.every((o) => Math.hypot(o.x - x, o.y - y) > 20)) break; }
-    out.push({ k, bin: b, x: Math.round(x), y: Math.round(y), done: false });
+    if (spots.length && r() < 0.42) [x, y] = spots.pop();
+    else for (let tries = 0; tries < 40; tries++) { x = 12 + r() * (RW - 24); y = 128 + r() * (RH - 140); if (out.every((o) => Math.hypot(o.x - x, o.y - y) > 15)) break; }
+    out.push({ k, bin: b, x: Math.round(x), y: Math.round(y), f: r() < 0.5, done: false });
   }
-  return out;
+  return out.sort((a, b) => a.y - b.y);
 }
 // laddar eller startar jobbet för det rum som står på tur (eller ett givet rum)
 export function ensureJob(id, quick, o) {
@@ -171,7 +174,7 @@ export function drawClean(c, dt) {
   c.drawImage(W.layer, b.x, b.y);
   if (j.stage === 'fix') for (const i of brokenSet(j)) { const [x, y0, r] = fixSpot(j.room, i), y = Math.max(y0, r + 11), bob = Math.round(Math.sin(G.t * 5 + i) * 2); disc(c, b.x + x, b.y + y - r - 4 + bob, 5, P.ink0); disc(c, b.x + x, b.y + y - r - 4 + bob, 4, P.coral1); rect(c, b.x + x, b.y + y - r - 7 + bob, 1, 4, P.ink0); px(c, b.x + x, b.y + y - r - 2 + bob, P.ink0); }
   // sakerna på golvet
-  if (j.stage === 'tidy') for (const it of j.items) if (!it.done && it !== W.drag?.it) { rect(c, b.x + it.x - 6, b.y + it.y + 6, 12, 2, 'rgba(0,0,0,0.18)'); item(c, it.k, b.x + it.x, b.y + it.y); }
+  if (j.stage === 'tidy') for (const it of j.items) if (!it.done && it !== W.drag?.it) { rect(c, b.x + it.x - 6, b.y + it.y + 6, 12, 2, 'rgba(0,0,0,0.18)'); item(c, it.k, b.x + it.x, b.y + it.y, it.f); }
   cat(c, b.x + W.cat.x, b.y + W.cat.y, { t: W.cat.t, face: W.cat.face, sit: W.cat.sit > 0.3, happy: W.fx.length > 0 });
   hit(b.x + W.cat.x - 9, b.y + W.cat.y - 16, 22, 18, () => { play('mjau'); const lines = [['Mrrp! Keep going!', 'Mrrp! Fortsätt så!'], ['This house smells of sea and soap.', 'Huset luktar hav och såpa.'], ['I supervise. It is hard work.', 'Jag övervakar. Det är tungt arbete.'], ['Purr…', 'Spinn…']]; say(lines[Math.floor(G.t) % lines.length], b.x + W.cat.x + 7, b.y + W.cat.y - 18); }, { quiet: true });
   // glansfinnaren (Proffsverktyg) och ett tips när det mesta är borta
@@ -187,7 +190,7 @@ export function drawClean(c, dt) {
   else if (j.stage === 'fix') trayFix(c, tb, j, room);
   else if (j.stage === 'decor') trayDecor(c, tb, j);
   // det som dras ritas sist, ovanför allt
-  if (W.drag && j.stage === 'tidy') { const d = W.drag; item(c, d.it.k, pointer.x, pointer.y - 12); }
+  if (W.drag && j.stage === 'tidy') { const d = W.drag; item(c, d.it.k, pointer.x, pointer.y - 12, d.it.f); }
   if (!G.modal && !G.tipBlock) input(j, b, tb, dt);
   else { W.drag = null; W.lastP = null; loopOff(); }
   saveTimer += dt; if (saveTimer > 4 && j.stage === 'scrub') { saveTimer = 0; saveDirt(); }

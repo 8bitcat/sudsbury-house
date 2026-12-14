@@ -1,6 +1,9 @@
 // Sakerna att plocka upp och ställena de ska till, ritade i koden. item(c, k, x, y) ritar saken med mitten i (x, y),
 // ungefär 14 × 14 px. bin(c, id, x, y, w, h, o) ritar en korg/hylla/diskho som går att släppa saker i.
 import { PAL as P, rect, px, disc, ellipse, line, ball } from './gfx.js';
+import { Pix } from './pix.js';
+import { SPR_A } from './sprites-a.js';
+import { SPR_B } from './sprites-b.js';
 
 const O = P.ink0;
 const ITEM = {
@@ -35,7 +38,22 @@ const ITEM = {
   brush: (c, x, y) => { ellipse(c, x - 2, y - 2, 5, 4, O); ellipse(c, x - 2, y - 2, 4, 3, P.lav2); for (let i = 0; i < 4; i++) px(c, x - 4 + i * 2, y - 3 + (i % 2), P.lav0); line(c, x + 1, y + 1, x + 6, y + 6, O, 3); line(c, x + 1, y + 1, x + 6, y + 6, P.lav1, 1); },
   jar: (c, x, y) => { rect(c, x - 4, y - 4, 9, 11, O); rect(c, x - 3, y - 3, 7, 9, P.coral2); rect(c, x - 3, y - 3, 7, 2, P.rose0); rect(c, x - 4, y - 7, 9, 4, O); rect(c, x - 3, y - 6, 7, 2, P.paper); rect(c, x - 1, y, 3, 2, P.paper); },
 };
-export function item(c, k, x, y) { (ITEM[k] || ITEM.wrap)(c, Math.round(x), Math.round(y)); }
+// Nya stilen: sakerna målas per pixel i en 24 × 24-ruta (mitten 12, 12) i js/sprites-a.js och js/sprites-b.js,
+// får en sel-out-kontur och sparas. Spegelvänd (f) för variation. Saker utan ny målning ritas som förut.
+const SPR = { ...SPR_A, ...SPR_B }, CACHE = new Map();
+export function sprite(k, f) {
+  const key = k + (f ? '~' : ''); let cv = CACHE.get(key);
+  if (!cv) {
+    const P = new Pix(24, 24); SPR[k](P); P.outline(); cv = P.flush();
+    if (f) { const m = document.createElement('canvas'); m.width = 24; m.height = 24; const g = m.getContext('2d'); g.translate(24, 0); g.scale(-1, 1); g.drawImage(cv, 0, 0); cv = m; }
+    CACHE.set(key, cv);
+  }
+  return cv;
+}
+export function item(c, k, x, y, f) {
+  if (SPR[k]) { c.drawImage(sprite(k, f), Math.round(x) - 12, Math.round(y) - 12); return; }
+  (ITEM[k] || ITEM.wrap)(c, Math.round(x), Math.round(y));
+}
 
 // ---------- ställena (under rummet, ritade i spelets stil). o.hot = en sak hänger över, o.shake = fel ----------
 export function bin(c, id, x, y, w, h, o = {}) {

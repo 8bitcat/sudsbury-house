@@ -1,6 +1,7 @@
 // Speldata för Sudsbury House: rummen (möbler, saker att plocka, smuts, trasigt), stilarna att inreda med,
 // dagens gåva och «Fler spel». All text är par [engelska, svenska].
 // Rummets koordinater: 216 × 196. Väggen går till y 118, golvet därunder.
+import { ART } from './rooms/index.js';
 
 // ---------- ställena där sakerna ska (korgarna under rummet) ----------
 export const BINS = {
@@ -24,6 +25,16 @@ export const ITEMS = {
   teddy: ['Teddy bear', 'Nalle'], cushion: ['Cushion', 'Kudde'], yarn: ['Ball of yarn', 'Garnnystan'], boat: ['Toy boat', 'Leksaksbåt'],
   map: ['Sea chart', 'Sjökort'], candle: ['Candle', 'Ljus'], hat: ['Sun hat', 'Solhatt'], leaf: ['Dry leaves', 'Torra löv'],
   pot: ['Flower pot', 'Blomkruka'], shell: ['Seashell', 'Snäcka'], brush: ['Hairbrush', 'Hårborste'], jar: ['Jam jar', 'Syltburk'],
+  // fler saker (stökigare rum, december 2026)
+  takeaway: ['Paper cup', 'Pappmugg'], crisps: ['Crisp packet', 'Chipspåse'], tissue: ['Used tissue', 'Använd näsduk'], pizza: ['Pizza box', 'Pizzakartong'],
+  carton: ['Milk carton', 'Mjölkpaket'], jeans: ['Jeans', 'Jeans'], sweater: ['Jumper', 'Tröja'], blanket: ['Blanket', 'Filt'], mittens: ['Mittens', 'Vantar'],
+  dress: ['Dress', 'Klänning'], slipper: ['Slipper', 'Toffel'], ball: ['Ball', 'Boll'], blocks: ['Toy blocks', 'Byggklossar'], car: ['Toy car', 'Leksaksbil'],
+  comic: ['Comic', 'Serietidning'], glasses: ['Glasses', 'Glasögon'], cards: ['Playing cards', 'Kortlek'], remote: ['Remote control', 'Fjärrkontroll'],
+  keys: ['Keys', 'Nycklar'], mug: ['Mug', 'Mugg'], bowl: ['Bowl', 'Skål'], glass: ['Glass', 'Glas'], saucepan: ['Saucepan', 'Kastrull'],
+  cutlery: ['Knife and fork', 'Bestick'], teapot: ['Teapot', 'Tekanna'], spice: ['Spice jar', 'Kryddburk'], tin: ['Biscuit tin', 'Kakburk'],
+  vase: ['Vase', 'Vas'], shampoo: ['Shampoo', 'Schampo'], toothbrush: ['Toothbrush', 'Tandborste'], soap: ['Soap', 'Tvål'],
+  toiletroll: ['Toilet roll', 'Toarulle'], flower: ['Wilted flowers', 'Vissna blommor'], trowel: ['Trowel', 'Planteringsspade'],
+  seeds: ['Seed packet', 'Fröpåse'], lantern: ['Lantern', 'Lykta'],
 };
 
 // ---------- rummen ----------
@@ -97,6 +108,8 @@ export const ROOMS = [
   },
 ];
 export const ROOM_IDX = Object.fromEntries(ROOMS.map((r, i) => [r.id, i]));
+// rum som har målats om (js/rooms/<id>.js) har sina egna saker, trasiga saker och ytor att lägga saker på
+for (const r of ROOMS) { const a = ART[r.id]; if (a?.paint) { r.items = a.items; r.fixes = a.fixes; r.spots = a.spots || []; } }
 
 // ---------- trasigt: ett tryck lagar ----------
 export const FIXES = {

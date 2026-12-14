@@ -3,6 +3,9 @@
 // o: { decor: { wall, rug, lamp }, broken: Set med index på det som fortfarande är trasigt, t, w (ritbredd ≥ 216) }
 import { PAL as P, rect, px, disc, ellipse, line, ball, glow, dither, sparkle } from './gfx.js';
 import { ROOMS, ROOM_IDX } from './data.js';
+import { ART } from './rooms/index.js';
+import { ceilingLamp } from './rooms/kit.js';
+import { Pix } from './pix.js';
 
 export const RW = 216, RH = 196, WALL = 118;
 const O = P.ink0;
@@ -242,8 +245,34 @@ const F = {
   },
 };
 
+// Nya stilen: rummet målas per pixel en gång (js/rooms/<id>.js) och sparas; det som rör sig ritas ovanpå varje bild.
+const CACHE = new Map();
+function drawPainted(c, art, id, ox, oy, o) {
+  const t = o.t || 0, decor = o.decor || {}, broken = o.broken || new Set(), w = o.w || RW;
+  const room = ROOMS[ROOM_IDX[id]], ex = Math.round((w - RW) / 2);
+  const kinds = new Set([...broken].map((i) => room.fixes[i]?.[0]));
+  const bulbI = room.fixes.findIndex((f) => f[0] === 'bulb'), on = !(bulbI >= 0 && broken.has(bulbI));
+  const k = { decor, broken: kinds, on };
+  const key = [id, w, decor.wall || '', decor.rug || '', decor.lamp || '', [...kinds].sort().join(','), on].join('|');
+  let cv = CACHE.get(key);
+  if (!cv) {
+    const Px = new Pix(w, RH, -ex, 0);
+    art.paint(Px, k);
+    if (art.lamp !== false) ceilingLamp(Px, decor.lamp, art.lampX ?? 108, on);
+    cv = Px.flush();
+    if (CACHE.size > 30) CACHE.delete(CACHE.keys().next().value);
+    CACHE.set(key, cv);
+  }
+  c.drawImage(cv, Math.round(ox) - ex, Math.round(oy));
+  c.save(); c.translate(Math.round(ox), Math.round(oy)); c.beginPath(); c.rect(-ex, 0, w, RH); c.clip();
+  art.anim?.(c, t, k);
+  if (o.sparkle) for (let i = 0; i < 8; i++) { const q = (t * 0.6 + i / 8) % 1; sparkle(c, 20 + ((i * 61) % 180), 20 + ((i * 43) % 150), q < 0.5 ? 2 : 1, i % 2 ? P.white : P.butter0); }
+  c.restore();
+}
 // fönstret i hallen ligger i dörren; trasigt fönster i vinterträdgården och på vinden ritas av rummet
 export function drawRoom(c, id, ox, oy, o = {}) {
+  const art = ART[id];
+  if (art && art.paint) return drawPainted(c, art, id, ox, oy, o);
   const t = o.t || 0, decor = o.decor || {}, broken = o.broken || new Set(), w = o.w || RW;
   const room = ROOMS[ROOM_IDX[id]], ex = Math.round((w - RW) / 2);
   c.save(); c.translate(Math.round(ox) - ex, Math.round(oy));

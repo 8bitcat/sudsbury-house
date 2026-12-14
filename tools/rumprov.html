@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>rumprov</title>
+<style>html,body{margin:0;background:#183a4a}canvas{image-rendering:pixelated;display:block}#game{display:none}</style></head>
+<body><canvas id="game"></canvas><canvas id="ut"></canvas>
+<script type="module">
+// Provbild av ett rum i den nya stilen: tools/rumprov.html?room=hall&w=216&decor=1&broken=1&items=1&s=4&sheet=1
+// decor=1 → snäckvit/trasmatta/linneskärm (eller wall=…&rug=…&lamp=…), broken=1 → allt trasigt, items=1 → stökigt.
+// sheet=1 → alla saker (sprites) i ett rutnät i stället för ett rum.
+import { drawRoom, RW, RH } from '../js/scene.js';
+import { ROOMS, ROOM_IDX, ITEMS } from '../js/data.js';
+import { item } from '../js/items.js';
+const q = new URLSearchParams(location.search), S = +(q.get('s') || 4), cv = document.getElementById('ut'), c = cv.getContext('2d');
+if (q.get('sheet')) {
+  const ks = Object.keys(ITEMS), cols = 10, cell = 26;
+  cv.width = cols * cell * S; cv.height = Math.ceil(ks.length / cols) * cell * S; c.imageSmoothingEnabled = false; c.scale(S, S);
+  c.fillStyle = '#d6cab2'; c.fillRect(0, 0, cv.width, cv.height);
+  ks.forEach((k, i) => { const x = (i % cols) * cell + 13, y = Math.floor(i / cols) * cell + 13; c.fillStyle = (i + Math.floor(i / cols)) % 2 ? '#c9bda4' : '#d6cab2'; c.fillRect(x - 13, y - 13, cell, cell); item(c, k, x, y); });
+  window.KLAR = true;
+} else {
+  const id = q.get('room') || 'hall', w = +(q.get('w') || 216), room = ROOMS[ROOM_IDX[id]];
+  const decor = q.get('decor') ? { wall: 'cream', rug: 'rag', lamp: 'shade' } : {};
+  for (const k of ['wall', 'rug', 'lamp']) if (q.get(k)) decor[k] = q.get(k);
+  const broken = new Set(q.get('broken') ? room.fixes.map((_, i) => i) : []);
+  cv.width = w * S; cv.height = RH * S; c.imageSmoothingEnabled = false; c.scale(S, S);
+  const t0 = performance.now();
+  drawRoom(c, id, (w - RW) / 2, 0, { decor, broken, t: 1.3, w });
+  window.MS = Math.round(performance.now() - t0);
+  if (q.get('items')) {
+    let seed = 7; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const spots = [...(room.spots || [])], out = [];
+    for (const [k] of room.items) {
+      let x, y; if (spots.length && r() < 0.42) [x, y] = spots.splice(Math.floor(r() * spots.length), 1)[0];
+      else for (let n = 0; n < 40; n++) { x = 12 + r() * (RW - 24); y = 128 + r() * (RH - 140); if (out.every((o) => Math.hypot(o.x - x, o.y - y) > 15)) break; }
+      out.push({ k, x: Math.round(x), y: Math.round(y), f: r() < 0.5 });
+    }
+    out.sort((a, b) => a.y - b.y);
+    const ox = (w - RW) / 2;
+    for (const it of out) { c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillRect(ox + it.x - 6, it.y + 6, 12, 2); item(c, it.k, ox + it.x, it.y, it.f); }
+  }
+  window.KLAR = true;
+}
+</script></body></html>
