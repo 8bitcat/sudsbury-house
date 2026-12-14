@@ -7,3 +7,8 @@
 - 2026-12-14 Grafiken pixlas i koden. Grafikkortskön har ~9 jobb före. Spelet skickas in med syntljud, och AI-ljudet kommer som självuppdatering (samma regel som Tinker Lane, Carls appvakt 14 dec 11:44).
 - 2026-12-14 Stående läge, iPhone och iPad, engelska och svenska i 1.0.
 - 2026-12-14 Prisstegen följer G3: $0.99 myntburk, $1.99 startpaket, $2.99, $4.99 och «Hela huset» för $19.99 som Bäst värde. USA som basland.
+- 2026-12-14 ASC-agentens och serveragentens beslut står i asc/BESLUT-ASC.md och server/BESLUT-SERVER.md (App ID, ASC-texter, App Privacy, köpens priser, Worker sudsbury.8bitcat.io utan cron, GitHub Pages).
+- 2026-12-14 Ytan under rummet: korgar och verktyg växer och centreras på höga telefoner (iPhone 6.9"), i stället för en tom ruta. Guidens rutor försvinner så fort spelaren gjort det de bad om.
+- 2026-12-14 Appikon: Pip bredvid en lödderhink i ett nystädat rum med rosa tapet. Ritad med spelets egna funktioner (tools/ikon.html), RGB utan alfa.
+- 2026-12-14 Butiksbilder: plocka, skrubba, inred, huset, rum klart (5 per enhet, en + sv). Granskningsbild för köpen = butiken.
+- 2026-12-14 Granskningsnoterna: notisfrågan kommer efter första rummet (inte första dagen), rättat i app/appstore-en.md.

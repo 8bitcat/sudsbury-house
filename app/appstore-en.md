@@ -85,7 +85,7 @@ https://8bitcat.github.io/sudsbury-house/
 
 5) Friends (optional, More → Friends): no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code shows the friend's rooms finished, streak and today's tidying. Data is stored on our own server sudsbury.8bitcat.io and is erased with More → "Reset my friend code".
 
-6) Notifications: after the first day the game asks with its own explanation first, then Apple's prompt. Local reminders (guests have checked out, the daily gift) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to sudsbury.8bitcat.io, which can send "your friend finished a room today". Turned off under More.
+6) Notifications: after the first room is finished the game asks with its own explanation first, then Apple's prompt. Local reminders (guests have checked out, the daily gift) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to sudsbury.8bitcat.io, which can send "your friend finished a room today". Turned off under More.
 
 7) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention. No ads of any kind.
 ```
