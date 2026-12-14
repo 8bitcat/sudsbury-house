@@ -6,6 +6,7 @@ import { ROOMS, ROOM_IDX } from './data.js';
 import { ART } from './rooms/index.js';
 import { ceilingLamp } from './rooms/kit.js';
 import { Pix } from './pix.js';
+import { drawPip } from './pip.js';
 
 export const RW = 216, RH = 196, WALL = 118;
 const O = P.ink0;
@@ -41,21 +42,6 @@ export function drawRoom(c, id, ox, oy, o = {}) { return drawPainted(c, ART[id],
 export function fixSpot(id, i) { const [k, x, y] = ROOMS[ROOM_IDX[id]].fixes[i]; return k === 'bulb' ? [x, 16, 12] : k === 'window' ? [x, y, 18] : k === 'curtain' ? [x, y + 14, 22] : [x, y, 14]; }
 
 // ---------- katten Pip ----------
-export function cat(c, x, y, o = {}) {
-  x = Math.round(x); y = Math.round(y);
-  const t = o.t || 0, f = o.face || 1, sit = o.sit, blink = (t % 3.3) < 0.12;
-  const tailA = Math.sin(t * 3) * 3;
-  // svans
-  line(c, x - 6 * f, y - 2, x - 10 * f, y - 8 + tailA, O, 3); line(c, x - 6 * f, y - 2, x - 10 * f, y - 8 + tailA, P.butter2, 1);
-  // kropp
-  if (sit) { ellipse(c, x, y - 4, 6, 5, O); ellipse(c, x, y - 4, 5, 4, P.butter2); }
-  else { ellipse(c, x, y - 4, 8, 4, O); ellipse(c, x, y - 4, 7, 3, P.butter2); rect(c, x - 3, y - 5, 1, 3, P.butter3); rect(c, x, y - 6, 1, 3, P.butter3); const st = Math.floor(t * 8) % 2; rect(c, x - 5, y - 1, 2, 2 + st, O); rect(c, x + 4, y - 1, 2, 3 - st, O); }
-  // huvud
-  const hx = x + (sit ? 0 : 7 * f), hy = y - (sit ? 11 : 8);
-  ball(c, hx, hy, 4, P.butter2);
-  rect(c, hx - 4, hy - 6, 2, 3, O); rect(c, hx + 3, hy - 6, 2, 3, O); px(c, hx - 3, hy - 4, P.coral1); px(c, hx + 3, hy - 4, P.coral1);
-  if (blink) { rect(c, hx - 2, hy - 1, 2, 1, O); rect(c, hx + 1, hy - 1, 2, 1, O); } else { rect(c, hx - 2, hy - 2, 1, 2, O); rect(c, hx + 2, hy - 2, 1, 2, O); }
-  px(c, hx, hy + 1, P.coral2);
-  if (o.happy) { sparkle(c, hx + 7, hy - 7, 2, P.butter0); }
-}
+// målas per pixel i js/pip.js (gång, sittande, blink, glad) och sparas; här bara drawImage
+export function cat(c, x, y, o = {}) { drawPip(c, x, y, o); }
 export { RW as ROOM_W };
