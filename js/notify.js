@@ -3,7 +3,7 @@
 //   roterar), en räddning för sviten på kvällen, och en sista efter 3 och 7 dagar. Högst 2 per dag,
 //   aldrig 21–08, och ingenting efter 14 dagar utan appen.
 // - Frågan ställs efter första dagens slut: först spelets egen ruta (screens.js «notis»), sedan Apples.
-// - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis har öppnat en ny butik».
+// - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis har gjort ett rum fint i dag».
 import { L, LANG } from './i18n.js';
 import { S, streakNow, today, nick, nextRoom } from './state.js';
 import { vanner } from './vanner.js';

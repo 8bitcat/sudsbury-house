@@ -44,7 +44,7 @@ Mjuk pixelgrafik med havsljus genom fönstren, sköna ljud och Pip som lägger s
 
 Gratis att spela, utan annonser, utan energitimrar och utan spårning. Alla rum går att öppna utan att betala. Köpen är frivilliga: Myntburk, Startpaket, Proffsverktyg, Stilsamlingen och Hela huset.
 
-Svenska och engelska.
+Finns på 15 språk.
 ```
 
 **Keywords** (max 100, kommatecken utan mellanslag – ord i namn och undertitel indexeras ändå)

@@ -5,7 +5,7 @@ import { V, PAL as P, rect, disc, icon, panel, sparkle, bubble } from './gfx.js'
 import { text, para, wrap, textW, LINE } from './font.js';
 import { button, iconButton, hit, modal, scroll, endScroll, scrollTo } from './ui.js';
 import { G, say1 } from './app.js';
-import { L, LANG, setLang } from './i18n.js';
+import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, setMusic, setSfx, musicOn, soundOn } from './sound.js';
 import { ROOMS, STYLES, SLOTS, GIFTS, MORE, SOAP_COST } from './data.js';
 import { S, persist, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, offerLeft, nick, rollNick, today, buySoap, styleOwned, buyStyle, roomOf, decorOf, curJob } from './state.js';
@@ -139,7 +139,7 @@ export function drawMore(c) {
   toggle(c, x + 6, y, w - 12, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), musicOn() ? 'music' : 'music_off'); y += 23;
   toggle(c, x + 6, y, w - 12, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), soundOn() ? 'sound' : 'sound_off'); y += 23;
   toggle(c, x + 6, y, w - 12, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), notisOn() ? 'bell' : 'bell_off'); y += 23;
-  toggle(c, x + 6, y, w - 12, 'Svenska', LANG === 'sv', () => setLang(LANG === 'sv' ? 'en' : 'sv'), 'language'); y += 30;
+  { const lx = x + 6, lw = Math.max(64, textW(langName()) + 16); icon(c, 'language', lx, y + 2); text(c, L(['Language', 'Språk']), lx + 20, y + 6, { color: P.ink1 }); button(c, x + w - 6 - lw, y + 1, lw, 18, langName(), () => G.show('lang'), { kind: 'card', noShine: true }); } y += 30;
   b(L(['Restore purchases', 'Återställ köp']), 'restore', doRestore);
   b(L(['Rate the game', 'Betygsätt spelet']), 'star', () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`));
   b(L(['Privacy', 'Integritet']), 'info', () => openUrl(WEB + 'privacy.html'));
@@ -155,6 +155,15 @@ export function drawMore(c) {
 }
 
 // ---------- rutorna ----------
+// språkvalet (Mer → Språk): ett byte laddar om spelet på det nya språket
+M.lang = (c) => {
+  const r = modal(c, 224, 40 + Math.ceil(LANGS.length / 2) * 24, L(['Language', 'Språk']), G.close);
+  const half = Math.floor((r.w - 4) / 2);
+  LANGS.forEach(([id, name], k) => {
+    const x = r.x + (k % 2) * (half + 4), y = r.y + Math.floor(k / 2) * 24;
+    button(c, x, y, half, 20, name, () => { G.st8('sprak_' + id); setLang(id); }, { kind: id === LANG ? 'coral' : 'card', noShine: true });
+  });
+};
 export const M = {};
 export function drawModal(c) { const f = M[G.modal]; if (f) f(c, G.mdata || {}); else G.close(); }
 

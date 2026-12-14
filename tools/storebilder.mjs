@@ -1,5 +1,5 @@
 // Skärmbilder till App Store ur riktigt spel (aldrig startbilden, APPLE-FEL B 2.3.3), stående, utan rubriker.
-//   node tools/storebilder.mjs [en|sv] [iphone69|iphone65|ipad]
+//   node tools/storebilder.mjs [en|sv|de,fr,…] [iphone69|iphone65|ipad]   (utan språk: alla 15)
 //   → app/store/skarmbilder/<en|sv>/iphone69-N.png (1320×2868), iphone65-N.png (1242×2688), ipad-N.png (2064×2752)
 //   node tools/storebilder.mjs iap  → app/store/iap/granskning.jpg (butiken, 1242×2208)
 // Bilderna: 1 plocka (en sak dras till korgen), 2 skrubba (halva rummet rent), 3 inred (ny tapet och matta),
@@ -12,7 +12,8 @@ import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 9100 + Math.floor(Math.random() * 300);
 const IAP = process.argv[2] === 'iap';
-const SPRAK = IAP ? ['en'] : process.argv[2] ? [process.argv[2]] : ['en', 'sv'];
+const ALLA = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
+const SPRAK = IAP ? ['en'] : process.argv[2] ? process.argv[2].split(',') : ALLA;
 const ENHET = { iphone69: { vp: [440, 956], dpr: 3 }, iphone65: { vp: [414, 896], dpr: 3 }, ipad: { vp: [1032, 1376], dpr: 2 }, iap: { vp: [414, 736], dpr: 3 } };
 const ENHETER = IAP ? ['iap'] : process.argv[3] ? [process.argv[3]] : ['iphone69', 'iphone65', 'ipad'];
 const DAG = '2026-12-14';

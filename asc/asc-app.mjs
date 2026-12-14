@@ -55,10 +55,12 @@ function lasTexter(fil) {
     support: block('Support URL', false), marknad: block('Marketing URL', false), noter: block('Notes', false), copyright: block('Copyright', false),
   };
 }
+// övriga 13 språk: app/appstore-<ASC-språk>.md (de-DE, fr-FR, es-ES, it, pt-BR, nl-NL, da, no, fi, pl, tr, id, ms)
+const SPELSPRAK = { sv: 'sv', 'en-US': 'en', 'de-DE': 'de', 'fr-FR': 'fr', 'es-ES': 'es', it: 'it', 'pt-BR': 'pt', 'nl-NL': 'nl', da: 'da', no: 'nb', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', ms: 'ms' };
 const SPRAK = { 'en-US': lasTexter('appstore-en.md'), sv: lasTexter('appstore.md') };
+for (const loc of Object.keys(SPELSPRAK)) if (!SPRAK[loc] && fs.existsSync(path.join(APP, `appstore-${loc}.md`))) SPRAK[loc] = lasTexter(`appstore-${loc}.md`);
 for (const T of Object.values(SPRAK)) { T.support ||= SPRAK['en-US'].support; T.marknad ||= SPRAK['en-US'].marknad; }
-// spelets språk per App Store-språk: skärmbilderna i app/store/skarmbilder/<en|sv>/
-const SPELSPRAK = { sv: 'sv', 'en-US': 'en' };
+// spelets språk per App Store-språk (SPELSPRAK ovan): skärmbilderna i app/store/skarmbilder/<spelspråk>/
 const TEXT = { integritet: 'https://8bitcat.github.io/sudsbury-house/privacy.html', copyright: SPRAK['en-US'].copyright || '2026 8bitcat', noter: SPRAK['en-US'].noter };
 const granser = [['namn', 30], ['undertitel', 30], ['promo', 170], ['beskrivning', 4000], ['nyckelord', 100], ['noter', 4000], ['nytt', 4000]];
 for (const [loc, T] of Object.entries(SPRAK)) for (const [k, max] of granser) if (T[k] && T[k].length > max) throw new Error(`${loc} ${k} är ${T[k].length} tecken (högst ${max})`);

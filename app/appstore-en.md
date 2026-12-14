@@ -45,7 +45,7 @@ Soft pixel art with sea light through the windows, satisfying sounds and Pip cur
 
 Free to play, with no ads, no energy timers and no tracking. Every room can be opened without paying. Optional purchases: a Coin Jar, the Starter Kit, Pro Tools, the Style Collection and Whole House.
 
-English and Swedish.
+Available in 15 languages.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)

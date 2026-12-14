@@ -54,6 +54,12 @@ const PRODUKTER = [
   { sku: PFX + 'allt', typ: 'NON_CONSUMABLE', usd: 19.99, loc: {
     'en-US': ['Whole House', 'Pro Tools, styles, 10,000 coins, all rooms'], sv: ['Hela huset', 'Proffsverktyg, stilar, 10 000 mynt, alla rum'] } },
 ];
+// övriga språk: app/iap-<ASC-språk>.json { "<nyckel>": [namn, beskrivning] } (skrivna med översättningarna)
+const IAPDIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');
+for (const f of fs.readdirSync(IAPDIR).filter((f) => /^iap-.+\.json$/.test(f))) {
+  const loc = f.slice(4, -5), J = JSON.parse(fs.readFileSync(path.join(IAPDIR, f), 'utf8'));
+  for (const P of PRODUKTER) { const k = P.sku.slice(PFX.length); if (J[k]) P.loc[loc] = J[k]; }
+}
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
   for (const [l, [n, d]] of Object.entries(P.loc)) if (!n || !d || n.length > 30 || d.length > 45) throw new Error(`fel längd (${P.sku} ${l}): "${n}" ${n?.length}/30, "${d}" ${d?.length}/45`);
