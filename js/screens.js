@@ -63,7 +63,9 @@ export function drawShop(c) {
   for (let yy = top; yy < bot; yy += 12) for (let xx = (yy / 12) % 2 ? 6 : 0; xx < V.W; xx += 12) rect(c, xx, yy, 1, 1, P.sea1);
   const mark = G.data?.mark;
   const coinStyles = SLOTS.flatMap((s) => STYLES[s.id].filter((st) => st.cost).map((st) => ({ slot: s.id, st })));
-  const rowH = 44, contentH = 18 + rowH + 18 + coinStyles.length * rowH + 22 + 80 + (ORDER.length - 1) * 66 + 80;
+  // köpens rader växer med beskrivningen (långa språk får fler rader)
+  const iapH = (k) => Math.max(k === 'allt' ? 76 : 62, 19 + wrap(productAbout(k), w - 112).length * 9 + 10);
+  const rowH = 44, contentH = 18 + rowH + 18 + coinStyles.length * rowH + 22 + ORDER.reduce((a, k) => a + iapH(k) + 4, 0) + 80;
   const off = scroll(c, 'shop', 0, top, V.W, bot - top, contentH);
   let y = top + 4 - off;
   heading(c, L(['Cleaning supplies', 'Städförråd']), x, y); y += 16;
@@ -89,7 +91,7 @@ export function drawShop(c) {
   heading(c, L(['For the house', 'Till huset']), x, y); y += 16;
   for (const k of ORDER) {
     const own = owns(k) && PRODUCTS[k].once, big = k === 'allt', hl = mark === k && Math.sin(G.t * 6) > 0;
-    const h = big ? 76 : 62;
+    const h = iapH(k);
     panel(c, x, y, w, h - 4, big ? 'butter' : hl ? 'butter' : 'card');
     icon(c, PRODUCTS[k].icon, x + 6, y + 6);
     text(c, productName(k), x + 26, y + 7, { color: P.ink1 });
@@ -103,7 +105,7 @@ export function drawShop(c) {
   button(c, x + 30, y + 2, w - 60, 22, L(['Restore purchases', 'Återställ köp']), doRestore, { kind: 'card', icon: 'restore' });
   para(c, L(['One-time purchases and a coin jar – no subscriptions. Purchases follow your Apple account. Every room can be opened without paying.', 'Engångsköp och en myntburk – inga prenumerationer. Köpen följer ditt Apple-konto. Alla rum går att öppna utan att betala.']), x + 6, y + 30, w - 12, { color: P.sea4, align: 'c' });
   endScroll(c);
-  if (mark && !G.data.scrolled) { G.data.scrolled = 1; const i = ORDER.indexOf(mark); if (i >= 0) scrollTo('shop', 18 + rowH + 18 + coinStyles.length * rowH + 22 + Math.max(0, i - 0) * 58 - 30); }
+  if (mark && !G.data.scrolled) { G.data.scrolled = 1; const i = ORDER.indexOf(mark); if (i >= 0) scrollTo('shop', 18 + rowH + 18 + coinStyles.length * rowH + 22 + ORDER.slice(0, i).reduce((a, k) => a + iapH(k) + 4, 0) - 30); }
 }
 function heading(c, s, x, y) { text(c, s, x + 2, y + 3, { color: P.sea5, shadow: P.ink0 }); rect(c, x + textW(s) + 8, y + 7, V.cw - textW(s) - 20, 1, P.sea3); }
 export async function doBuy(k) {
@@ -155,6 +157,7 @@ export function drawMore(c) {
 }
 
 // ---------- rutorna ----------
+export const M = {};
 // språkvalet (Mer → Språk): ett byte laddar om spelet på det nya språket
 M.lang = (c) => {
   const r = modal(c, 224, 40 + Math.ceil(LANGS.length / 2) * 24, L(['Language', 'Språk']), G.close);
@@ -164,7 +167,6 @@ M.lang = (c) => {
     button(c, x, y, half, 20, name, () => { G.st8('sprak_' + id); setLang(id); }, { kind: id === LANG ? 'coral' : 'card', noShine: true });
   });
 };
-export const M = {};
 export function drawModal(c) { const f = M[G.modal]; if (f) f(c, G.mdata || {}); else G.close(); }
 
 M.gift = (c) => {
