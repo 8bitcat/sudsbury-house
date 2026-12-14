@@ -2,6 +2,7 @@
 // Allt ritas i koden med pixlar – inga bildfiler behövs, så spelet startar direkt och utan nät.
 // Formspråket: ett pensionat vid havet. Kakel med fogar, tvättlappar på klädnypor, lödderbubblor och havsljus.
 import { text, textW } from './font.js';
+import { ICON_ART, paintIcon } from './icons-art.js';
 
 export const PAL = {
   ink0: '#1d1b2a', ink1: '#2b2a3f', ink2: '#3f3d5a', ink3: '#5d5a7d', ink4: '#8a87a8',
@@ -158,54 +159,23 @@ export function panel(c, x, y, w, h, kind = 'card') {
 // klädnypa (håller rubriken på en tvättlapp)
 export function peg(c, x, y, col = PAL.wood1) { x = Math.round(x); y = Math.round(y); rect(c, x, y, 4, 11, PAL.ink0); rect(c, x + 1, y + 1, 2, 9, col); rect(c, x + 1, y + 1, 1, 9, PAL.wood0); rect(c, x, y + 5, 4, 1, PAL.grey1); }
 
-// ---------- ikoner (16×16), ritade i koden ----------
+// ---------- ikoner (16×16), målade pixel för pixel i js/icons-art.js och sparade per namn ----------
+const iconCache = new Map();
+let iconK = null;
 export function icon(c, name, x, y, o = {}) {
-  const f = ICONS[name];
   x = Math.round(x); y = Math.round(y);
-  if (f) { c.save(); if (o.alpha != null) c.globalAlpha = o.alpha; f(c, x, y, o); c.restore(); return; }
+  let k = iconCache.get(name);
+  if (k === undefined) {
+    iconK ??= Object.fromEntries(Object.entries(PAL).map(([n, v]) => [n, parseInt(v.slice(1), 16)]));
+    k = paintIcon(name, iconK); iconCache.set(name, k);
+  }
+  if (k) {
+    if (o.alpha != null) { c.save(); c.globalAlpha = o.alpha; c.drawImage(k, x - 1, y - 1); c.restore(); }
+    else c.drawImage(k, x - 1, y - 1);
+    return;
+  }
   rect(c, x + 2, y + 2, 12, 12, PAL.ink3); text(c, String(name)[0].toUpperCase(), x + 8, y + 4, { align: 'c', color: PAL.butter1 });
 }
-const I = PAL;
-export const ICONS = {
-  coin: (c, x, y) => { ball(c, x + 8, y + 8, 6, I.butter2); disc(c, x + 8, y + 8, 4, I.butter1); rect(c, x + 6, y + 5, 4, 1, I.butter3); rect(c, x + 6, y + 7, 4, 1, I.butter3); rect(c, x + 6, y + 9, 4, 1, I.butter3); rect(c, x + 5, y + 4, 2, 1, I.butter0); },
-  flame: (c, x, y) => { disc(c, x + 8, y + 10, 5, I.ink0); disc(c, x + 8, y + 10, 4, I.coral2); rect(c, x + 7, y + 2, 2, 5, I.coral2); rect(c, x + 6, y + 4, 1, 3, I.ink0); rect(c, x + 9, y + 3, 1, 4, I.ink0); disc(c, x + 8, y + 11, 2, I.butter1); },
-  gift: (c, x, y) => { rect(c, x + 2, y + 6, 12, 9, I.ink0); rect(c, x + 3, y + 7, 10, 7, I.sea3); rect(c, x + 7, y + 6, 2, 9, I.coral1); rect(c, x + 2, y + 6, 12, 2, I.sea2); rect(c, x + 4, y + 2, 3, 4, I.coral1); rect(c, x + 9, y + 2, 3, 4, I.coral1); rect(c, x + 7, y + 4, 2, 2, I.coral2); },
-  broom: (c, x, y) => { line(c, x + 12, y + 1, x + 6, y + 9, I.wood3, 2); rect(c, x + 2, y + 9, 8, 3, I.ink0); for (let i = 0; i < 5; i++) rect(c, x + 2 + i * 2, y + 11, 1, 4 - (i % 2), I.butter2); rect(c, x + 3, y + 10, 6, 1, I.coral2); },
-  house: (c, x, y) => { for (let i = 0; i < 7; i++) rect(c, x + 8 - i, y + 1 + i, i * 2 + 1, 1, I.ink0); for (let i = 1; i < 6; i++) rect(c, x + 9 - i, y + 2 + i, i * 2 - 1, 1, I.coral2); rect(c, x + 3, y + 8, 10, 7, I.ink0); rect(c, x + 4, y + 8, 8, 6, I.cream); rect(c, x + 7, y + 10, 3, 4, I.sea2); rect(c, x + 5, y + 9, 2, 2, I.butter1); },
-  shop: (c, x, y) => { rect(c, x + 2, y + 6, 12, 9, I.ink0); rect(c, x + 3, y + 7, 10, 7, I.mint1); for (let i = 0; i < 4; i++) rect(c, x + 2 + i * 3, y + 3, 3, 4, i % 2 ? I.paper : I.coral2); rect(c, x + 2, y + 2, 12, 1, I.ink0); rect(c, x + 7, y + 10, 3, 4, I.wood2); },
-  menu: (c, x, y) => { for (let i = 0; i < 3; i++) { rect(c, x + 2, y + 3 + i * 4, 12, 3, I.ink0); rect(c, x + 3, y + 4 + i * 4, 10, 1, I.cream); } },
-  bell: (c, x, y) => { disc(c, x + 8, y + 8, 6, I.ink0); disc(c, x + 8, y + 8, 5, I.butter2); rect(c, x + 2, y + 11, 12, 3, I.ink0); rect(c, x + 3, y + 11, 10, 2, I.butter1); rect(c, x + 7, y + 13, 2, 2, I.ink0); rect(c, x + 7, y + 1, 2, 2, I.ink0); rect(c, x + 5, y + 5, 2, 2, I.butter0); },
-  bell_off: (c, x, y) => { ICONS.bell(c, x, y); line(c, x + 2, y + 2, x + 14, y + 14, I.coral2, 2); },
-  music: (c, x, y) => { rect(c, x + 5, y + 2, 2, 10, I.ink0); rect(c, x + 11, y + 1, 2, 9, I.ink0); rect(c, x + 5, y + 2, 8, 2, I.ink0); ball(c, x + 4, y + 12, 2, I.sea3); ball(c, x + 10, y + 10, 2, I.sea3); },
-  music_off: (c, x, y) => { ICONS.music(c, x, y); line(c, x + 2, y + 2, x + 14, y + 14, I.coral2, 2); },
-  sound: (c, x, y) => { rect(c, x + 2, y + 6, 4, 5, I.ink0); rect(c, x + 3, y + 7, 2, 3, I.sea3); for (let i = 0; i < 4; i++) rect(c, x + 6 + i, y + 6 - i, 1, 5 + i * 2, I.ink0); rect(c, x + 12, y + 5, 1, 7, I.sea2); rect(c, x + 14, y + 3, 1, 11, I.sea2); },
-  sound_off: (c, x, y) => { ICONS.sound(c, x, y); line(c, x + 2, y + 2, x + 14, y + 14, I.coral2, 2); },
-  language: (c, x, y) => { ball(c, x + 8, y + 8, 6, I.sea3); rect(c, x + 2, y + 8, 12, 1, I.ink0); ellipse(c, x + 8, y + 8, 3, 6, I.sea3); rect(c, x + 8, y + 2, 1, 12, I.ink0); },
-  friends: (c, x, y) => { ball(c, x + 5, y + 6, 3, I.coral1); ball(c, x + 11, y + 6, 3, I.mint2); rect(c, x + 1, y + 10, 8, 5, I.ink0); rect(c, x + 2, y + 11, 6, 4, I.coral1); rect(c, x + 7, y + 10, 8, 5, I.ink0); rect(c, x + 8, y + 11, 6, 4, I.mint2); },
-  share: (c, x, y) => { rect(c, x + 3, y + 7, 10, 8, I.ink0); rect(c, x + 4, y + 8, 8, 6, I.paper); rect(c, x + 7, y + 2, 2, 9, I.ink0); rect(c, x + 5, y + 3, 6, 2, I.ink0); rect(c, x + 6, y + 2, 4, 1, I.ink0); },
-  restore: (c, x, y) => { for (let a = 0; a < 26; a++) { const ang = a / 26 * Math.PI * 1.6 - 0.3; rect(c, x + 7 + Math.round(Math.cos(ang) * 5), y + 7 + Math.round(Math.sin(ang) * 5), 2, 2, I.ink0); } rect(c, x + 11, y + 1, 4, 2, I.ink0); rect(c, x + 13, y + 1, 2, 4, I.ink0); },
-  star: (c, x, y) => { text(c, '★', x + 1, y + 4, { color: I.butter2, outline: I.ink0 }); },
-  info: (c, x, y) => { ball(c, x + 8, y + 8, 6, I.sea2); rect(c, x + 7, y + 7, 2, 5, I.paper); rect(c, x + 7, y + 4, 2, 2, I.paper); },
-  more: (c, x, y) => { for (let i = 0; i < 4; i++) { const bx = x + 2 + (i % 2) * 7, by = y + 2 + Math.floor(i / 2) * 7; rect(c, bx, by, 6, 6, I.ink0); rect(c, bx + 1, by + 1, 4, 4, [I.coral1, I.mint2, I.sea3, I.butter2][i]); } },
-  play: (c, x, y) => { for (let i = 0; i < 6; i++) rect(c, x + 5 + i, y + 3 + i, 1, 11 - i * 2, I.ink0); for (let i = 0; i < 4; i++) rect(c, x + 6 + i, y + 5 + i, 1, 7 - i * 2, I.coral2); },
-  close: (c, x, y) => { line(c, x + 4, y + 4, x + 11, y + 11, I.paper, 2); line(c, x + 11, y + 4, x + 4, y + 11, I.paper, 2); },
-  check: (c, x, y) => { line(c, x + 3, y + 8, x + 6, y + 11, I.mint3, 2); line(c, x + 6, y + 11, x + 12, y + 4, I.mint3, 2); },
-  lock: (c, x, y) => { rect(c, x + 3, y + 7, 10, 8, I.ink0); rect(c, x + 4, y + 8, 8, 6, I.butter2); rect(c, x + 5, y + 2, 6, 6, I.ink0); rect(c, x + 6, y + 3, 4, 4, I.sea1); rect(c, x + 7, y + 10, 2, 3, I.ink0); },
-  key: (c, x, y) => { ball(c, x + 5, y + 6, 3, I.butter2); disc(c, x + 5, y + 6, 1, I.ink0); rect(c, x + 8, y + 5, 7, 2, I.ink0); rect(c, x + 8, y + 5, 6, 1, I.butter1); rect(c, x + 12, y + 7, 2, 3, I.ink0); rect(c, x + 10, y + 7, 1, 2, I.ink0); },
-  bucket: (c, x, y) => { rect(c, x + 2, y + 5, 12, 10, I.ink0); rect(c, x + 3, y + 6, 10, 8, I.sea3); rect(c, x + 3, y + 6, 10, 2, I.sea5); for (let i = 0; i < 3; i++) disc(c, x + 5 + i * 3, y + 5, 2, I.white); line(c, x + 2, y + 5, x + 8, y + 1, I.ink0); line(c, x + 8, y + 1, x + 14, y + 5, I.ink0); },
-  mop: (c, x, y) => { line(c, x + 13, y + 1, x + 7, y + 10, I.wood2, 2); rect(c, x + 2, y + 10, 10, 2, I.ink0); for (let i = 0; i < 5; i++) rect(c, x + 2 + i * 2, y + 12, 1, 3, I.sea4); },
-  sponge: (c, x, y) => { rect(c, x + 2, y + 5, 12, 8, I.ink0); rect(c, x + 3, y + 6, 10, 3, I.butter1); rect(c, x + 3, y + 9, 10, 3, I.mint2); px(c, x + 5, y + 7, I.butter3); px(c, x + 9, y + 6, I.butter3); px(c, x + 11, y + 8, I.butter3); bubble(c, x + 13, y + 4, 2); },
-  cloth: (c, x, y) => { rect(c, x + 2, y + 4, 12, 10, I.ink0); rect(c, x + 3, y + 5, 10, 8, I.coral1); for (let i = 0; i < 4; i++) rect(c, x + 3, y + 6 + i * 2, 10, 1, I.coral0); rect(c, x + 3, y + 12, 4, 1, I.coral2); },
-  duster: (c, x, y) => { line(c, x + 11, y + 9, x + 14, y + 15, I.wood3, 2); for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 - 0.9 + i * 0.36; line(c, x + 9, y + 8, x + 9 + Math.cos(a) * 7, y + 8 + Math.sin(a) * 7, [I.rose1, I.lav1, I.butter1][i % 3], 2); } disc(c, x + 9, y + 8, 2, I.coral2); },
-  hand: (c, x, y) => { rect(c, x + 5, y + 2, 3, 8, I.ink0); rect(c, x + 6, y + 3, 1, 6, I.paper); rect(c, x + 4, y + 8, 9, 7, I.ink0); rect(c, x + 5, y + 9, 7, 5, I.paper); rect(c, x + 8, y + 6, 2, 3, I.ink0); rect(c, x + 10, y + 7, 2, 2, I.ink0); },
-  paint: (c, x, y) => { rect(c, x + 2, y + 2, 10, 6, I.ink0); rect(c, x + 3, y + 3, 8, 4, I.coral1); rect(c, x + 12, y + 4, 2, 6, I.ink0); rect(c, x + 7, y + 9, 2, 6, I.ink0); rect(c, x + 7, y + 8, 7, 2, I.ink0); },
-  cat: (c, x, y) => { rect(c, x + 3, y + 6, 10, 8, I.ink0); rect(c, x + 4, y + 7, 8, 6, I.butter2); rect(c, x + 3, y + 3, 3, 4, I.ink0); rect(c, x + 10, y + 3, 3, 4, I.ink0); rect(c, x + 4, y + 4, 1, 3, I.butter2); rect(c, x + 11, y + 4, 1, 3, I.butter2); rect(c, x + 5, y + 9, 2, 1, I.ink0); rect(c, x + 9, y + 9, 2, 1, I.ink0); rect(c, x + 7, y + 11, 2, 1, I.coral2); },
-  guest: (c, x, y) => { ball(c, x + 8, y + 5, 3, I.coral0); rect(c, x + 3, y + 9, 10, 6, I.ink0); rect(c, x + 4, y + 10, 8, 5, I.sea3); rect(c, x + 6, y + 2, 5, 2, I.wood3); },
-  sparkles: (c, x, y) => { sparkle(c, x + 6, y + 6, 4, I.butter1); sparkle(c, x + 12, y + 11, 2, I.sea4); sparkle(c, x + 3, y + 13, 1, I.white); },
-  jar: (c, x, y) => { rect(c, x + 3, y + 4, 10, 11, I.ink0); rect(c, x + 4, y + 5, 8, 9, I.sea5); rect(c, x + 4, y + 2, 8, 3, I.ink0); rect(c, x + 5, y + 3, 6, 1, I.wood1); ball(c, x + 7, y + 11, 2, I.butter2); ball(c, x + 10, y + 9, 2, I.butter2); ball(c, x + 6, y + 8, 1, I.butter1); },
-  crate: (c, x, y) => { rect(c, x + 1, y + 4, 14, 11, I.ink0); rect(c, x + 2, y + 5, 12, 9, I.sea3); rect(c, x + 2, y + 9, 12, 1, I.sea1); rect(c, x + 7, y + 5, 2, 9, I.coral1); rect(c, x + 5, y + 1, 3, 4, I.coral1); rect(c, x + 8, y + 1, 3, 4, I.coral1); },
-  palette: (c, x, y) => { ellipse(c, x + 8, y + 8, 7, 6, I.ink0); ellipse(c, x + 8, y + 8, 6, 5, I.wood0); disc(c, x + 5, y + 6, 1.5, I.coral2); disc(c, x + 9, y + 5, 1.5, I.sea3); disc(c, x + 12, y + 8, 1.5, I.mint2); disc(c, x + 6, y + 10, 1.5, I.butter2); disc(c, x + 10, y + 11, 1.5, I.wood3); },
-  bighouse: (c, x, y) => { ICONS.house(c, x, y); sparkle(c, x + 14, y + 2, 2, I.butter1); },
-};
+export const ICONS = ICON_ART;
 
 export { textW };

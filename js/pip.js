@@ -210,14 +210,14 @@ function build() {
 }
 // vilken bild visas: { kind, i, eyes }
 export function pipPose(o = {}) {
-  const t = o.t || 0, eyes = o.happy ? 'happy' : (t % 3.3) < 0.14 ? 'blink' : 'open';
+  const t = Math.abs(o.t) || 0, eyes = o.happy ? 'happy' : (t % 3.3) < 0.14 ? 'blink' : 'open';
   if (o.sit) return { kind: 'sit', i: [0, 1, 2, 1][Math.floor(t * 2.6) % 4], eyes };
   return { kind: 'walk', i: Math.floor(t * 11) % 6, eyes };
 }
 export function drawPip(c, x, y, o = {}) {
   if (!SPR) build();
   x = Math.round(x); y = Math.round(y);
-  const f = o.face === -1 ? -1 : 1, p = o.pose || pipPose(o), [r, l] = SPR[`${p.kind}${p.i}${p.eyes}`];
+  const f = o.face === -1 ? -1 : 1, p = o.pose || pipPose(o), [r, l] = SPR[`${p.kind}${p.i}${p.eyes}`] || SPR.sit0open;
   c.drawImage(f > 0 ? r : l, f > 0 ? x - AX : x - (SW - 1 - AX), y - AY);
   if (o.happy) {
     const t = o.t || 0, hx = p.kind === 'sit' ? 2 : 7, bob = Math.round(Math.sin(t * 4) * 1.2);

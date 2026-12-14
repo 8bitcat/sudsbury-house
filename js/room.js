@@ -260,7 +260,7 @@ function trayScrub(c, tb, j) {
   // lödderbomb
   const x = tb.x + 6 + TOOLS.length * (w + 3), y = ty, by = y + Math.floor((h - 30) / 2);
   button(c, x, y, w, h, '', () => useSoap(), { kind: S.soap > 0 ? 'mint' : 'dark', disabled: false });
-  bubble(c, x + w / 2 - 3, by + 10, 4); bubble(c, x + w / 2 + 4, by + 7, 3); bubble(c, x + w / 2 + 2, by + 14, 2);
+  icon(c, 'soap', x + w / 2 - 8, by + 2);
   text(c, L(['Soap ×{0}', 'Lödder ×{0}'], S.soap), x + w / 2, y + h - 15, { align: 'c', color: S.soap > 0 ? P.ink0 : P.ink4 });
 }
 function dirtLeft(type) { let n = 0; for (let i = 0; i < W.dirtHp.length; i++) if (W.dirtType[i] === type && W.dirtHp[i]) n++; return n; }

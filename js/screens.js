@@ -71,7 +71,7 @@ export function drawShop(c) {
   heading(c, L(['Cleaning supplies', 'Städförråd']), x, y); y += 16;
   // lödderbomb för mynt
   panel(c, x, y, w, rowH - 4, mark === 'soap' && Math.sin(G.t * 6) > 0 ? 'butter' : 'card');
-  bubble(c, x + 12, y + 14, 4); bubble(c, x + 18, y + 10, 3); bubble(c, x + 17, y + 19, 2);
+  icon(c, 'soap', x + 7, y + 6);
   text(c, L(['Soap bomb', 'Lödderbomb']) + `  (${S.soap})`, x + 28, y + 6, { color: P.ink1 });
   para(c, L(['Clears a quarter of the grime at once.', 'Tar en fjärdedel av smutsen på en gång.']), x + 28, y + 17, w - 110, { color: P.ink3, lh: 9 });
   button(c, x + w - 74, y + 8, 68, 22, String(SOAP_COST), () => { if (buySoap()) { play('kop'); G.st8('lodder_kopt'); } else { play('fel'); say1(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), 'bad'); } }, { kind: S.coins >= SOAP_COST ? 'coral' : 'dark', icon: 'coin' });
