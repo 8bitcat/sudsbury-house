@@ -12,3 +12,5 @@
 - 2026-12-14 Appikon: Pip bredvid en lödderhink i ett nystädat rum med rosa tapet. Ritad med spelets egna funktioner (tools/ikon.html), RGB utan alfa.
 - 2026-12-14 Butiksbilder: plocka, skrubba, inred, huset, rum klart (5 per enhet, en + sv). Granskningsbild för köpen = butiken.
 - 2026-12-14 Granskningsnoterna: notisfrågan kommer efter första rummet (inte första dagen), rättat i app/appstore-en.md.
+- 2026-12-14 15 språk redan i 1.0 (en sv de fr es it pt nl da nb fi pl tr id ms), samma latinska urval och typsnittslösning som Dustmote Attic. Översatt av fyra agenter, kontrollerat med tools/i18n-koll.mjs (0 fel). ASC-texter och köpens namn på alla 15.
+- 2026-12-14 AI-ljuden (ai-ljud/sh_kedja.sh, grafikkortskön job-000078) väntar på sin tur. 1.0 skickas in med spelets syntljud, och AI-ljuden släpps som självuppdatering 1.0.1 (spelet fungerar fullt utan dem). Samma 1.0.1 får rättelsen av långa rumsnamn och den bredare inredningsknappen.
