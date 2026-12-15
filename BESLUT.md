@@ -22,3 +22,8 @@
 - 2026-12-14 22:42 1.0 (3) inskickad till App Review, inskick 65b1e12c, AFTER_APPROVAL, med de 5 köpen och nya butiksbilder i 15 språk. asc-app.mjs försöker nu igen vid Apples 5xx och hoppar över bildset som redan är uppe (md5).
 
 - 2026-12-15 09:05 · Tornet: «Egen grafik (AI/skript)» stod grå (regelkollen hann läsa 2,5 s och räknar bara fillRect/arc, vår grafik målas per bildpunkt). Lade till tools/rita-ark.mjs som ritar ut all grafik till shots/ark/ (21 ark). Ingen ändring i appen, så inget nytt bygge: 1.0 b3 (65b1e12c) ligger kvar hos Apple, dras inte tillbaka.
+
+- 2026-12-15 kväll · Tornet: bonus 11–13. 1.0 b3 ligger i granskning och dras inte tillbaka, så allt läggs till nästa steg.
+  - 11 Händelse: Vinterstädningen 18 dec–10 jan i spelet (js/handelse.js, +50 % mynt, 5 städningar → 500 mynt + 3 lödderbomber, snö över huset), datumen från sudsbury.8bitcat.io/styr (deployad). Kommer ut med självuppdateringen 1.0.1. In-App Event 6847750669 skapad (15 språk, bilder COMPLETE, DRAFT); skickas med asc/asc-event.mjs skicka vinter26 när 1.0 är godkänd (ett väntande inskick kan inte få fler delar).
+  - 12 Game Center: kod, plugin och entitlement på branch gamecenter (worktree clean-rooms-pixel-gc); topplistor och prestationer skapas i ASC utan version. Kräver nytt bygge, så det kommer i 1.1.
+  - 13 PPO: asc/asc-ppo.mjs + tools/ppo-bilder.mjs (varianterna huset först / fint rum först). Experiment kräver en version som är ute: skapa → bilder → skicka 1.0 → starta 1.0 när 1.0 är READY_FOR_SALE.
