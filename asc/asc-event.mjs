@@ -6,6 +6,7 @@
 //   node asc/asc-event.mjs lage                                       händelserna och deras läge
 //   node asc/asc-event.mjs skapa vinter26                             skapa/uppdatera händelsen, texterna och tiderna
 //   node asc/asc-event.mjs bilder vinter26 app/store/event/vinter26   kortet (kort.jpg 1920×1080) och sidan (sida.jpg 1080×1920)
+//   (djuplänken sudsbury://handelse öppnar huset, js/main.js)
 //   node asc/asc-event.mjs skicka vinter26                            till App Review – först när 1.0 är godkänd
 //                                                                     (ett inskick som väntar kan inte få fler delar)
 // Bilderna görs med tools/event-bilder.mjs (ingen text i bilden, samma på alla språk).
@@ -55,7 +56,7 @@ const publicera = () => {
 };
 export const EVENTS = {
   vinter26: {
-    ref: 'Vinterstädningen (18 dec – 10 jan)', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    ref: 'Vinterstädningen (18 dec – 10 jan)', lank: 'sudsbury://handelse', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
     publish: publicera(), start: EV_START, slut: EV_SLUT,
     text: {
       sv: ['Vinterstädningen', 'Extra mynt för varje städat rum', 'Det snöar över Sudsbury House. Varje städning ger 50 % extra mynt. Städa fem gånger för en vintergåva.'],
@@ -116,7 +117,7 @@ if (cmd === 'skapa') {
   if (a1 && !EVENTS[a1]) throw new Error(`okänd händelse: ${a1}`);
   for (const [id, E] of Object.entries(EVENTS).filter(([id]) => !a1 || id === a1)) {
     let ev = har.find((x) => x.attributes.referenceName === E.ref);
-    const attrs = { referenceName: E.ref, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
+    const attrs = { referenceName: E.ref, deepLink: E.lank, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
       territorySchedules: [{ territories: terr, publishStart: E.publish, eventStart: E.start, eventEnd: E.slut }] };
     await steg(`händelse ${id}`, async () => {
       if (ev) { await call('PATCH', `/v1/appEvents/${ev.id}`, { data: { type: 'appEvents', id: ev.id, attributes: attrs } }); return `uppdaterad ${ev.id}`; }

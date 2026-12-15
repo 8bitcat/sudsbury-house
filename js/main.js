@@ -72,7 +72,7 @@ function boot() {
   // djuplänk sudsbury://v/<kod> lägger till en kompis
   try {
     const App = window.Capacitor?.Plugins?.App;
-    App?.addListener?.('appUrlOpen', async (e) => { const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Kompis tillagd!'])); G.show('friends'); } });
+    App?.addListener?.('appUrlOpen', async (e) => { if (/^sudsbury:\/\/handelse/.test(e?.url || '')) { G.modal = null; G.go('house'); return; } const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Kompis tillagd!'])); G.show('friends'); } });
   } catch { /* ok */ }
   void offerLeft;
 }
