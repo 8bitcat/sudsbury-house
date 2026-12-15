@@ -327,5 +327,6 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap here when you are ready!": "Kom elke dag terug voor een cadeau, huur en kamers om op te ruimen. Tik hier als je klaar bent!",
   "Skip guide": "Sla over",
   "Come and see my seaside guesthouse in Sudsbury House! My friend code: {0}": "Kom mijn pension aan zee bekijken in Sudsbury House! Mijn vriendcode: {0}",
-  "stada": "huset"
+  "stada": "huset",
+  "Game Center": "Game Center",
 };

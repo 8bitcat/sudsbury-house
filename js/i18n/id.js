@@ -327,5 +327,6 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap here when you are ready!": "Kembali setiap hari untuk hadiah, sewa dan kamar yang perlu dirapikan. Ketuk di sini jika sudah siap!",
   "Skip guide": "Lewati",
   "Come and see my seaside guesthouse in Sudsbury House! My friend code: {0}": "Ayo lihat wisma tepi lautku di Sudsbury House! Kode temanku: {0}",
-  "stada": "huset"
+  "stada": "huset",
+  "Game Center": "Game Center",
 };

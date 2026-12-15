@@ -327,5 +327,6 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap here when you are ready!": "Volte todo dia para um presente, o aluguel e cômodos para arrumar. Toque aqui quando estiver pronto!",
   "Skip guide": "Pular",
   "Come and see my seaside guesthouse in Sudsbury House! My friend code: {0}": "Venha ver minha pousada à beira-mar em Sudsbury House! Meu código de amigo: {0}",
-  "stada": "stada"
+  "stada": "stada",
+  "Game Center": "Game Center",
 };

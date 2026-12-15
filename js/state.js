@@ -7,7 +7,7 @@ const freshRooms = () => Object.fromEntries(ROOMS.map((r, i) => [r.id, { open: i
 const fresh = () => ({
   v: 1, coins: 40, soap: 1, rooms: freshRooms(), jobs: {}, cur: '', styles: {}, cleans: 0, quick: 0, firstQuick: '',
   rent: '', mistakes: 0, gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, days: [], sessions: 0,
-  lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), messDay: '',
+  lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), messDay: '', sorted: 0,
 });
 function read() {
   try {
@@ -19,7 +19,13 @@ function read() {
 }
 export const S = read();
 export const isNew = !localStorage.getItem(KEY);
-export function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ingen lagring */ } }
+// efter varje sparning (main.js: Game Center räknar fram prestationer och topplistor ur sparfilen, 1.1)
+let persistHook = null;
+export const setPersistHook = (f) => { persistHook = typeof f === 'function' ? f : null; };
+export function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ingen lagring */ }
+  if (persistHook) try { persistHook(S); } catch { /* får aldrig stoppa spelet */ }
+}
 
 const pad = (n) => String(n).padStart(2, '0');
 export const dateStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

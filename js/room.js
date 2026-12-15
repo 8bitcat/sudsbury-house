@@ -377,7 +377,7 @@ function input(j, b, tb, dt) {
       const tgt = binRects(tb, roomOf(j.room)).find((r) => P2.x >= r.x && P2.x < r.x + r.w && P2.y >= r.y - 10 && P2.y < r.y + r.h + 20);
       if (tgt) {
         if (tgt.id === it.bin) {
-          it.done = true; guideTo(1); W.box = { id: tgt.id, t: G.t }; play(tgt.id === 'trash' ? 'soppase' : tgt.id === 'sink' ? 'plask' : 'ratt');
+          it.done = true; S.sorted = (S.sorted | 0) + 1; guideTo(1); W.box = { id: tgt.id, t: G.t }; play(tgt.id === 'trash' ? 'soppase' : tgt.id === 'sink' ? 'plask' : 'ratt');
           persist();
           if (j.items.every((x) => x.done)) setTimeout(() => { if (W.job?.stage === 'tidy') nextStage(); }, 400);
         } else {

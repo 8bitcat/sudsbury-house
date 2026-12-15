@@ -327,5 +327,6 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap here when you are ready!": "Tule joka päivä hakemaan lahja, vuokra ja siivottavia huoneita. Napauta tästä, kun olet valmis!",
   "Skip guide": "Ohita",
   "Come and see my seaside guesthouse in Sudsbury House! My friend code: {0}": "Tule katsomaan merenrantamajataloani Sudsbury Housessa! Ystäväkoodini: {0}",
-  "stada": "stada"
+  "stada": "stada",
+  "Game Center": "Game Center",
 };
