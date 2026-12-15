@@ -25,7 +25,7 @@ mkdir -p "$UT"
 find "$UT" -mindepth 1 -maxdepth 1 ! -name .build ! -name xtool -exec rm -rf {} +
 for f in Package.swift xtool.yml Info.plist; do fyll "$MALL/$f" > "$UT/$f"; done
 grep -q '@[A-Z]*@' "$UT/Package.swift" "$UT/xtool.yml" "$UT/Info.plist" && { echo "mallen har kvar @…@"; exit 1; }
-# entitlements: app/ios/App/App/App.entitlements (aps-environment = production för push, 1.0); mallens tomma som reserv
+# entitlements: app/ios/App/App/App.entitlements (aps-environment = production för push, 1.0; Game Center 1.1); mallens tomma som reserv
 if [ -f "$IOS/App.entitlements" ]; then tr -d '\r' < "$IOS/App.entitlements" > "$UT/App.entitlements"; else tr -d '\r' < "$MALL/App.entitlements" > "$UT/App.entitlements"; fi
 
 mkdir -p "$UT/Sources/$APPNAMN"
@@ -46,6 +46,16 @@ for p in @capacitor-community/in-app-review @capacitor/app @capacitor/local-noti
   grep -oE 'path: *"[^"]+"' "$UT/plugins/$n/Package.swift" | sed -E 's/path: *"([^"]+)"/\1/' | while read -r d; do
     if [ ! -e "$UT/plugins/$n/$d" ]; then mkdir -p "$UT/plugins/$n/$d"; echo "// tom (saknas i npm-paketet)" > "$UT/plugins/$n/$d/Tom.swift"; fi
   done
+done
+# egna plugins i app/plugins/ (1.1: sudsbury-gamecenter = Game Center). I node_modules är de bara en länk (npm file:),
+# så de kopieras direkt från källan. mall/Package.swift pekar på plugins/<mappnamn>.
+for d in "$APP"/plugins/*/; do
+  [ -f "$d/Package.swift" ] || continue
+  n=$(basename "$d")
+  rsync -a --exclude android --exclude node_modules "$d" "$UT/plugins/$n/"
+done
+grep -oE 'path: "plugins/[^"]+"' "$UT/Package.swift" | sed -E 's/path: "([^"]+)"/\1/' | while read -r p; do
+  [ -f "$UT/$p/Package.swift" ] || { echo "Package.swift pekar på $p men den pluginen kopierades inte"; exit 1; }
 done
 
 mkdir -p "$UT/res"
