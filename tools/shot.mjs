@@ -13,7 +13,7 @@ pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
 pg.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message + ' ' + (e.stack || '').split('\n').slice(0, 3).join(' | ')));
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await pg.route('**/sudsbury.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"123456","vanner":[{"kod":"222333","namn":"Sudsy Otter","rang":3,"streak":4,"idag":{"stjarnor":2,"tips":0,"ledtradar":5},"inne":true},{"kod":"444555","namn":"Tidy Puffin","rang":1,"streak":0,"idag":null,"inne":false}]}' }));
-await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch=1&dag=2026-12-14`);
+await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch=1&dag=2026-12-14${process.env.HANDELSE ? '&handelse=' + process.env.HANDELSE : ''}`); // HANDELSE=vinter26 visar händelsen
 await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 20000 });
 const n = { i: 0 };
 const shot = async (name) => { await pg.waitForTimeout(350); await pg.screenshot({ path: `shots/${lang}-${String(++n.i).padStart(2, '0')}-${name}.png` }); };

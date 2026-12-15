@@ -163,7 +163,6 @@ export default {
   "Rent: {0} coins a day": "Sewa: {0} syiling sehari",
   "Finish the hall to let guests in.": "Siapkan lobi supaya tetamu boleh masuk.",
   "The guests paid {0} coins in rent.": "Tetamu membayar sewa {0} syiling.",
-  "Open · {0}": "Buka · {0}",
   "Guests left!": "Tetamu pergi!",
   "Continue": "Teruskan",
   "Clean it!": "Bersihkan!",
@@ -327,5 +326,12 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap here when you are ready!": "Kembali setiap hari untuk hadiah, sewa dan bilik untuk dikemas. Ketik di sini apabila sudah sedia!",
   "Skip guide": "Langkau",
   "Come and see my seaside guesthouse in Sudsbury House! My friend code: {0}": "Mari lihat rumah tumpangan tepi laut saya di Sudsbury House! Kod rakan saya: {0}",
-  "stada": "huset"
+  "stada": "huset",
+  "Event complete! You got {0} coins and {1} soap bombs.": "Acara selesai! Anda dapat {0} syiling dan {1} bom sabun.",
+  "Winter Tidy-Up bonus +{0}": "Bonus Kemas Musim Sejuk +{0}",
+  "Winter Tidy-Up done!": "Kemas Musim Sejuk selesai!",
+  "Winter Tidy-Up {0}/{1}": "Kemas Musim Sejuk {0}/{1}",
+  "{0} d": "{0} h",
+  "Winter Tidy-Up: +50% coins for every clean. Tidy {0} times before it ends for {1} coins and {2} soap bombs.": "Kemas Musim Sejuk: +50% syiling untuk setiap kemas. Kemas {0} kali sebelum tamat untuk {1} syiling dan {2} bom sabun.",
+  "Winter Tidy-Up": "Kemas Musim Sejuk"
 };

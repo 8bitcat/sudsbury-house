@@ -163,7 +163,6 @@ export default {
   "Rent: {0} coins a day": "Leje: {0} mønter om dagen",
   "Finish the hall to let guests in.": "Gør entréen færdig, så kommer der gæster.",
   "The guests paid {0} coins in rent.": "Gæsterne betalte {0} mønter i leje.",
-  "Open · {0}": "Åbn · {0}",
   "Guests left!": "Gæster rejste!",
   "Continue": "Fortsæt",
   "Clean it!": "Gør rent!",
@@ -327,5 +326,12 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap here when you are ready!": "Kom tilbage hver dag efter en gave, leje og værelser at rydde op i. Tryk her, når du er klar!",
   "Skip guide": "Spring over",
   "Come and see my seaside guesthouse in Sudsbury House! My friend code: {0}": "Kom og se mit pensionat ved havet i Sudsbury House! Min vennekode: {0}",
-  "stada": "huset"
+  "stada": "huset",
+  "Event complete! You got {0} coins and {1} soap bombs.": "Begivenhed klaret! Du får {0} mønter og {1} sæbebomber.",
+  "Winter Tidy-Up bonus +{0}": "Vinterrengøring-bonus +{0}",
+  "Winter Tidy-Up done!": "Vinterrengøringen klaret!",
+  "Winter Tidy-Up {0}/{1}": "Vinterrengøring {0}/{1}",
+  "{0} d": "{0} d",
+  "Winter Tidy-Up: +50% coins for every clean. Tidy {0} times before it ends for {1} coins and {2} soap bombs.": "Vinterrengøring: +50 % mønter for hver rengøring. Gør rent {0} gange før den slutter, og få {1} mønter og {2} sæbebomber.",
+  "Winter Tidy-Up": "Vinterrengøring"
 };

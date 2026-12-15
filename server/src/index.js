@@ -145,6 +145,13 @@ a.lank{color:#e8c48a;font-size:15px}</style></head><body><main>
 </main></body></html>`;
 }
 
+// Styrlistan: händelser med datum, extra mynt (bonus = andel), mål (antal städningar) och gåva.
+const STYR = {
+  handelser: [
+    { id: 'vinter26', start: '2026-12-18', slut: '2027-01-10', bonus: 0.5, mal: 5, gava: { coins: 500, soap: 3 }, namn: ['Winter Tidy-Up', 'Vinterstädningen'] },
+  ],
+};
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), C = cors(req), sok = url.pathname.replace(/\/+$/, '') || '/';
@@ -154,6 +161,8 @@ export default {
 
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (sok === '/') return new Response('Sudsbury House – the guesthouse is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      // händelserna i spelet (js/handelse.js, grundregel 11 + G4): ändras här och deployas, inget appbygge
+      if (sok === '/styr') return new Response(JSON.stringify(STYR), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=600', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });

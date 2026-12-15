@@ -163,7 +163,6 @@ export default {
   "Rent: {0} coins a day": "Vuokra: {0} kolikkoa/päivä",
   "Finish the hall to let guests in.": "Siivoa eteinen, niin vieraat tulevat.",
   "The guests paid {0} coins in rent.": "Vieraat maksoivat {0} kolikkoa vuokraa.",
-  "Open · {0}": "Avaa · {0}",
   "Guests left!": "Siivottavaa!",
   "Continue": "Jatka",
   "Clean it!": "Siivoa!",
@@ -327,5 +326,12 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap here when you are ready!": "Tule joka päivä hakemaan lahja, vuokra ja siivottavia huoneita. Napauta tästä, kun olet valmis!",
   "Skip guide": "Ohita",
   "Come and see my seaside guesthouse in Sudsbury House! My friend code: {0}": "Tule katsomaan merenrantamajataloani Sudsbury Housessa! Ystäväkoodini: {0}",
-  "stada": "stada"
+  "stada": "stada",
+  "Event complete! You got {0} coins and {1} soap bombs.": "Tapahtuma suoritettu! Saat {0} kolikkoa ja {1} vaahtopommia.",
+  "Winter Tidy-Up bonus +{0}": "Talvisiivouksen bonus +{0}",
+  "Winter Tidy-Up done!": "Talvisiivous suoritettu!",
+  "Winter Tidy-Up {0}/{1}": "Talvisiivous {0}/{1}",
+  "{0} d": "{0} pv",
+  "Winter Tidy-Up: +50% coins for every clean. Tidy {0} times before it ends for {1} coins and {2} soap bombs.": "Talvisiivous: +50 % kolikoita jokaisesta siivouksesta. Siivoa {0} kertaa ennen loppua ja saat {1} kolikkoa ja {2} vaahtopommia.",
+  "Winter Tidy-Up": "Talvisiivous"
 };

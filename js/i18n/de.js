@@ -163,7 +163,6 @@ export default {
   "Rent: {0} coins a day": "Miete: {0} Münzen am Tag",
   "Finish the hall to let guests in.": "Mach die Diele fertig, dann kommen Gäste.",
   "The guests paid {0} coins in rent.": "Die Gäste zahlten {0} Münzen Miete.",
-  "Open · {0}": "Öffnen · {0}",
   "Guests left!": "Gäste weg!",
   "Continue": "Weiter",
   "Clean it!": "Putzen!",
@@ -327,5 +326,12 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap here when you are ready!": "Komm jeden Tag wieder für ein Geschenk, Miete und Zimmer zum Aufräumen. Tippe hier, wenn du bereit bist!",
   "Skip guide": "Überspringen",
   "Come and see my seaside guesthouse in Sudsbury House! My friend code: {0}": "Komm und schau dir meine Pension am Meer in Sudsbury House an! Mein Freundescode: {0}",
-  "stada": "huset"
+  "stada": "huset",
+  "Event complete! You got {0} coins and {1} soap bombs.": "Event geschafft! Du bekommst {0} Münzen und {1} Seifenbomben.",
+  "Winter Tidy-Up bonus +{0}": "Winterputz-Bonus +{0}",
+  "Winter Tidy-Up done!": "Winterputz geschafft!",
+  "Winter Tidy-Up {0}/{1}": "Winterputz {0}/{1}",
+  "{0} d": "{0} T",
+  "Winter Tidy-Up: +50% coins for every clean. Tidy {0} times before it ends for {1} coins and {2} soap bombs.": "Winterputz: +50 % Münzen für jede Reinigung. Räume {0}-mal auf, bevor er endet, und erhalte {1} Münzen und {2} Seifenbomben.",
+  "Winter Tidy-Up": "Winterputz"
 };

@@ -163,7 +163,6 @@ export default {
   "Rent: {0} coins a day": "Czynsz: {0} monet dziennie",
   "Finish the hall to let guests in.": "Skończ hol, a przyjdą goście.",
   "The guests paid {0} coins in rent.": "Goście zapłacili {0} monet czynszu.",
-  "Open · {0}": "Otwórz · {0}",
   "Guests left!": "Sprzątamy!",
   "Continue": "Dalej",
   "Clean it!": "Sprzątaj!",
@@ -327,5 +326,12 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap here when you are ready!": "Wracaj codziennie po prezent, czynsz i pokoje do sprzątania. Dotknij tutaj, gdy zechcesz!",
   "Skip guide": "Pomiń",
   "Come and see my seaside guesthouse in Sudsbury House! My friend code: {0}": "Zobacz mój pensjonat nad morzem w Sudsbury House! Mój kod: {0}",
-  "stada": "stada"
+  "stada": "stada",
+  "Event complete! You got {0} coins and {1} soap bombs.": "Wydarzenie ukończone! Dostajesz {0} monet i {1} bomby z pianą.",
+  "Winter Tidy-Up bonus +{0}": "Premia Zimowych porządków +{0}",
+  "Winter Tidy-Up done!": "Zimowe porządki ukończone!",
+  "Winter Tidy-Up {0}/{1}": "Zimowe porządki {0}/{1}",
+  "{0} d": "{0} d",
+  "Winter Tidy-Up: +50% coins for every clean. Tidy {0} times before it ends for {1} coins and {2} soap bombs.": "Zimowe porządki: +50% monet za każde sprzątanie. Posprzątaj {0} razy przed końcem, a dostaniesz {1} monet i {2} bomby z pianą.",
+  "Winter Tidy-Up": "Zimowe porządki"
 };

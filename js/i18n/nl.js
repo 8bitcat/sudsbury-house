@@ -163,7 +163,6 @@ export default {
   "Rent: {0} coins a day": "Huur: {0} munten per dag",
   "Finish the hall to let guests in.": "Maak de hal af, dan komen er gasten.",
   "The guests paid {0} coins in rent.": "De gasten betaalden {0} munten huur.",
-  "Open · {0}": "Open · {0}",
   "Guests left!": "Gasten weg!",
   "Continue": "Verder",
   "Clean it!": "Poetsen!",
@@ -327,5 +326,12 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap here when you are ready!": "Kom elke dag terug voor een cadeau, huur en kamers om op te ruimen. Tik hier als je klaar bent!",
   "Skip guide": "Sla over",
   "Come and see my seaside guesthouse in Sudsbury House! My friend code: {0}": "Kom mijn pension aan zee bekijken in Sudsbury House! Mijn vriendcode: {0}",
-  "stada": "huset"
+  "stada": "huset",
+  "Event complete! You got {0} coins and {1} soap bombs.": "Evenement voltooid! Je krijgt {0} munten en {1} zeepbommen.",
+  "Winter Tidy-Up bonus +{0}": "Winterschoonmaak-bonus +{0}",
+  "Winter Tidy-Up done!": "Winterschoonmaak voltooid!",
+  "Winter Tidy-Up {0}/{1}": "Winterschoonmaak {0}/{1}",
+  "{0} d": "{0} d",
+  "Winter Tidy-Up: +50% coins for every clean. Tidy {0} times before it ends for {1} coins and {2} soap bombs.": "Winterschoonmaak: +50% munten voor elke schoonmaakbeurt. Ruim {0} keer op voor het einde en krijg {1} munten en {2} zeepbommen.",
+  "Winter Tidy-Up": "Winterschoonmaak"
 };

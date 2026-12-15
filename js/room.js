@@ -14,6 +14,7 @@ import { item, bin } from './items.js';
 import { drawRoom, cat, fixSpot, RW, RH } from './scene.js';
 import { Pix } from './pix.js';
 import * as K from './rooms/kit.js';
+import * as EV from './handelse.js';
 
 const CELL = 3, GW = Math.ceil(RW / CELL), GH = Math.ceil(RH / CELL);
 const rndf = (seed) => { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
@@ -141,9 +142,13 @@ function complete() {
   const res = finishJob(pay);
   const extra = res?.double ? pay : 0;
   if (extra) { S.coins += extra; persist(); }
+  // händelsen (js/handelse.js): extra mynt och en städning närmare gåvan
+  const evExtra = j.restyle ? 0 : EV.bonus(pay + extra), gava = j.restyle ? null : EV.raknaStadning();
+  if (evExtra) { S.coins += evExtra; persist(); }
   W.job = null; W.dirtType = null; loopOff();
   play('rum_klart');
-  G.onRoomDone?.(roomOf(j.room), { quick: j.quick, restyle: !!j.restyle, stars: res.stars, pay: pay + extra, double: !!extra });
+  G.onRoomDone?.(roomOf(j.room), { quick: j.quick, restyle: !!j.restyle, stars: res.stars, pay: pay + extra + evExtra, double: !!extra, ev: evExtra });
+  if (gava) setTimeout(() => { play('mynt'); G.st8('handelse_klar'); say1(L(['Event complete! You got {0} coins and {1} soap bombs.', 'Händelsen klar! Du fick {0} mynt och {1} lödderbomber.'], gava.coins || 0, gava.soap || 0)); }, 1600);
 }
 
 // ---------- effekter ----------

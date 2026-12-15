@@ -163,7 +163,6 @@ export default {
   "Rent: {0} coins a day": "Kira: günde {0} jeton",
   "Finish the hall to let guests in.": "Misafirler gelsin diye girişi bitir.",
   "The guests paid {0} coins in rent.": "Misafirler {0} jeton kira ödedi.",
-  "Open · {0}": "Aç · {0}",
   "Guests left!": "Temizlik var!",
   "Continue": "Devam",
   "Clean it!": "Temizle!",
@@ -327,5 +326,12 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap here when you are ready!": "Hediye, kira ve temizlenecek odalar için her gün gel. Hazır olunca buraya dokun!",
   "Skip guide": "Atla",
   "Come and see my seaside guesthouse in Sudsbury House! My friend code: {0}": "Sudsbury House'taki deniz kenarı pansiyonuma gel! Arkadaş kodum: {0}",
-  "stada": "stada"
+  "stada": "stada",
+  "Event complete! You got {0} coins and {1} soap bombs.": "Etkinlik tamam! {0} jeton ve {1} köpük bombası kazandın.",
+  "Winter Tidy-Up bonus +{0}": "Kış Temizliği bonusu +{0}",
+  "Winter Tidy-Up done!": "Kış Temizliği tamam!",
+  "Winter Tidy-Up {0}/{1}": "Kış Temizliği {0}/{1}",
+  "{0} d": "{0} g",
+  "Winter Tidy-Up: +50% coins for every clean. Tidy {0} times before it ends for {1} coins and {2} soap bombs.": "Kış Temizliği: her temizlikte +%50 jeton. Bitmeden {0} kez topla; {1} jeton ve {2} köpük bombası kazan.",
+  "Winter Tidy-Up": "Kış Temizliği"
 };

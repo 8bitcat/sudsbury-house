@@ -14,6 +14,7 @@ import { happyMoment } from './rate.js';
 import { startaAppuppdatering, appinfo, vidAppinfo } from './appupdate.js';
 import { shareInvite } from './share.js';
 import { vanner } from './vanner.js';
+import { hamta as hamtaHandelser } from './handelse.js';
 import { VERSION, STATS_APP } from './config.js';
 
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
@@ -31,11 +32,11 @@ G.onStage = (st) => { if (st === 'scrub' && !S.seen.firstScrub) { S.seen.firstSc
 // ett rum är klart
 G.onRoomDone = (room, res) => {
   const st = res.restyle ? { n: streakNow() } : bumpStreak();
-  markDay(); startRent();
+  markDay(); startRent(); hamtaHandelser();
   const first = !res.quick && !res.restyle && doneRooms().length === 1;
   if (first) { G.st8('intro_klar'); G.st8('forsta_vinst'); }
   G.st8(res.restyle ? 'inred_klar' : res.quick ? 'snabb_klar' : 'rum_' + room.id);
-  G.show('roomdone', { id: room.id, quick: res.quick, restyle: res.restyle, stars: res.stars, pay: res.pay, double: res.double });
+  G.show('roomdone', { id: room.id, quick: res.quick, restyle: res.restyle, stars: res.stars, pay: res.pay, double: res.double, ev: res.ev });
   if (st.milestone) { play('streak'); G.show('reward', { icon: 'flame', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['Sudsbury House has never been this clean. Keep it up!', 'Sudsbury House har aldrig varit så rent. Fortsätt så!']) }); }
   if (cleanedToday.d !== today()) cleanedToday = { d: today(), n: 0 };
   if (!res.restyle) cleanedToday.n++;

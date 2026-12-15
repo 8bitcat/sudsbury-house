@@ -6,7 +6,7 @@ const unq = (q, s) => (q === '`' ? s : JSON.parse('"' + s.replace(/\\'/g, "'").r
 const ut = {};
 for (const f of fs.readdirSync('js').filter((f) => f.endsWith('.js'))) {
   const src = fs.readFileSync('js/' + f, 'utf8');
-  for (const m of src.matchAll(RE)) { const en = unq(m[1], m[2]), sv = unq(m[3], m[4]); if (/[A-Za-z]/.test(en) && !/^#|^[a-z]{2}$/.test(en)) ut[en] = sv; }
+  for (const m of src.matchAll(RE)) { const en = unq(m[1], m[2]), sv = unq(m[3], m[4]); if (/[A-Za-z]/.test(en) && !/^#|^[a-z]{2}$/.test(en) && !/\.map\([^()]*$/.test(src.slice(Math.max(0, m.index - 40), m.index))) ut[en] = sv; } // bildpunktsmönster i P.map(…) är inga texter
 }
 fs.writeFileSync('tools/texter.json', JSON.stringify(ut, null, 1));
 console.log(Object.keys(ut).length, 'texter,', Object.keys(ut).join(' ').length, 'tecken');

@@ -10,6 +10,7 @@ import { ROOMS } from './data.js';
 import { S, nextRoom, canOpen, openRoom, decorOf, rentDue, collectRent, curJob } from './state.js';
 import { drawRoom, cat, RW, RH } from './scene.js';
 import { houseArt, boatSprite, SKY_TOP, SEA_DEEP } from './house-art.js';
+import { lage as handelseLage } from './handelse.js';
 
 // var rummen sitter: [kolumn, våning] (våning 0 = bottenvåningen)
 const POS = { hall: [0, 0], kitchen: [1, 0], living: [0, 1], garden: [1, 1], bath: [0, 2], guest: [1, 2], library: [0, 3], attic: [1, 3] };
@@ -68,6 +69,22 @@ export function drawHouse(c) {
   text(c, guests ? L(['{0} rooms with guests', '{0} rum med gäster'], guests) : L(['No guests yet', 'Inga gäster än'], guests), x0 + 26, y + 4, { color: P.ink1 });
   text(c, guests ? L(['Rent: {0} coins a day', 'Hyra: {0} mynt om dagen'], guests * 8) : L(['Finish the hall to let guests in.', 'Gör klart hallen så kommer gäster.']), x0 + 26, y + 14, { color: P.ink3 });
   if (due) button(c, x0 + w - 70, y + 3, 66, 20, '+' + due, () => { const n = collectRent(); if (n) { play('mynt'); G.st8('hyra'); say1(L(['The guests paid {0} coins in rent.', 'Gästerna betalade {0} mynt i hyra.'], n)); } }, { kind: 'coral', icon: 'coin', dot: true });
+  // händelsen (js/handelse.js): snö över huset och en skylt under hyran med målet
+  const hl = handelseLage();
+  if (hl) {
+    for (let i = 0; i < 46; i++) {
+      const sx = (i * 53.7 + Math.sin(t * 0.7 + i) * 6 + t * (3 + (i % 3))) % V.W, sy = top + ((i * 97.3 + t * (9 + (i % 4) * 3)) % (bot - top));
+      rect(c, Math.round(sx), Math.round(sy), i % 5 ? 1 : 2, i % 5 ? 1 : 2, P.white);
+    }
+    const bw = Math.min(w, 176), bx = x0 + w - bw, by = y + 29;
+    panel(c, bx, by, bw, 18, 'sea');
+    const fx = bx + 9, fy = by + 9;   // snöflingan, 7×7 bildpunkter
+    for (let k = -3; k <= 3; k++) { rect(c, fx + k, fy, 1, 1, P.white); rect(c, fx, fy + k, 1, 1, P.white); if (Math.abs(k) < 3) { rect(c, fx + k, fy + k, 1, 1, P.cream2); rect(c, fx + k, fy - k, 1, 1, P.cream2); } }
+    const lab = hl.klar ? L(['Winter Tidy-Up done!', 'Vinterstädningen klar!']) : L(['Winter Tidy-Up {0}/{1}', 'Vinterstädningen {0}/{1}'], hl.n, hl.ev.mal);
+    text(c, lab, bx + 18, by + 5, { color: P.white, shadow: P.sea1 });
+    text(c, L(['{0} d', '{0} d'], hl.dagar), bx + bw - 6, by + 5, { align: 'r', color: P.cream2 });
+    hit(bx, by, bw, 18, () => say1(L(['Winter Tidy-Up: +50% coins for every clean. Tidy {0} times before it ends for {1} coins and {2} soap bombs.', 'Vinterstädningen: +50 % mynt för varje städning. Städa {0} gånger innan den tar slut så får du {1} mynt och {2} lödderbomber.'], hl.ev.mal, hl.ev.gava?.coins || 0, hl.ev.gava?.soap || 0)));
+  }
   // skylten på taket
   text(c, sign, Math.round(art.cx), oy + FY0 - 21, { align: 'c', color: P.sea1 });
   // rummen

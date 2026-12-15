@@ -219,6 +219,7 @@ M.roomdone = (c, d) => {
   let y = r.y + ih + 6;
   if (!d.quick && !d.restyle) { for (let s = 0; s < 3; s++) { const on = s < d.stars, a = Math.min(1, (G.t - (d.t0 ??= G.t)) * 2 - s * 0.4); if (a > 0) text(c, on ? '★' : '☆', r.x + r.w / 2 - 22 + s * 18, y, { scale: 2, color: on ? P.butter2 : P.cream3, outline: P.ink0 }); } y += 22; }
   if (d.pay) { icon(c, 'coin', r.x + r.w / 2 - textW('+' + d.pay) / 2 - 10, y - 4); text(c, '+' + d.pay, r.x + r.w / 2 + 8, y, { align: 'c', color: P.butter4 }); y += 12; }
+  if (d.ev) { text(c, L(['Winter Tidy-Up bonus +{0}', 'Vinterstädningen: +{0} extra'], d.ev), r.x + r.w / 2, y, { align: 'c', color: P.sea3 }); y += 12; }
   para(c, d.restyle ? L(['The guests will love it.', 'Gästerna kommer att älska det.']) : d.quick ? (d.double ? L(["First quick clean today – double tips!", 'Dagens första snabbstädning – dubbel dricks!']) : L(['Fresh for the next guests.', 'Fräscht för nästa gäster.'])) : L(['Guests can stay here now and pay rent every day. Open the next room in the house!', 'Nu kan gäster bo här och betala hyra varje dag. Öppna nästa rum i huset!']), r.x + 4, y, r.w - 8, { color: P.ink1, align: 'c' });
   button(c, r.x + 30, r.y + r.h - 28, r.w - 60, 22, L(['Lovely!', 'Härligt!']), () => { G.close(); G.afterRoom?.(d); }, { kind: 'coral', icon: 'sparkles' });
 };
