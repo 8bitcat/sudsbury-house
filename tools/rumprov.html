@@ -12,7 +12,22 @@ import { item } from '../js/items.js';
 import { SPR_A } from '../js/sprites-a.js';
 import { SPR_B } from '../js/sprites-b.js';
 const q = new URLSearchParams(location.search), S = +(q.get('s') || 4), cv = document.getElementById('ut'), c = cv.getContext('2d');
-if (q.get('sheet')) {
+if (q.get('sheet') === 'ikoner' || q.get('sheet') === 'pip') {
+  // ikoner: alla ikoner (18×18) · pip: alla Pip-poser (gå 0–5, sitta 0–2, ögon öppna/blink/glad, åt båda hållen)
+  const { icon, ICONS } = await import('../js/gfx.js'), { drawPip } = await import('../js/pip.js');
+  const pip = q.get('sheet') === 'pip', cell = pip ? 40 : 22, cols = pip ? 9 : 10;
+  const ks = pip ? ['walk', 'sit'].flatMap((kind) => [...Array(kind === 'walk' ? 6 : 3).keys()].flatMap((i) => ['open', 'blink', 'happy'].map((eyes) => ({ kind, i, eyes }))))
+    : Object.keys(ICONS);
+  const n = pip ? ks.length * 2 : ks.length;
+  cv.width = cols * cell * S; cv.height = Math.ceil(n / cols) * cell * S; c.imageSmoothingEnabled = false; c.scale(S, S);
+  for (let i = 0; i < n; i++) {
+    const x = (i % cols) * cell, y = Math.floor(i / cols) * cell;
+    c.fillStyle = (i + Math.floor(i / cols)) % 2 ? '#c9bda4' : '#d6cab2'; c.fillRect(x, y, cell, cell);
+    if (pip) { const p = ks[i % ks.length]; drawPip(c, x + 20, y + 34, { face: i < ks.length ? 1 : -1, sit: p.kind === 'sit', pose: p }); }
+    else icon(c, ks[i], x + 2, y + 2);
+  }
+  window.KLAR = true;
+} else if (q.get('sheet')) {
   const sh = q.get('sheet'), ks = sh === 'a' ? Object.keys(SPR_A) : sh === 'b' ? Object.keys(SPR_B) : Object.keys(ITEMS), cols = 10, cell = 26;
   cv.width = cols * cell * S; cv.height = Math.ceil(ks.length / cols) * cell * S; c.imageSmoothingEnabled = false; c.scale(S, S);
   c.fillStyle = '#d6cab2'; c.fillRect(0, 0, cv.width, cv.height);
