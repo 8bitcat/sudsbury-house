@@ -7,7 +7,8 @@ import { G, say1, flyCoins, coinTarget } from './app.js';
 import { L } from './i18n.js';
 import { play } from './sound.js';
 import { ROOMS } from './data.js';
-import { S, nextRoom, canOpen, openRoom, decorOf, rentDue, collectRent, curJob, today } from './state.js';
+import { S, nextRoom, canOpen, openRoom, decorOf, rentDue, collectRent, curJob, today, wishOf } from './state.js';
+import { heart } from './room.js';
 import { drawRoom, cat, RW, RH } from './scene.js';
 import { houseArt, boatSprite, SKY_TOP, SEA_DEEP } from './house-art.js';
 import { lage as handelseLage } from './handelse.js';
@@ -110,6 +111,7 @@ export function drawHouse(c) {
     // namnskylt under rummet
     if (state !== 'next') text(c, L(r.name), rx + cw / 2, ry + ch + 5, { align: 'c', color: state === 'locked' ? P.ink3 : P.ink0 });
     if (state === 'done') for (let s = 0; s < 3; s++) text(c, s < st.stars ? '★' : '☆', rx + 4 + s * 8, ry + 3, { color: P.butter1, outline: P.ink0 });
+    if (state === 'done') { const w = wishOf(r.id); if (w) { const bob = w.ok ? 0 : Math.round(Math.sin(t * 4 + r.cost) * 1.5); panel(c, rx + cw - 17, ry + 3 + bob, 14, 12, w.ok ? 'mint' : 'card'); heart(c, rx + cw - 14, ry + 6 + bob, w.ok ? P.coral1 : P.coral2); } }
     if (state === 'mess') { const bob = Math.round(Math.sin(t * 5) * 2); panel(c, rx + 4, ry + 4 + bob, cw - 8, 16, 'coral'); icon(c, 'broom', rx + 6, ry + 4 + bob); text(c, L(['Guests left!', 'Gäster åkte!']), rx + 24, ry + 8 + bob, { color: P.ink0 }); }
     if (state === 'open') { panel(c, rx + 4, ry + ch - 22, cw - 8, 18, 'mint'); text(c, curJob()?.room === r.id ? L(['Continue', 'Fortsätt']) : L(['Clean it!', 'Städa!']), rx + cw / 2, ry + ch - 17, { align: 'c', color: P.ink0 }); }
     if (state === 'next') button(c, rx + 6, ry + ch - 26, cw - 12, 22, String(r.cost), () => doOpen(rx + cw / 2, ry + Math.max(3, ch - 56) + 8), { kind: canOpen() ? 'coral' : 'dark', icon: 'coin', disabled: !canOpen(), onDisabled: () => { if (shortOffer(r)) return; play('fel'); say1(L(['{0} more coins needed. Guests pay rent every day, and quick cleans pay too.', '{0} mynt till behövs. Gästerna betalar hyra varje dag, och snabbstädningar ger också.'], r.cost - S.coins), 'bad'); } });

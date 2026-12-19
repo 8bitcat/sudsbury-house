@@ -5,7 +5,7 @@ import { ROOMS, ROOM_IDX, STYLES, GIFTS, NICK_A, NICK_B, RENT, SOAP_COST } from 
 const KEY = 'sudsbury.save', KOP_KEY = 'sudsbury.kop';
 const freshRooms = () => Object.fromEntries(ROOMS.map((r, i) => [r.id, { open: i === 0, done: false, stars: 0, decor: null, mess: false, cleans: 0 }]));
 const fresh = () => ({
-  v: 1, coins: 40, soap: 1, rooms: freshRooms(), jobs: {}, cur: '', styles: {}, cleans: 0, quick: 0, firstQuick: '', toys: 0,
+  v: 1, coins: 40, soap: 1, rooms: freshRooms(), jobs: {}, cur: '', styles: {}, cleans: 0, quick: 0, firstQuick: '', toys: 0, wishes: {},
   rent: '', mistakes: 0, gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, days: [], sessions: 0,
   lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), messDay: '',
 });
@@ -90,7 +90,8 @@ export function finishJob(pay) {
   else if (j.quick) {
     S.quick++; S.cleans++; r.cleans++; r.mess = false;
     if (S.firstQuick !== today()) { S.firstQuick = today(); double = true; }
-  } else { S.cleans++; r.cleans++; r.done = true; r.stars = Math.max(r.stars, st); r.mess = false; }
+  } else { S.cleans++; r.cleans++; r.done = true; r.stars = Math.max(r.stars, st); r.mess = false; if (r.seed == null) r.seed = j.seed; }
+  if (!j.restyle) newWish(j.room);
   j.stage = 'done';
   delete S.jobs[j.room]; S.cur = '';
   persist();
@@ -113,6 +114,23 @@ export function buyStyle(slot, id) {
 export const decorOf = (id) => S.rooms[id].decor || { wall: null, rug: null, lamp: null, plant: null };
 export function setDecor(id, slot, style) { const r = S.rooms[id]; r.decor = { ...decorOf(id), [slot]: style }; persist(); }
 export function buySoap() { if (S.coins < SOAP_COST) return false; S.coins -= SOAP_COST; S.soap++; persist(); return true; }
+
+// ---------- gästernas önskemål (s4): varje ny gäst vill ha en viss stil i rummet. Uppfyllt = ett hjärta och en dags extra hyra ----------
+export function newWish(id) {
+  const d = decorOf(id), slots = ['wall', 'rug', 'lamp', 'plant'];
+  const pool = [];
+  for (const slot of slots) for (const s of STYLES[slot]) if (!s.premium && !s.event && d[slot] !== s.id && (s.cost || 0) <= 400) pool.push([slot, s.id]);
+  if (!pool.length) return;
+  const [slot, style] = pool[(Math.random() * pool.length) | 0];
+  S.wishes ||= {}; S.wishes[id] = { slot, style, day: today(), ok: false }; persist();
+}
+export const wishOf = (id) => { const w = S.wishes?.[id]; return w && S.rooms[id].done ? w : null; };
+// kollas när ett rum har inretts om: stämmer stilen ger gästen ett hjärta och en dags hyra för hela huset extra
+export function checkWish(id) {
+  const w = wishOf(id); if (!w || w.ok) return 0;
+  if (decorOf(id)[w.slot] !== w.style) return 0;
+  w.ok = true; const bonus = doneRooms().length * RENT; S.coins += bonus; S.hearts = (S.hearts | 0) + 1; persist(); return bonus;
+}
 
 // ---------- hyran: gästerna betalar per klart rum och dag, högst tre dagar sparas ----------
 export function rentDue() {

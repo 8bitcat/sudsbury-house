@@ -8,12 +8,12 @@ import { G, say1, flyCoins, holdCoins, shownCoins } from './app.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, setMusic, setSfx, musicOn, soundOn } from './sound.js';
 import { ROOMS, STYLES, SLOTS, GIFTS, MORE, SOAP_COST } from './data.js';
-import { S, persist, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, offerLeft, nick, rollNick, today, buySoap, styleOwned, buyStyle, roomOf, decorOf, curJob, rentDue, collectRent, messy, doneRooms, nextRoom } from './state.js';
+import { S, persist, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, offerLeft, nick, rollNick, today, buySoap, styleOwned, buyStyle, roomOf, decorOf, curJob, rentDue, collectRent, messy, doneRooms, nextRoom, wishOf } from './state.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { VERSION, WEB, APP_STORE_ID } from './config.js';
-import { drawClean, roomBox, tipRect, W, beforeShot } from './room.js';
+import { drawClean, roomBox, tipRect, W, beforeShot, heart, beforeImage } from './room.js';
 import { lage as handelseLage } from './handelse.js';
 import { drawHouse } from './house.js';
 import { drawRoom, cat, RW, RH } from './scene.js';
@@ -132,11 +132,12 @@ function toggle(c, x, y, w, lab, on, fn, ic) {
 export function drawMore(c) {
   const top = V.top + 26, bot = V.H - V.bot - 33, x = V.cx + 6, w = V.cw - 12;
   rect(c, 0, top, V.W, bot - top, P.sea0);
-  const off = scroll(c, 'more', 0, top, V.W, bot - top, 470);
+  const off = scroll(c, 'more', 0, top, V.W, bot - top, 500);
   let y = top + 6 - off;
   const b = (lab, ic, fn, kind = 'card', o = {}) => { button(c, x, y, w, 24, lab, fn, { kind, icon: ic, ...o }); y += 29; };
   b(L(['Friends', 'Vänner']), 'friends', () => G.show('friends'), 'sea');
   b(L(['Daily gift', 'Dagens gåva']), 'gift', () => G.show('gift'), 'sea', { dot: giftReady() });
+  if (doneRooms().length) b(L(['House book', 'Husboken']), 'house', () => { G.show('book', { i: 0 }); G.st8('husboken'); }, 'sea');
   b(L(['How to play', 'Så spelar du']), 'info', () => { G.guideStep = 0; G.show('guide'); }, 'coral');
   b(L(['More games from 8bitcat', 'Fler spel från 8bitcat']), 'more', () => { G.show('more'); G.st8('fler_spel'); }, 'mint');
   panel(c, x, y, w, 100, 'card'); y += 6;
@@ -233,7 +234,7 @@ M.roomdone = (c, d) => {
   const room = roomOf(d.id), title = d.restyle ? L(['New look!', 'Ny stil!']) : d.quick ? L(['Spick and span!', 'Skinande rent!']) : L(['{0} sparkles!', '{0} glänser!'], L(room.name));
   const body = d.restyle ? L(['The guests will love it.', 'Gästerna kommer att älska det.']) : d.quick ? (d.double ? L(["First quick clean today – double tips!", 'Dagens första snabbstädning – dubbel dricks!']) : L(['Fresh for the next guests.', 'Fräscht för nästa gäster.'])) : L(['Guests can stay here now and pay rent every day. Open the next room in the house!', 'Nu kan gäster bo här och betala hyra varje dag. Öppna nästa rum i huset!']);
   const mw = Math.min(236, V.cw - 8), iw = Math.min(mw - 16, 160), ih = Math.round(iw * RH / RW), lines = wrap(body, mw - 24).length;
-  const starsH = !d.quick && !d.restyle ? 22 : 0, payH = d.pay ? 12 : 0, evH = d.ev ? 12 : 0;
+  const starsH = !d.quick && !d.restyle ? 22 : 0, payH = d.pay ? 12 : 0, evH = (d.ev ? 12 : 0) + (d.wish ? 12 : 0);
   const r = modal(c, 236, 20 + ih + 6 + starsH + payH + evH + lines * LINE + 8 + 30, title, G.close);
   const im = d.im || (d.im = (() => { const cv = document.createElement('canvas'); cv.width = RW; cv.height = RH; drawRoom(cv.getContext('2d'), d.id, 0, 0, { decor: decorOf(d.id), t: 1, sparkle: true }); return cv; })());
   if (d.before === undefined) d.before = G.lastBefore?.id === d.id ? G.lastBefore.cv : null;
@@ -249,10 +250,51 @@ M.roomdone = (c, d) => {
   let y = r.y + ih + 6;
   if (starsH) { for (let s2 = 0; s2 < 3; s2++) { const on = s2 < d.stars, a = Math.min(1, (age - after) * 2 - s2 * 0.4); if (a > 0) text(c, on ? '★' : '☆', r.x + r.w / 2 - 22 + s2 * 18, y, { scale: 2, color: on ? P.butter2 : P.cream3, outline: P.ink0 }); } y += 22; }
   if (d.pay) { icon(c, 'coin', r.x + r.w / 2 - textW('+' + d.pay) / 2 - 10, y - 4); text(c, '+' + d.pay, r.x + r.w / 2 + 8, y, { align: 'c', color: P.butter4 }); if (!d.flown && age > after + 1.1) { d.flown = 1; flyCoins(r.x + r.w / 2, y, d.pay); } y += 12; }
+  if (d.wish) { const tw2 = textW(L(['Wish granted! +{0}', 'Önskan uppfylld! +{0}'], d.wish)); heart(c, r.x + r.w / 2 - tw2 / 2 - 10, y); text(c, L(['Wish granted! +{0}', 'Önskan uppfylld! +{0}'], d.wish), r.x + r.w / 2, y, { align: 'c', color: P.coral3 }); y += 12; }
   if (d.ev) { text(c, L(['Winter Tidy-Up bonus +{0}', 'Vinterstädningen: +{0} extra'], d.ev), r.x + r.w / 2, y, { align: 'c', color: P.sea3 }); y += 12; }
   para(c, body, r.x + 4, y, r.w - 8, { color: P.ink1, align: 'c' });
   button(c, r.x + 30, r.y + r.h - 28, r.w - 60, 22, L(['Lovely!', 'Härligt!']), () => { if (d.pay && !d.flown) { d.flown = 1; flyCoins(r.x + r.w / 2, y, d.pay); } G.close(); G.afterRoom?.(d); }, { kind: 'coral', icon: 'sparkles' });
 };
+// Husboken (s5): varje klart rum före och efter, att bläddra i och dela som bild med kompiskoden
+const afterImg = (id) => { const cv = document.createElement('canvas'); cv.width = RW; cv.height = RH; drawRoom(cv.getContext('2d'), id, 0, 0, { decor: decorOf(id), t: 1 }); return cv; };
+M.book = (c, d) => {
+  const list = doneRooms(); if (!list.length) { G.close(); return; }
+  const i = ((d.i | 0) % list.length + list.length) % list.length, room = list[i];
+  const mw = Math.min(240, V.cw - 8), iw = Math.min(mw - 16, 200), ih = Math.round(iw * RH / RW);
+  const r = modal(c, 240, 20 + 14 + ih + 14 + 30 + 30, L(['House book', 'Husboken']), G.close);
+  text(c, L(room.name), r.x + r.w / 2, r.y, { align: 'c', color: P.coral3 });
+  text(c, `${i + 1}/${list.length}`, r.x + r.w, r.y, { align: 'r', color: P.ink4 });
+  const key = room.id + JSON.stringify(decorOf(room.id));
+  if (d.key !== key) { d.key = key; d.after = afterImg(room.id); d.before = beforeImage(room.id); d.t0 = G.t; }
+  const ix = Math.round(r.x + r.w / 2 - iw / 2), iy = r.y + 12, k = 0.5 - 0.5 * Math.cos(Math.max(0, G.t - d.t0 - 0.5) * 1.6), sx = Math.round(iw * k);
+  rect(c, ix - 1, iy - 1, iw + 2, ih + 2, P.ink0);
+  c.save(); c.imageSmoothingEnabled = false; c.drawImage(d.before, ix, iy, iw, ih); c.beginPath(); c.rect(ix, iy, sx, ih); c.clip(); c.drawImage(d.after, ix, iy, iw, ih); c.restore();
+  if (sx > 1 && sx < iw - 1) { rect(c, ix + sx - 1, iy, 2, ih, P.white); sparkle(c, ix + sx, iy + ((Math.floor(G.t * 12) * 17) % ih), 2, P.white); }
+  text(c, L(['Before', 'Före']), ix + iw - 4, iy + ih - 11, { align: 'r', color: P.paper, outline: P.ink0 });
+  text(c, L(['After', 'Efter']), ix + 4, iy + ih - 11, { color: P.paper, outline: P.ink0 });
+  const by = iy + ih + 8, bw = 40;
+  button(c, r.x, by, bw, 22, '<', () => { G.mdata = { i: i - 1 }; }, { kind: 'card' });
+  button(c, r.x + r.w - bw, by, bw, 22, '>', () => { G.mdata = { i: i + 1 }; }, { kind: 'card' });
+  button(c, r.x + bw + 6, by, r.w - 2 * bw - 12, 22, L(['Share', 'Dela']), () => shareBook(room, d.before, d.after), { kind: 'coral', icon: 'share' });
+  text(c, L(['Show friends how far you have come.', 'Visa kompisarna hur långt du har kommit.']), r.x + r.w / 2, by + 30, { align: 'c', color: P.ink3 });
+};
+async function shareBook(room, before, after) {
+  G.st8('husboken_dela');
+  const S3 = 3, W2 = RW * 2 + 18, H2 = RH + 44, cv = document.createElement('canvas'); cv.width = W2 * S3; cv.height = H2 * S3;
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(S3, S3);
+  rect(g, 0, 0, W2, H2, P.cream); rect(g, 0, 0, W2, 1, P.ink0); rect(g, 0, H2 - 1, W2, 1, P.ink0);
+  text(g, 'Sudsbury House · ' + L(room.name), W2 / 2, 6, { align: 'c', color: P.coral3 });
+  rect(g, 5, 19, RW + 2, RH + 2, P.ink0); g.drawImage(before, 6, 20); rect(g, RW + 11, 19, RW + 2, RH + 2, P.ink0); g.drawImage(after, RW + 12, 20);
+  text(g, L(['Before', 'Före']), 10, RH + 8, { color: P.paper, outline: P.ink0 }); text(g, L(['After', 'Efter']), RW + 16, RH + 8, { color: P.paper, outline: P.ink0 });
+  const kod = vanner.kod();
+  text(g, kod ? L(['My friend code: {0}', 'Min kompiskod: {0}'], kod.slice(0, 3) + ' ' + kod.slice(3)) : 'Sudsbury House', W2 / 2, H2 - 18, { align: 'c', color: P.ink1 });
+  try {
+    const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
+    const file = new File([blob], 'sudsbury-house.png', { type: 'image/png' });
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: L(['My {0} in Sudsbury House – before and after!', 'Mitt {0} i Sudsbury House – före och efter!'], L(room.name).toLowerCase()) }); return; }
+  } catch { /* avbrutet eller ingen bilddelning */ }
+  G.invite?.();
+}
 // medan du var borta (u3): en ny dag – hyran, gåvan, stökiga rum och händelsen, med «Hämta allt»
 M.away = (c, d) => {
   const rent = rentDue(), gift = giftReady(), mess = messy().length, hl = handelseLage();
@@ -293,14 +335,17 @@ M.short = (c, d) => {
 };
 // rummets kort i husvyn
 M.roominfo = (c, d) => {
-  const room = roomOf(d.id), st = S.rooms[d.id], r = modal(c, 230, 250, L(room.name), G.close);
+  const room = roomOf(d.id), st = S.rooms[d.id], r = modal(c, 230, 278, L(room.name), G.close);
   const im = d.im && d.imKey === JSON.stringify(decorOf(d.id)) ? d.im : (() => { const cv = document.createElement('canvas'); cv.width = RW; cv.height = RH; drawRoom(cv.getContext('2d'), d.id, 0, 0, { decor: decorOf(d.id), t: 1 }); d.imKey = JSON.stringify(decorOf(d.id)); return (d.im = cv); })();
   const iw = Math.min(r.w, 150), ih = Math.round(iw * RH / RW);
   rect(c, r.x + r.w / 2 - iw / 2 - 1, r.y - 1, iw + 2, ih + 2, P.ink0); c.drawImage(im, r.x + r.w / 2 - iw / 2, r.y, iw, ih);
   let y = r.y + ih + 5;
   for (let s = 0; s < 3; s++) text(c, s < st.stars ? '★' : '☆', r.x + r.w / 2 - 14 + s * 10, y, { color: P.butter2, outline: P.ink0 });
   y += 12;
-  para(c, L(room.about), r.x + 2, y, r.w - 4, { color: P.ink3, align: 'c' });
+  const w = wishOf(d.id);
+  if (w) { const st2 = STYLES[w.slot].find((x) => x.id === w.style); panel(c, r.x, y, r.w, 20, w.ok ? 'mint' : 'butter'); heart(c, r.x + 5, y + 7, w.ok ? P.coral1 : P.coral2); text(c, w.ok ? L(['The guest is happy!', 'Gästen är nöjd!']) : L(['Guest wish: {0}', 'Gästen önskar: {0}'], L(st2.name).toLowerCase()), r.x + 16, y + 6, { color: P.ink0 }); y += 24; }
+  else para(c, L(room.about), r.x + 2, y, r.w - 4, { color: P.ink3, align: 'c' });
+  if (doneRooms().length) button(c, r.x + 14, r.y + r.h - 56, r.w - 28, 22, L(['House book: before & after', 'Husboken: före och efter']), () => { G.close(); G.show('book', { i: doneRooms().findIndex((x) => x.id === d.id) }); }, { kind: 'card', icon: 'info' });
   button(c, r.x + 14, r.y + r.h - 28, r.w - 28, 22, L(['Restyle the room', 'Inred om rummet']), () => { G.close(); G.startClean?.(d.id, false, { restyle: true }); }, { kind: 'coral', icon: 'palette' });
 };
 // startpaketet: en hink med presenter på trappan i 72 timmar

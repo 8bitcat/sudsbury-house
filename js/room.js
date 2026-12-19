@@ -9,7 +9,7 @@ import { G, say1, say, drawBubble, flyCoins } from './app.js';
 import { L } from './i18n.js';
 import { play, loopOn, loopOff } from './sound.js';
 import { ROOMS, ROOM_IDX, BINS, ITEMS, FIXES, TOOLS, DIRT_NAME, SLOTS, STYLES, ROOM_PAY, QUICK_PAY } from './data.js';
-import { stylesFor } from './state.js';
+import { stylesFor, checkWish, wishOf } from './state.js';
 import { S, persist, startJob, finishJob, curJob, stars, roomOf, decorOf, setDecor, styleOwned, buyStyle, hasPro, hasSteam, hasStyles, unfinished, messy, nextRoom, doneRooms } from './state.js';
 import { item, bin } from './items.js';
 import { drawRoom, cat, fixSpot, RW, RH } from './scene.js';
@@ -114,6 +114,7 @@ export function ensureJob(id, quick, o) {
   if (j.toy === undefined) { const r = rndf(j.seed + 5); j.toy = j.restyle || first ? null : { x: Math.round(20 + r() * (RW - 40)), y: Math.round(132 + r() * (RH - 150)), k: TOYS[Math.floor(r() * TOYS.length)], got: false }; }
   W.drag = null; W.fx = []; W.fly = []; W.combo = { n: 0, t: -9 }; W.preview = null; W.stageT = G.t; W.tool = 'cloth'; W.slot = 'wall'; W.idleT = G.t;
   W.before = j.restyle ? null : snapshot(j);
+  if (j.restyle) { const w = wishOf(j.room); if (w && !w.ok) { const st = STYLES[w.slot].find((x) => x.id === w.style); W.slot = w.slot; setTimeout(() => say(L(['The guest wishes for: {0}. Look for the heart!', 'Gästen önskar sig: {0}. Leta efter hjärtat!'], L(st.name).toLowerCase()), roomBox().x + W.cat.x + 7, roomBox().y + W.cat.y - 18, 3.5), 300); } }
   if (!j.quick && !S.rooms[j.room].decor) setDecor(j.room, 'wall', null);
   persist();
   return j;
@@ -127,8 +128,29 @@ function snapshot(j) {
   for (const it of j.items || []) if (!it.done) item(g, it.k, it.x, it.y, it.f);
   return { id: j.room, cv };
 }
+// Husboken (s5): rummet som det såg ut före första städningen, återskapat ur rummets frö (samma smuts och saker)
+const BEFORE = new Map();
+export function beforeImage(id) {
+  if (BEFORE.has(id)) return BEFORE.get(id);
+  const room = roomOf(id), seed = S.rooms[id].seed ?? (ROOM_IDX[id] * 977 + 31), d = makeDirt(room, seed, false, false);
+  const save = [W.dirtType, W.dirtHp, W.layer];
+  W.dirtType = d.type; W.dirtHp = d.hp; W.layer = document.createElement('canvas'); W.layer.width = RW; W.layer.height = RH;
+  for (let i = 0; i < d.hp.length; i++) if (d.hp[i]) paintCell(i);
+  const layer = W.layer; [W.dirtType, W.dirtHp, W.layer] = save;
+  const cv = document.createElement('canvas'); cv.width = RW; cv.height = RH; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  drawRoom(g, id, 0, 0, { decor: {}, broken: new Set(room.fixes.map((_, i) => i)), t: 0, w: RW });
+  g.drawImage(layer, 0, 0);
+  for (const it of placeItems(room, seed, false, false)) item(g, it.k, it.x, it.y, it.f);
+  BEFORE.set(id, cv); return cv;
+}
 export const beforeShot = (id) => (W.before && W.before.id === id ? W.before.cv : null);
 const TOYS = ['yarn', 'duck', 'teddy'];
+// litet hjärta, 7 × 6 bildpunkter (gästens önskemål)
+export function heart(c, x, y, col = P.coral1) {
+  x = Math.round(x); y = Math.round(y);
+  for (const [dx, dy, w] of [[1, 0, 2], [4, 0, 2], [0, 1, 7], [0, 2, 7], [1, 3, 5], [2, 4, 3], [3, 5, 1]]) rect(c, x + dx, y + dy, w, 1, col);
+  px(c, x + 1, y + 1, P.white);
+}
 export const TOY_GOAL = 5;
 function grabToy(j, b) {
   const t = j.toy; if (!t || t.got) return;
@@ -167,6 +189,7 @@ function complete() {
   const j = W.job, i = ROOM_IDX[j.room], st = stars(j.mistakes);
   const pay = j.restyle ? 0 : j.quick ? QUICK_PAY(i) : ROOM_PAY(i, st);
   const res = finishJob(pay);
+  const wish = j.restyle ? checkWish(j.room) : 0;
   const extra = res?.double ? pay : 0;
   if (extra) { S.coins += extra; persist(); }
   // händelsen (js/handelse.js): extra mynt och en städning närmare gåvan
@@ -174,7 +197,7 @@ function complete() {
   if (evExtra) { S.coins += evExtra; persist(); }
   G.lastBefore = W.before; W.job = null; W.dirtType = null; loopOff();
   play('rum_klart');
-  G.onRoomDone?.(roomOf(j.room), { quick: j.quick, restyle: !!j.restyle, stars: res.stars, pay: pay + extra + evExtra, double: !!extra, ev: evExtra });
+  G.onRoomDone?.(roomOf(j.room), { quick: j.quick, restyle: !!j.restyle, stars: res.stars, pay: pay + extra + evExtra + wish, double: !!extra, ev: evExtra, wish });
   if (gava) setTimeout(() => { play('mynt'); G.st8('handelse_klar'); say1(L(['Event complete! You got {0} coins and {1} soap bombs.', 'Händelsen klar! Du fick {0} mynt och {1} lödderbomber.'], gava.coins || 0, gava.soap || 0)); }, 1600);
 }
 
@@ -422,7 +445,8 @@ function tryFix(px2, py, b) {
 function trayDecor(c, tb, j) {
   const d = decorOf(j.room);
   const tw = Math.floor((tb.w - 12) / SLOTS.length);
-  SLOTS.forEach((s, i) => { button(c, tb.x + 6 + i * (tw + 1), tb.y + 4, tw - 1, 18, L(s.name), () => { W.slot = s.id; W.preview = null; }, { kind: W.slot === s.id ? 'coral' : 'card', noShine: true, dot: !d[s.id] && !s.optional }); });
+  const wish = j.restyle ? wishOf(j.room) : null, wishOpen = wish && !wish.ok && d[wish.slot] !== wish.style;
+  SLOTS.forEach((s, i) => { const bx = tb.x + 6 + i * (tw + 1); button(c, bx, tb.y + 4, tw - 1, 18, L(s.name), () => { W.slot = s.id; W.preview = null; }, { kind: W.slot === s.id ? 'coral' : 'card', noShine: true, dot: !d[s.id] && !s.optional }); if (wishOpen && wish.slot === s.id) heart(c, bx + tw - 10, tb.y + 1); });
   // stilarna i ett rutnät med fyra i bredd; fler rader när platsen har fler stilar (s6, s3)
   const list = stylesFor(W.slot, j.room), cols = 4, rowsN = Math.ceil(list.length / cols), sw = Math.floor((tb.w - 12 - 9) / cols), avail = tb.h - 60 - (rowsN - 1) * 3;
   const sh = Math.max(28, Math.min(70, Math.floor(avail / rowsN))), y0 = tb.y + 26 + Math.max(0, Math.floor((avail - sh * rowsN) / 2));
@@ -431,6 +455,7 @@ function trayDecor(c, tb, j) {
     panel(c, x, y, sw, sh, on ? 'butter' : 'card');
     swatch(c, W.slot, st.id, x + 4, y + 4, sw - 8, sh - 18);
     hit(x, y, sw, sh, () => pickStyle(st, own));
+    if (wishOpen && wish.slot === W.slot && wish.style === st.id && Math.sin(G.t * 5) > -0.3) heart(c, x + sw - 10, y + 2);
     if (!own) { rect(c, x + 3, y + 3, sw - 6, sh - 17, 'rgba(29,27,42,0.45)'); icon(c, 'lock', x + sw / 2 - 8, y + (sh - 18) / 2 - 4); }
     if (own && st.event && !on) { const fx2 = Math.round(x + sw / 2), fy2 = y + sh - 9; for (let k = -3; k <= 3; k++) { px(c, fx2 + k, fy2, P.sea3); px(c, fx2, fy2 + k, P.sea3); if (Math.abs(k) < 3) { px(c, fx2 + k, fy2 + k, P.sea4); px(c, fx2 + k, fy2 - k, P.sea4); } } }
     else text(c, own ? (on ? '✓' : '') : st.premium ? '★' : String(st.cost), x + sw / 2, y + sh - 12, { align: 'c', color: own ? P.mint4 : st.premium ? P.coral3 : P.butter4 });
