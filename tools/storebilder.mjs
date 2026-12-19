@@ -2,8 +2,8 @@
 //   node tools/storebilder.mjs [en|sv|de,fr,…] [iphone69|iphone65|ipad]   (utan språk: alla 15)
 //   → app/store/skarmbilder/<en|sv>/iphone69-N.png (1320×2868), iphone65-N.png (1242×2688), ipad-N.png (2064×2752)
 //   node tools/storebilder.mjs iap  → app/store/iap/granskning.jpg (butiken, 1242×2208)
-// Bilderna: 1 plocka (en sak dras till korgen), 2 skrubba (halva rummet rent), 3 inred (ny tapet och matta),
-// 4 huset med fem glänsande rum, 5 biblioteket klart med tre stjärnor.
+// Bilderna: 1 före och efter (Husboken, p6 i 1.1), 2 plocka (en sak dras till korgen), 3 skrubba (halva rummet rent), 4 inred,
+// 5 huset med fem glänsande rum, 6 biblioteket klart med tre stjärnor.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,6 +53,12 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   const bild = async (vanta = 400) => { await pg.waitForTimeout(vanta); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
   const geo = await ev(() => { const V = window.__sh.V; return { ox: V.cx + Math.floor((V.cw - 216) / 2), oy: V.top + 26 + 17 }; });
 
+  // 0. före och efter (p6, 1.1): Husboken med gästrummet, strecket mitt i bilden
+  await ev(() => { const t = window.__sh; t.G.modal = null; t.G.go('house'); t.G.show('book', { i: 3 }); });
+  await pg.waitForTimeout(700);
+  await ev(() => { const t = window.__sh; t.G.mdata.t0 = t.G.t - 1.48; });
+  await bild(30);
+  await ev(() => { const t = window.__sh; t.G.close(); });
   // 1. biblioteket: en bok på väg till hyllan
   await ev(() => { const t = window.__sh; t.G.modal = null; t.G.startClean('library', false); });
   await pg.waitForTimeout(500);

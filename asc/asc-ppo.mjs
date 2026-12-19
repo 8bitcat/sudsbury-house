@@ -9,12 +9,12 @@
 //   node asc/asc-ppo.mjs skicka 1.0           experimentet till App Review (eget inskick); kräver att 1.0 är READY_FOR_SALE
 //   node asc/asc-ppo.mjs starta 1.0           startar testet när Apple godkänt det
 //   node asc/asc-ppo.mjs stoppa               avslutar testet (vinnaren väljs i ASC: «Apply treatment»)
-// ORDNING: 1.0 ligger i granskning 15 dec. När den är ute (READY_FOR_SALE): skapa → bilder → skicka 1.0 → starta 1.0.
+// ORDNING (19 dec): testet startar först när 1.1 är ute (READY_FOR_SALE): skapa → bilder → skicka 1.1 → starta 1.1.
 // En ny App Store-version som släpps under testet avbryter det, så 1.1 väntar tills resultatet är säkert (självuppdateringar
 // påverkar inte testet).
 //
-// Testet «Skarmbilder: huset eller fint rum forst (dec 2026)»: originalet (plocka först) mot
-//   huset = huset med fem glänsande rum först · fint = det färdiga biblioteket och inredningen först.
+// Testet «Skarmbilder: fore/efter, huset eller plocka forst (1.1)»: originalet (före och efter i Husboken först, p6) mot
+//   huset = huset med fem glänsande rum först · plocka = 1.0-ordningen (plocka, skrubba, inred) med före och efter sist.
 // trafficProportion 66: två tredjedelar av besökarna ser en variant (delas lika), en tredjedel originalet.
 // UTVÄRDERING: tidigast efter 14 dagar, gärna 4–6 veckor. Resultatet läses i App Store Connect → Product Page Optimization
 // (API:t ger inte siffrorna). Byt bara om Apple visar en variant som «performing better» med ≈90 % sannolikhet.
@@ -57,7 +57,7 @@ const get = (p) => call('GET', p);
 async function alla(p) { const out = []; let next = p; while (next) { const j = await get(next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const rel = (type, id) => ({ data: { type, id } });
 
-export const TEST = { namn: 'Skarmbilder: huset eller fint rum forst (dec 2026)', trafik: 66, varianter: { huset: 'Huset forst', fint: 'Fint rum forst' } };
+export const TEST = { namn: 'Skarmbilder: fore/efter, huset eller plocka forst (1.1)', trafik: 66, varianter: { huset: 'Huset forst', plocka: 'Plocka forst' } };
 // ASC-språk → bildmapp (alla 15 språk har egna skärmbilder)
 const MAPP = { 'en-US': 'en', sv: 'sv', 'de-DE': 'de', 'fr-FR': 'fr', 'es-ES': 'es', it: 'it', 'pt-BR': 'pt', 'nl-NL': 'nl', no: 'nb', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', ms: 'ms' };
 const BILDSET = [{ typ: 'APP_IPHONE_67', prefix: 'iphone69-' }, { typ: 'APP_IPHONE_65', prefix: 'iphone65-' }, { typ: 'APP_IPAD_PRO_3GEN_129', prefix: 'ipad-' }];
