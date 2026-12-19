@@ -3,11 +3,11 @@
 import { V, PAL as P, rect, disc, sparkle, icon, panel } from './gfx.js';
 import { text, textW } from './font.js';
 import { button, hit, scroll, endScroll, scrollTo } from './ui.js';
-import { G, say1 } from './app.js';
+import { G, say1, flyCoins, coinTarget } from './app.js';
 import { L } from './i18n.js';
 import { play } from './sound.js';
 import { ROOMS } from './data.js';
-import { S, nextRoom, canOpen, openRoom, decorOf, rentDue, collectRent, curJob } from './state.js';
+import { S, nextRoom, canOpen, openRoom, decorOf, rentDue, collectRent, curJob, today } from './state.js';
 import { drawRoom, cat, RW, RH } from './scene.js';
 import { houseArt, boatSprite, SKY_TOP, SEA_DEEP } from './house-art.js';
 import { lage as handelseLage } from './handelse.js';
@@ -68,7 +68,7 @@ export function drawHouse(c) {
   const guests = ROOMS.filter((r) => S.rooms[r.id].done).length;
   text(c, guests ? L(['{0} rooms with guests', '{0} rum med gäster'], guests) : L(['No guests yet', 'Inga gäster än'], guests), x0 + 26, y + 4, { color: P.ink1 });
   text(c, guests ? L(['Rent: {0} coins a day', 'Hyra: {0} mynt om dagen'], guests * 8) : L(['Finish the hall to let guests in.', 'Gör klart hallen så kommer gäster.']), x0 + 26, y + 14, { color: P.ink3 });
-  if (due) button(c, x0 + w - 70, y + 3, 66, 20, '+' + due, () => { const n = collectRent(); if (n) { play('mynt'); G.st8('hyra'); say1(L(['The guests paid {0} coins in rent.', 'Gästerna betalade {0} mynt i hyra.'], n)); } }, { kind: 'coral', icon: 'coin', dot: true });
+  if (due) button(c, x0 + w - 70, y + 3, 66, 20, '+' + due, () => { const n = collectRent(); if (n) { flyCoins(x0 + w - 37, y + 13, n, false); G.st8('hyra'); say1(L(['The guests paid {0} coins in rent.', 'Gästerna betalade {0} mynt i hyra.'], n)); } }, { kind: 'coral', icon: 'coin', dot: true });
   // händelsen (js/handelse.js): snö över huset och en skylt under hyran med målet
   const hl = handelseLage();
   if (hl) {
@@ -112,8 +112,9 @@ export function drawHouse(c) {
     if (state === 'done') for (let s = 0; s < 3; s++) text(c, s < st.stars ? '★' : '☆', rx + 4 + s * 8, ry + 3, { color: P.butter1, outline: P.ink0 });
     if (state === 'mess') { const bob = Math.round(Math.sin(t * 5) * 2); panel(c, rx + 4, ry + 4 + bob, cw - 8, 16, 'coral'); icon(c, 'broom', rx + 6, ry + 4 + bob); text(c, L(['Guests left!', 'Gäster åkte!']), rx + 24, ry + 8 + bob, { color: P.ink0 }); }
     if (state === 'open') { panel(c, rx + 4, ry + ch - 22, cw - 8, 18, 'mint'); text(c, curJob()?.room === r.id ? L(['Continue', 'Fortsätt']) : L(['Clean it!', 'Städa!']), rx + cw / 2, ry + ch - 17, { align: 'c', color: P.ink0 }); }
-    if (state === 'next') button(c, rx + 6, ry + ch - 26, cw - 12, 22, String(r.cost), () => doOpen(), { kind: canOpen() ? 'coral' : 'dark', icon: 'coin', disabled: !canOpen(), onDisabled: () => { play('fel'); say1(L(['{0} more coins needed. Guests pay rent every day, and quick cleans pay too.', '{0} mynt till behövs. Gästerna betalar hyra varje dag, och snabbstädningar ger också.'], r.cost - S.coins), 'bad'); } });
+    if (state === 'next') button(c, rx + 6, ry + ch - 26, cw - 12, 22, String(r.cost), () => doOpen(rx + cw / 2, ry + Math.max(3, ch - 56) + 8), { kind: canOpen() ? 'coral' : 'dark', icon: 'coin', disabled: !canOpen(), onDisabled: () => { if (shortOffer(r)) return; play('fel'); say1(L(['{0} more coins needed. Guests pay rent every day, and quick cleans pay too.', '{0} mynt till behövs. Gästerna betalar hyra varje dag, och snabbstädningar ger också.'], r.cost - S.coins), 'bad'); } });
     hit(rx, ry, cw, state === 'next' ? ch - 28 : ch, () => tapRoom(r, state));
+    if (opening && opening.id === r.id) drawOpening(c, rx, ry, cw, ch);
   }
   // havet: glitter och båten som guppar
   for (let i = 0; i < art.glints.length; i++) {
@@ -127,11 +128,37 @@ export function drawHouse(c) {
   endScroll(c);
   if (!G.data?.scrolled) { G.data = { ...(G.data || {}), scrolled: 1 }; const fl = POS[(nr || ROOMS[0]).id][1]; scrollTo('house', Math.max(0, rentH + roofH + (3 - fl) * floorH - 60)); }
 }
-function doOpen() {
+// nytt rum öppnas (a3): mynten flyger till låset, låset faller, gardinen dras undan och kameran glider in i rummet
+let opening = null;
+function doOpen(lx, ly) {
+  if (opening) return;
   const r = openRoom();
   if (!r) return;
-  play('dorr'); G.st8('rum_oppnat_' + r.id);
-  G.onRoomOpened?.(r);
+  play('mynt'); G.st8('rum_oppnat_' + r.id);
+  opening = { id: r.id, r, t: G.t, lx, ly, done: false };
+}
+function drawOpening(c, rx, ry, cw, ch) {
+  const o = opening, k = G.t - o.t, to = coinTarget();
+  hit(0, 0, V.W, V.H, null, { quiet: true });   // inget annat går att trycka på medan rummet öppnas
+  // 0–0,5 s: mynten flyger från räknaren till låset
+  if (k < 0.5) for (let i = 0; i < 6; i++) { const q = Math.max(0, Math.min(1, (k - i * 0.04) / 0.4)); if (q <= 0 || q >= 1) continue; const e = q * q * (3 - 2 * q); icon(c, 'coin', Math.round(to.x + (o.lx - to.x) * e - 8), Math.round(to.y + (o.ly - to.y) * e - Math.sin(q * Math.PI) * 24 - 8)); }
+  // gardinen: två halvor som dras isär (0,6–1,2 s)
+  const g = Math.max(0, Math.min(1, (k - 0.6) / 0.6)), half = Math.round((cw / 2) * (1 - g * g));
+  if (half > 0) for (const [x, ww] of [[rx, half], [rx + cw - half, half]]) { rect(c, x, ry, ww, ch, P.coral2); for (let i = 2; i < ww; i += 5) rect(c, x + i, ry, 1, ch, P.coral3); rect(c, x, ry + ch - 3, ww, 3, P.butter2); }
+  // låset hoppar till och faller (0,5–1,0 s)
+  if (k < 1.1) { const f = Math.max(0, k - 0.5), lx = o.lx - 8 + Math.round(f * 20), ly = o.ly - 8 + Math.round(f * f * 300 - (k < 0.55 ? 3 : 0)); if (k >= 0.5 && !o.clink) { o.clink = 1; play('dorr'); } icon(c, 'lock', lx, ly, { alpha: k < 0.9 ? 1 : Math.max(0, 1 - (k - 0.9) * 5) }); }
+  // 1,2–1,6 s: kameran glider in, rummets bild växer mot hela skärmen
+  if (k > 1.2) {
+    const z = Math.min(1, (k - 1.2) / 0.4), e = z * z, top = V.top + 26, bot = V.H - V.bot - 33;
+    const x = rx + (0 - rx) * e, y = ry + (top - ry) * e, w = cw + (V.W - cw) * e, h = ch + (bot - top - ch) * e;
+    rect(c, Math.round(x), Math.round(y), Math.round(w), Math.round(h), `rgba(42,60,72,${(0.6 * e).toFixed(2)})`);
+  }
+  if (k > 1.6 && !o.done) { o.done = true; const r = o.r; opening = null; G.onRoomOpened?.(r); }
+}
+// för lite mynt till nästa rum (p4): en gång om dagen visas rutan med gratisvägen och köpen, annars bara texten
+function shortOffer(r) {
+  if (S.shortDay === today()) return false;
+  S.shortDay = today(); G.show('short', { id: r.id, need: r.cost - S.coins }); G.st8('erbjudande_visat_brist'); return true;
 }
 function tapRoom(r, state) {
   if (state === 'locked') { say1(L(['Open the rooms below first.', 'Öppna rummen före först.'])); return; }

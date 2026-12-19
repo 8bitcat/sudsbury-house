@@ -3,6 +3,10 @@
 import { V, PAL, rect, panel, icon, peg } from './gfx.js';
 import { text, textW } from './font.js';
 import { play } from './sound.js';
+import { G } from './app.js';
+
+// Apple: tryckytor minst 44 pt. En bildpunkt i spelet är 1,67 pt på iPhone, så minst 27 bildpunkter.
+export const MIN_HIT = 27;
 
 const P = { x: -1, y: -1, pressN: 0, down: false, sx: 0, sy: 0, moved: false, tap: null, scrollId: null, t0: 0 };
 let hits = [], barrier = 0;
@@ -77,7 +81,8 @@ const kindOf = (k) => KINDS[ALIAS[k] || k] || KINDS.sea;
 export function button(c, x, y, w, h, label, fn, o = {}) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   const K = o.disabled ? KINDS.dark : kindOf(o.kind || 'sea');
-  const down = hit(x, y - 2, w, h + 2, o.disabled ? o.onDisabled || null : fn, { quiet: o.quiet || (o.disabled && !o.onDisabled) }) && !o.disabled;
+  const hh = Math.max(h + 2, MIN_HIT), hy = y - 2 - Math.floor((hh - h - 2) / 2);
+  const down = hit(x, hy, w, hh, o.disabled ? o.onDisabled || null : fn, { quiet: o.quiet || (o.disabled && !o.onDisabled) }) && !o.disabled;
   const dy = down ? 1 : 0;
   rect(c, x + 2, y + h - 1, w - 3, 2, 'rgba(10,20,30,0.4)');
   rect(c, x + 2, y + dy, w - 4, h - 1, K.edge); rect(c, x + 1, y + 1 + dy, w - 2, h - 3, K.edge); rect(c, x, y + 2 + dy, w, h - 5, K.edge);
@@ -96,7 +101,7 @@ function px(c, x, y, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.ro
 // rund ikonknapp: en lödderbubbla
 export function iconButton(c, x, y, name, fn, o = {}) {
   x = Math.round(x); y = Math.round(y);
-  const s = o.size || 22, down = hit(x - 3, y - 3, s + 6, s + 6, fn), dy = down ? 1 : 0;
+  const s = o.size || 22, hs = Math.max(s + 6, MIN_HIT), ho = Math.floor((hs - s) / 2), down = hit(x - ho, y - ho, hs, hs, fn), dy = down ? 1 : 0;
   const fill = o.on ? PAL.coral1 : o.kind === 'mint' ? PAL.mint1 : PAL.sea4, hi = o.on ? PAL.coral0 : PAL.sea5, lo = o.on ? PAL.coral2 : PAL.sea3;
   rect(c, x + 3, y + dy, s - 6, s, PAL.ink0); rect(c, x + 1, y + 2 + dy, s - 2, s - 4, PAL.ink0); rect(c, x, y + 3 + dy, s, s - 6, PAL.ink0); rect(c, x + 2, y + 1 + dy, s - 4, s - 2, PAL.ink0);
   rect(c, x + 3, y + 1 + dy, s - 6, s - 2, fill); rect(c, x + 1, y + 3 + dy, s - 2, s - 6, fill); rect(c, x + 2, y + 2 + dy, s - 4, s - 4, fill);
@@ -106,15 +111,19 @@ export function iconButton(c, x, y, name, fn, o = {}) {
   if (o.badge != null) { const tw = textW(String(o.badge)); rect(c, x + s - tw - 3, y + s - 9, tw + 4, 9, PAL.ink0); text(c, String(o.badge), x + s - tw - 1, y + s - 8, { color: PAL.butter1 }); }
 }
 // mörk slöja + en tvättlapp som hänger på två klädnypor. → { x, y, w, h } för innehållet
+let mKey = null, mKey2 = null, mT = 0;
+const swing = (k) => (k >= 1 ? 0 : -26 * Math.cos(k * Math.PI * 1.5) * (1 - k));   // fälls ner, gungar en gång, stannar
 export function modal(c, w, h, title, onClose, kind = 'card') {
-  rect(c, 0, 0, V.W, V.H, 'rgba(12,26,36,0.72)');
+  if (G.modal !== mKey || G.mdata !== mKey2) { mKey = G.modal; mKey2 = G.mdata; mT = G.t; }
+  const mk = Math.min(1, (G.t - mT) / 0.3), sy = Math.round(swing(mk));
+  rect(c, 0, 0, V.W, V.H, `rgba(12,26,36,${(0.72 * Math.min(1, mk * 2.5)).toFixed(3)})`);
   block();
   hit(0, 0, V.W, V.H, onClose || null, { quiet: true });
   w = Math.min(w, V.cw - 8); h = Math.min(h, V.H - V.top - V.bot - 20);
-  const x = Math.round((V.W - w) / 2), y = Math.round(V.top + 4 + (V.H - V.top - V.bot - h) / 2);
+  const x = Math.round((V.W - w) / 2), y = Math.round(V.top + 4 + (V.H - V.top - V.bot - h) / 2) + sy;
   hit(x, y, w, h, null, { quiet: true });
   // tvättlina
-  rect(c, x - 6, y - 4, w + 12, 1, PAL.cream3);
+  rect(c, x - 6, y - 4 - sy, w + 12, 1, PAL.cream3);
   panel(c, x, y, w, h, kind);
   if (kind === 'card') { for (let i = 0; i < w - 8; i += 6) rect(c, x + 4 + i, y + h - 5, 3, 1, PAL.cream2); }
   peg(c, x + 10, y - 8); peg(c, x + w - 14, y - 8);

@@ -5,7 +5,7 @@ import { ROOMS, ROOM_IDX, STYLES, GIFTS, NICK_A, NICK_B, RENT, SOAP_COST } from 
 const KEY = 'sudsbury.save', KOP_KEY = 'sudsbury.kop';
 const freshRooms = () => Object.fromEntries(ROOMS.map((r, i) => [r.id, { open: i === 0, done: false, stars: 0, decor: null, mess: false, cleans: 0 }]));
 const fresh = () => ({
-  v: 1, coins: 40, soap: 1, rooms: freshRooms(), jobs: {}, cur: '', styles: {}, cleans: 0, quick: 0, firstQuick: '',
+  v: 1, coins: 40, soap: 1, rooms: freshRooms(), jobs: {}, cur: '', styles: {}, cleans: 0, quick: 0, firstQuick: '', toys: 0,
   rent: '', mistakes: 0, gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, days: [], sessions: 0,
   lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), messDay: '',
 });

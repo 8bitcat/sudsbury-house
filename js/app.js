@@ -1,5 +1,5 @@
 // Det gemensamma navet: vilken skärm som visas, vilken ruta som ligger överst och små meddelanden. Modulerna pratar med varandra genom G i stället för att importera varandra i cirkel.
-import { V, PAL, rect, panel } from './gfx.js';
+import { V, PAL, rect, panel, icon } from './gfx.js';
 import { text, wrap, textW, LINE } from './font.js';
 import { L } from './i18n.js';
 import { play } from './sound.js';
@@ -10,6 +10,8 @@ export const G = {
   go(screen, data = null) { G.screen = screen; G.data = data; G.modal = null; G.mdata = null; const n = G.queue.shift(); if (n) { G.modal = n[0]; G.mdata = n[1]; } G.onScreen?.(screen); },
   // rutor som ska visas efter varandra (belöning, erbjudande …): nästa visas när den förra stängs
   show(modal, data = null) { if (G.modal) G.queue.push([modal, data]); else { G.modal = modal; G.mdata = data; play('oppna'); } },
+  // mynt som är intjänade men ännu inte har flugit till räknaren (räknaren visar S.coins − hold)
+  hold: 0, shown: null,
   close() { G.modal = null; G.mdata = null; const n = G.queue.shift(); if (n) { G.modal = n[0]; G.mdata = n[1]; play('oppna'); } else play('stang', 0.6); },
   st8(h) { try { window.stats8?.h(h); } catch { /* ingen statistik */ } },
 };
@@ -44,3 +46,33 @@ export function drawBubble(c) {
   lines.forEach((l, i) => text(c, l, x + 5, y + 4 + i * LINE, { color: PAL.ink1 }));
 }
 export const bubbleUp = () => !!bubble;
+
+// ---------- mynt som flyger till räknaren överst (a2) ----------
+// holdCoins(n): räknaren väntar med n mynt. flyCoins(x, y, n): n mynt flyger från (x, y) och räknas in när de landar.
+const fly = [];
+export const coinTarget = () => ({ x: V.cx + 5 + 8, y: V.top + 4 + 8 });
+export function holdCoins(n) { G.hold += Math.max(0, n | 0); G.holdUntil = G.t + 6; }
+export function flyCoins(x, y, n, held = true) {
+  n = Math.max(0, n | 0); if (!n) return;
+  if (!held) G.hold += n;
+  G.holdUntil = G.t + 2;
+  const k = Math.min(10, Math.max(3, Math.round(n / 25))), share = Math.floor(n / k);
+  for (let i = 0; i < k; i++) fly.push({ x0: x + (i % 3 - 1) * 6, y0: y + ((i * 7) % 9) - 4, t0: G.t + i * 0.06, v: i === k - 1 ? n - share * (k - 1) : share, dx: (Math.random() - 0.5) * 50 });
+}
+export function drawFly(c) {
+  const to = coinTarget();
+  for (let i = fly.length - 1; i >= 0; i--) {
+    const f = fly[i], k = (G.t - f.t0) / 0.55;
+    if (k < 0) continue;
+    if (k >= 1) { G.hold = Math.max(0, G.hold - f.v); fly.splice(i, 1); play('mynt', 0.5, 1 + Math.random() * 0.2); continue; }
+    const e = k * k * (3 - 2 * k), x = f.x0 + (to.x - f.x0) * e + f.dx * Math.sin(k * Math.PI), y = f.y0 + (to.y - f.y0) * e - Math.sin(k * Math.PI) * 30;
+    icon(c, 'coin', Math.round(x - 8), Math.round(y - 8));
+  }
+  if (!fly.length && G.hold && !(G.t < (G.holdUntil || 0) && G.modal)) G.hold = 0;
+}
+// räknaren: följer S.coins − hold och räknas upp eller ner mjukt
+export function shownCoins(coins) {
+  const target = Math.max(0, coins - G.hold);
+  if (G.shown == null || Math.abs(target - G.shown) < 1) G.shown = target; else G.shown += (target - G.shown) * 0.2;
+  return Math.round(G.shown);
+}
