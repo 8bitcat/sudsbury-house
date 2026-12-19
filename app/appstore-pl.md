@@ -4,7 +4,7 @@ Read by `node asc/asc-app.mjs` (the code blocks under each bold heading). Transl
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
@@ -27,8 +27,8 @@ Każdy pokój sprzątasz w trzech spokojnych krokach:
 • Szoruj – wybierz narzędzie i trzyj palcem. Ścierka zbiera kurz, gąbka plamy, a miotełka pajęczyny.
 • Upiększ – napraw zepsute rzeczy jednym dotknięciem (wyprostuj obraz, wymień żarówkę), a potem wybierz tapetę, dywan i lampę.
 
-OSIEM POKOI DO OŻYWIENIA
-Hol, kuchnia, łazienka, pokój gościnny, salon, biblioteka, strych i oranżeria. Widok domu w przekroju pokazuje, które pokoje lśnią, który jest następny i ile kosztuje jego otwarcie.
+DZIESIĘĆ POKOI DO OŻYWIENIA
+Hol, kuchnia, łazienka, pokój gościnny, salon, biblioteka, strych i oranżeria, a nad morzem domek na plaży i latarnia morska. Widok domu w przekroju pokazuje, które pokoje lśnią, który jest następny i ile kosztuje jego otwarcie.
 
 GOŚCIE SIĘ WPROWADZAJĄ
 Gdy pokój lśni, wprowadza się gość. Goście płacą codziennie – i znów robią trochę bałaganu, więc zawsze czeka szybkie sprzątanie. Pierwsze sprzątanie dnia daje podwójne napiwki.
@@ -53,7 +53,7 @@ porządki,dekorowanie,dom,kot,relaks,asmr,hotel,pensjonat,remont,sortowanie,pok�
 
 **What's New**
 ```
-Witaj w Sudsbury House! Osiem pokoi do sprzątania i urządzania, goście, którzy się wprowadzają, i kot Pip.
+Dwa nowe pokoje nad morzem: domek na plaży i latarnia morska. Krótszy pierwszy pokój, jaśniejszy samouczek, zdjęcia przed i po w Księdze domu do udostępnienia, życzenia gości, nowe style i rośliny doniczkowe, zabawki Pipa, kombosy, zimowe ozdoby i Game Center.
 ```
 
 **Support URL**

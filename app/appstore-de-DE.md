@@ -2,7 +2,7 @@
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
@@ -25,8 +25,8 @@ Jedes Zimmer wird in drei ruhigen Schritten sauber:
 • Schrubben – wähle dein Werkzeug und reibe mit dem Finger. Das Tuch nimmt Staub, der Schwamm Flecken und der Staubwedel Spinnweben.
 • Schön machen – repariere Kaputtes mit einem Tippen (das Bild gerade rücken, die Glühbirne wechseln) und wähle dann Tapete, Teppich und Lampe.
 
-ACHT ZIMMER ZUM AUFPOLIEREN
-Die Diele, die Küche, das Bad, das Gästezimmer, das Wohnzimmer, die Bibliothek, der Dachboden und der Wintergarten. Der Blick ins offene Haus zeigt, welche Zimmer glänzen, welches als Nächstes kommt und was es kostet.
+ZEHN ZIMMER ZUM AUFPOLIEREN
+Die Diele, die Küche, das Bad, das Gästezimmer, das Wohnzimmer, die Bibliothek, der Dachboden und der Wintergarten – und unten am Meer die Strandhütte und der Leuchtturm. Der Blick ins offene Haus zeigt, welche Zimmer glänzen, welches als Nächstes kommt und was es kostet.
 
 GÄSTE ZIEHEN EIN
 Glänzt ein Zimmer, zieht ein Gast ein. Gäste zahlen jeden Tag – und bringen ihr Zimmer wieder ein wenig durcheinander, also wartet immer ein schneller Putz. Der erste Putz des Tages bringt doppeltes Trinkgeld.
@@ -51,7 +51,7 @@ aufräumen,dekorieren,wohnen,entspannen,asmr,ordnung,sauber,hotel,pension,katze,
 
 **What's New** (only used from the first update on)
 ```
-Willkommen in Sudsbury House! Acht Zimmer zum Putzen und Einrichten, Gäste, die einziehen, und Pip, die Katze.
+Zwei neue Räume am Meer: die Strandhütte und der Leuchtturm. Ein kürzeres erstes Zimmer, eine klarere Anleitung, Vorher-nachher-Bilder im Hausbuch zum Teilen, Gästewünsche, neue Stile und Topfpflanzen, Pips Spielzeug, Kombos, Winterdeko und Game Center.
 ```
 
 **Support URL**

@@ -4,7 +4,7 @@ Read by `node asc/asc-app.mjs` (the code blocks under each bold heading). Transl
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
@@ -27,8 +27,8 @@ Jokainen huone siivotaan kolmessa rauhallisessa vaiheessa:
 • Hankaa – valitse väline ja hankaa sormella. Liina vie pölyn, sieni tahrat ja huisku seitit.
 • Tee kauniiksi – korjaa rikkinäinen yhdellä napautuksella (suorista taulu, vaihda lamppu) ja valitse tapetti, matto ja lamppu.
 
-KAHDEKSAN HUONETTA HERÄTETTÄVÄKSI
-Eteinen, keittiö, kylpyhuone, vierashuone, olohuone, kirjasto, ullakko ja talvipuutarha. Talonäkymä näyttää, mitkä huoneet kiiltävät, mikä on seuraavana vuorossa ja paljonko sen avaaminen maksaa.
+KYMMENEN HUONETTA HERÄTETTÄVÄKSI
+Eteinen, keittiö, kylpyhuone, vierashuone, olohuone, kirjasto, ullakko ja talvipuutarha – ja meren rannalla rantamaja ja majakka. Talonäkymä näyttää, mitkä huoneet kiiltävät, mikä on seuraavana vuorossa ja paljonko sen avaaminen maksaa.
 
 VIERAAT MUUTTAVAT SISÄÄN
 Kun huone kiiltää, vieras muuttaa sisään. Vieraat maksavat joka päivä – ja sotkevat huoneensa vähän uudelleen, joten pikasiivottavaa riittää aina. Päivän ensimmäinen siivous tuo tuplatipit.
@@ -53,7 +53,7 @@ siivota,järjestää,kissa,rentouttava,asmr,hotelli,majatalo,remontti,koti,lajit
 
 **What's New**
 ```
-Tervetuloa Sudsbury Houseen! Kahdeksan huonetta siivottavaksi ja sisustettavaksi, vieraita jotka muuttavat sisään, ja Pip-kissa.
+Kaksi uutta huonetta meren rannalla: rantamaja ja majakka. Lyhyempi ensimmäinen huone, selkeämpi opastus, ennen ja jälkeen -kuvat Talokirjassa jaettavaksi, vieraiden toiveet, uusia tyylejä ja ruukkukasveja, Pipin lelut, kombot, talvikoristeet ja Game Center.
 ```
 
 **Support URL**

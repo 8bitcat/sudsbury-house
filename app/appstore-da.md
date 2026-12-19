@@ -2,7 +2,7 @@
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
@@ -25,8 +25,8 @@ Hvert værelse bliver rent i tre rolige trin:
 • Skrub – vælg dit redskab og gnid med fingeren. Kluden tager støv, svampen pletter og støvekosten spindelvæv.
 • Gør det pænt – reparer det, der er i stykker, med ét tryk (ret maleriet op, skift pæren), og vælg så tapet, tæppe og lampe.
 
-OTTE VÆRELSER AT GIVE NYT LIV
-Entréen, køkkenet, badeværelset, gæsteværelset, stuen, biblioteket, loftet og vinterhaven. Det åbne hus viser, hvilke værelser der skinner, hvilket der er det næste, og hvad det koster at åbne.
+TI VÆRELSER AT GIVE NYT LIV
+Entréen, køkkenet, badeværelset, gæsteværelset, stuen, biblioteket, loftet og vinterhaven – og nede ved havet strandhytten og fyrtårnet. Det åbne hus viser, hvilke værelser der skinner, hvilket der er det næste, og hvad det koster at åbne.
 
 GÆSTER FLYTTER IND
 Når et værelse skinner, flytter en gæst ind. Gæsterne betaler hver dag – og roder lidt igen, så der venter altid en hurtig oprydning. Dagens første oprydning giver dobbelt drikkepenge.
@@ -51,7 +51,7 @@ rengøring,oprydning,indretning,hjem,hygge,afslappende,asmr,hotel,pensionat,kat,
 
 **What's New** (only used from the first update on)
 ```
-Velkommen til Sudsbury House! Otte værelser at gøre rent og indrette, gæster der flytter ind, og katten Pip.
+To nye rum ved havet: strandhytten og fyrtårnet. Kortere første rum, tydeligere guide, før og efter-billeder i Husbogen, som du kan dele, gæsternes ønsker, nye stilarter og potteplanter, Pips legetøj, kombinationer, julepynt og Game Center.
 ```
 
 **Support URL**

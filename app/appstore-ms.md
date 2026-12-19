@@ -4,7 +4,7 @@ Read by `node asc/asc-app.mjs` (the code blocks under each bold heading). Transl
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
@@ -27,8 +27,8 @@ Setiap bilik dibersihkan dalam tiga langkah tenang:
 • Gosok – pilih alat dan gosok dengan jari. Kain untuk habuk, span untuk kotoran dan bulu ayam untuk sawang.
 • Cantikkan – baiki yang rosak dengan sekali ketik (luruskan lukisan, tukar mentol), kemudian pilih dinding, karpet dan lampu.
 
-LAPAN BILIK UNTUK DIPULIHKAN
-Lobi, Dapur, Bilik Mandi, Bilik Tetamu, Ruang Tamu, Perpustakaan, Loteng dan Rumah Kaca. Paparan rumah terbuka menunjukkan bilik mana yang berkilat, mana yang seterusnya dan berapa kos untuk membukanya.
+SEPULUH BILIK UNTUK DIPULIHKAN
+Lobi, Dapur, Bilik Mandi, Bilik Tetamu, Ruang Tamu, Perpustakaan, Loteng dan Rumah Kaca – dan di tepi laut, Pondok Pantai dan Rumah Api. Paparan rumah terbuka menunjukkan bilik mana yang berkilat, mana yang seterusnya dan berapa kos untuk membukanya.
 
 TETAMU BERPINDAH MASUK
 Apabila bilik berkilat, seorang tetamu berpindah masuk. Tetamu membayar setiap hari – dan menyepahkan bilik mereka sedikit, jadi sentiasa ada kemas pantas yang menanti. Kemas pantas pertama hari ini dapat tip berganda.
@@ -53,7 +53,7 @@ bersih,dekorasi,reka bentuk,santai,asmr,kucing,hotel,inap,ubah suai,susun,interi
 
 **What's New** (only used from the first update on)
 ```
-Selamat datang ke Sudsbury House! Lapan bilik untuk dikemas dan dihias, tetamu yang berpindah masuk, dan Pip si kucing.
+Dua bilik baharu di tepi laut: Pondok Pantai dan Rumah Api. Bilik pertama yang lebih pendek, panduan yang lebih jelas, foto sebelum dan selepas dalam Buku Rumah untuk dikongsi, hajat tetamu, gaya baharu dan pokok pasu, mainan Pip, kombo, hiasan musim sejuk dan Game Center.
 ```
 
 **Support URL**

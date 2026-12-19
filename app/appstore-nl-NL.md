@@ -2,7 +2,7 @@
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
@@ -25,8 +25,8 @@ Elke kamer wordt schoon in drie rustige stappen:
 • Poetsen – kies je hulpmiddel en wrijf met je vinger. De doek pakt stof, de spons vlekken en de plumeau spinrag.
 • Mooi maken – repareer wat kapot is met één tik (het schilderij rechthangen, de lamp vervangen) en kies dan behang, kleed en lamp.
 
-ACHT KAMERS OM OP TE KNAPPEN
-De hal, de keuken, de badkamer, de logeerkamer, de woonkamer, de bibliotheek, de zolder en de serre. In het open huis zie je welke kamers glanzen, welke de volgende is en wat het kost om hem te openen.
+TIEN KAMERS OM OP TE KNAPPEN
+De hal, de keuken, de badkamer, de logeerkamer, de woonkamer, de bibliotheek, de zolder en de serre – en beneden aan zee het strandhuisje en de vuurtoren. In het open huis zie je welke kamers glanzen, welke de volgende is en wat het kost om hem te openen.
 
 GASTEN TREKKEN IN
 Glanst een kamer, dan trekt er een gast in. Gasten betalen elke dag – en maken hun kamer weer een beetje rommelig, dus er wacht altijd een snelle poetsbeurt. De eerste poetsbeurt van de dag geeft dubbele fooi.
@@ -51,7 +51,7 @@ opruimen,schoonmaken,decoreren,interieur,ontspannen,asmr,huis,hotel,pension,kat,
 
 **What's New** (only used from the first update on)
 ```
-Welkom in Sudsbury House! Acht kamers om schoon te maken en in te richten, gasten die intrekken, en Pip de kat.
+Twee nieuwe kamers aan zee: het strandhuisje en de vuurtoren. Een kortere eerste kamer, een duidelijkere uitleg, voor-en-na-foto’s in het Huisboek om te delen, wensen van gasten, nieuwe stijlen en potplanten, Pips speelgoed, combo’s, winterversiering en Game Center.
 ```
 
 **Support URL**

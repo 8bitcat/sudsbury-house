@@ -4,7 +4,7 @@ Read by `node asc/asc-app.mjs` (the code blocks under each bold heading). Transl
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
@@ -27,8 +27,8 @@ Her oda üç sakin adımda temizlenir:
 • Ov – aletini seç ve parmağınla ov. Bez tozu, sünger lekeleri, tüy fırça örümcek ağlarını alır.
 • Güzelleştir – bozuk olanı tek dokunuşla onar (tabloyu düzelt, ampulü değiştir), sonra duvar kağıdını, halıyı ve lambayı seç.
 
-CANLANDIRILACAK SEKİZ ODA
-Giriş, Mutfak, Banyo, Misafir Odası, Oturma Odası, Kütüphane, Çatı Katı ve Kış Bahçesi. Kesitli ev görünümü hangi odaların parladığını, sıradakinin hangisi olduğunu ve açmanın kaça mal olduğunu gösterir.
+CANLANDIRILACAK ON ODA
+Giriş, Mutfak, Banyo, Misafir Odası, Oturma Odası, Kütüphane, Çatı Katı ve Kış Bahçesi – ve deniz kenarında Plaj Kulübesi ile Deniz Feneri. Kesitli ev görünümü hangi odaların parladığını, sıradakinin hangisi olduğunu ve açmanın kaça mal olduğunu gösterir.
 
 MİSAFİRLER TAŞINIYOR
 Bir oda parladığında bir misafir taşınır. Misafirler her gün ödeme yapar – ve odalarını biraz dağıtır, yani her zaman hızlı bir temizlik seni bekler. Günün ilk temizliği çift bahşiş getirir.
@@ -53,7 +53,7 @@ temizleme,ev,dekor,kedi,rahatlatıcı,asmr,otel,pansiyon,tadilat,düzen,oda,piks
 
 **What's New**
 ```
-Sudsbury House'a hoş geldin! Temizleyip süsleyeceğin sekiz oda, taşınan misafirler ve kedi Pip.
+Deniz kenarında iki yeni oda: Plaj Kulübesi ve Deniz Feneri. Daha kısa bir ilk oda, daha anlaşılır bir rehber, Ev Kitabı'nda paylaşılabilir önce ve sonra fotoğrafları, misafir dilekleri, yeni stiller ve saksı bitkileri, Pip'in oyuncakları, kombolar, kış süsleri ve Game Center.
 ```
 
 **Support URL**

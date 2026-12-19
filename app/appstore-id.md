@@ -4,7 +4,7 @@ Read by `node asc/asc-app.mjs` (the code blocks under each bold heading). Transl
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
@@ -27,8 +27,8 @@ Setiap kamar dibersihkan dalam tiga langkah santai:
 • Gosok – pilih alat dan gosok dengan jarimu. Lap untuk debu, spons untuk noda dan kemoceng untuk sarang laba-laba.
 • Percantik – benahi yang rusak dengan sekali ketuk (luruskan lukisan, ganti bohlam), lalu pilih dinding, karpet dan lampu.
 
-DELAPAN KAMAR UNTUK DIPULIHKAN
-Lobi, Dapur, Kamar Mandi, Kamar Tamu, Ruang Keluarga, Perpustakaan, Loteng dan Rumah Kaca. Tampilan rumah terbuka menunjukkan kamar mana yang berkilau, mana yang berikutnya dan berapa biaya untuk membukanya.
+SEPULUH KAMAR UNTUK DIPULIHKAN
+Lobi, Dapur, Kamar Mandi, Kamar Tamu, Ruang Keluarga, Perpustakaan, Loteng dan Rumah Kaca – dan di tepi laut, Pondok Pantai dan Mercusuar. Tampilan rumah terbuka menunjukkan kamar mana yang berkilau, mana yang berikutnya dan berapa biaya untuk membukanya.
 
 TAMU PINDAH MASUK
 Saat kamar berkilau, seorang tamu pindah masuk. Tamu membayar setiap hari – dan membuat kamarnya sedikit berantakan lagi, jadi selalu ada bersih kilat yang menunggu. Bersih-bersih pertama hari ini dapat tip ganda.
@@ -53,7 +53,7 @@ rapikan,rumah,desain,santai,asmr,kucing,hotel,penginapan,renovasi,menata,interio
 
 **What's New** (only used from the first update on)
 ```
-Selamat datang di Sudsbury House! Delapan kamar untuk dibersihkan dan dihias, tamu yang pindah masuk, dan Pip si kucing.
+Dua kamar baru di tepi laut: Pondok Pantai dan Mercusuar. Kamar pertama yang lebih singkat, panduan yang lebih jelas, foto sebelum dan sesudah di Buku Rumah untuk dibagikan, keinginan tamu, gaya baru dan tanaman pot, mainan Pip, kombo, hiasan musim dingin, dan Game Center.
 ```
 
 **Support URL**

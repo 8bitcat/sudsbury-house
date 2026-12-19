@@ -4,7 +4,7 @@ Traduction de `app/appstore-en.md` (2026-12-14). Mêmes rubriques, lues par `nod
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
@@ -27,8 +27,8 @@ Chaque salle se nettoie en trois étapes tranquilles :
 • Frotter – choisis ton outil et frotte avec le doigt. Le chiffon enlève la poussière, l'éponge les taches et le plumeau les toiles d'araignée.
 • Faire joli – répare ce qui est cassé d'une simple touche (redresse le tableau, change l'ampoule), puis choisis le papier peint, le tapis et la lampe.
 
-HUIT SALLES À FAIRE REVIVRE
-Le hall, la cuisine, la salle de bain, la chambre d'amis, le salon, la bibliothèque, le grenier et la véranda. La vue en coupe de la maison montre les salles qui brillent, celle qui vient ensuite et ce qu'il faut pour l'ouvrir.
+DIX SALLES À FAIRE REVIVRE
+Le hall, la cuisine, la salle de bain, la chambre d'amis, le salon, la bibliothèque, le grenier et la véranda – et au bord de la mer, la cabane de plage et le phare. La vue en coupe de la maison montre les salles qui brillent, celle qui vient ensuite et ce qu'il faut pour l'ouvrir.
 
 DES CLIENTS S'INSTALLENT
 Quand une salle étincelle, un client s'y installe. Les clients paient chaque jour – et remettent un peu de désordre, alors il y a toujours un petit ménage qui t'attend. Le premier ménage du jour rapporte double pourboire.
@@ -53,7 +53,7 @@ nettoyage,ranger,maison,décoration,rénovation,relaxant,asmr,chat,hôtel,pensio
 
 **What's New** (only used from the first update on)
 ```
-Bienvenue à Sudsbury House ! Huit salles à nettoyer et à décorer, des clients qui s'installent, et Pip le chat.
+Deux nouvelles salles au bord de la mer : la cabane de plage et le phare. Une première salle plus courte, un guide plus clair, des photos avant/après à partager dans le Livre de la maison, les souhaits des clients, de nouveaux styles et des plantes, les jouets de Pip, des combos, des décorations d'hiver et Game Center.
 ```
 
 **Support URL**

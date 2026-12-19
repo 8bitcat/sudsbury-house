@@ -4,7 +4,7 @@ Traduzione di `app/appstore-en.md` (2026-12-14). Stesse intestazioni, lette da `
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
@@ -27,8 +27,8 @@ Ogni stanza si pulisce in tre passi tranquilli:
 • Strofina – scegli l'attrezzo e strofina con il dito. Il panno toglie la polvere, la spugna le macchie e il piumino le ragnatele.
 • Rendila bella – ripara ciò che è rotto con un tocco (raddrizza il quadro, cambia la lampadina), poi scegli la carta da parati, il tappeto e la lampada.
 
-OTTO STANZE DA RIPORTARE IN VITA
-L'ingresso, la cucina, il bagno, la camera degli ospiti, il soggiorno, la biblioteca, la soffitta e la veranda. La casa in sezione mostra quali stanze brillano, qual è la prossima e quanto costa aprirla.
+DIECI STANZE DA RIPORTARE IN VITA
+L'ingresso, la cucina, il bagno, la camera degli ospiti, il soggiorno, la biblioteca, la soffitta e la veranda, e giù al mare il capanno e il faro. La casa in sezione mostra quali stanze brillano, qual è la prossima e quanto costa aprirla.
 
 ARRIVANO GLI OSPITI
 Quando una stanza splende, arriva un ospite. Gli ospiti pagano ogni giorno – e rimettono un po' in disordine, così c'è sempre una pulizia veloce che ti aspetta. La prima pulizia del giorno dà mance doppie.
@@ -53,7 +53,7 @@ pulizia,riordinare,casa,arredamento,decorare,ristrutturare,rilassante,asmr,gatto
 
 **What's New** (only used from the first update on)
 ```
-Benvenuto a Sudsbury House! Otto stanze da pulire e arredare, ospiti che arrivano e Pip il gatto.
+Due nuove stanze al mare: il capanno e il faro. Una prima stanza più breve, una guida più chiara, foto prima e dopo nel Libro della casa da condividere, i desideri degli ospiti, nuovi stili e piante, i giocattoli di Pip, combo, decorazioni invernali e Game Center.
 ```
 
 **Support URL**

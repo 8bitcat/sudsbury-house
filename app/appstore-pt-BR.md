@@ -4,7 +4,7 @@ Tradução de `app/appstore-en.md` (2026-12-14). Mesmos títulos, lidos por `nod
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
@@ -27,8 +27,8 @@ Cada cômodo é limpo em três passos tranquilos:
 • Esfregar – escolha a ferramenta e esfregue com o dedo. O pano tira a poeira, a esponja as manchas e o espanador as teias de aranha.
 • Deixar bonito – conserte o que está quebrado com um toque (endireite o quadro, troque a lâmpada) e escolha o papel de parede, o tapete e a luminária.
 
-OITO CÔMODOS PARA RECUPERAR
-A entrada, a cozinha, o banheiro, o quarto de hóspedes, a sala de estar, a biblioteca, o sótão e o jardim de inverno. A vista em corte da casa mostra quais cômodos brilham, qual é o próximo e quanto custa abri-lo.
+DEZ CÔMODOS PARA RECUPERAR
+A entrada, a cozinha, o banheiro, o quarto de hóspedes, a sala de estar, a biblioteca, o sótão e o jardim de inverno – e, à beira-mar, a cabana de praia e o farol. A vista em corte da casa mostra quais cômodos brilham, qual é o próximo e quanto custa abri-lo.
 
 OS HÓSPEDES CHEGAM
 Quando um cômodo brilha, um hóspede se muda para lá. Os hóspedes pagam todo dia – e bagunçam um pouquinho de novo, então sempre tem uma limpeza rápida esperando. A primeira limpeza do dia dá gorjeta em dobro.
@@ -53,7 +53,7 @@ limpeza,arrumar,casa,decoração,reforma,relaxante,asmr,gato,hotel,pousada,organ
 
 **What's New** (only used from the first update on)
 ```
-Bem-vindo à Sudsbury House! Oito cômodos para limpar e decorar, hóspedes que se mudam e o gato Pip.
+Dois cômodos novos à beira-mar: a cabana de praia e o farol. Um primeiro cômodo mais curto, um guia mais claro, fotos de antes e depois no Livro da Casa para compartilhar, desejos dos hóspedes, novos estilos e plantas, os brinquedos do Pip, combos, enfeites de inverno e Game Center.
 ```
 
 **Support URL**

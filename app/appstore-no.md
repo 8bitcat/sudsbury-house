@@ -2,7 +2,7 @@
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
@@ -25,8 +25,8 @@ Hvert rom blir rent i tre rolige steg:
 • Skrubb – velg redskap og gni med fingeren. Kluten tar støv, svampen flekker og støvkosten spindelvev.
 • Gjør det fint – fiks det som er ødelagt med ett trykk (rett opp bildet, bytt lyspæra), og velg så tapet, teppe og lampe.
 
-ÅTTE ROM Å GI NYTT LIV
-Gangen, kjøkkenet, badet, gjesterommet, stua, biblioteket, loftet og vinterhagen. Det åpne huset viser hvilke rom som skinner, hvilket som er neste, og hva det koster å åpne det.
+TI ROM Å GI NYTT LIV
+Gangen, kjøkkenet, badet, gjesterommet, stua, biblioteket, loftet og vinterhagen – og nede ved havet strandboden og fyret. Det åpne huset viser hvilke rom som skinner, hvilket som er neste, og hva det koster å åpne det.
 
 GJESTER FLYTTER INN
 Når et rom skinner, flytter en gjest inn. Gjestene betaler hver dag – og roter det litt til igjen, så det venter alltid en rask rydding. Dagens første rydding gir dobbelt tips.
@@ -51,7 +51,7 @@ vask,rengjøring,interiør,hjem,avslappende,asmr,hotell,pensjonat,katt,sortere,o
 
 **What's New** (only used from the first update on)
 ```
-Velkommen til Sudsbury House! Åtte rom å vaske og innrede, gjester som flytter inn, og katten Pip.
+To nye rom ved havet: strandboden og fyret. Kortere første rom, tydeligere guide, før og etter-bilder i Husboka som du kan dele, gjestenes ønsker, nye stiler og potteplanter, Pips leker, kombinasjoner, julepynt og Game Center.
 ```
 
 **Support URL**

@@ -6,12 +6,12 @@ button names and screens are final, then runs `node asc/asc-app.mjs version` and
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
 ```
-Cozy pixel cleaning & makeover
+Cozy organize & decorate
 ```
 
 **Promotional Text** (max 170)
@@ -29,8 +29,8 @@ Every room is cleaned in three calm steps:
 • Scrub – choose your tool and rub with your finger. The cloth takes dust, the sponge takes stains and the feather duster takes cobwebs.
 • Make it lovely – fix what is broken with a single tap (straighten the painting, change the light bulb), then choose the wallpaper, the rug and the lamp.
 
-EIGHT ROOMS TO BRING BACK
-The Hall, the Kitchen, the Bathroom, the Guest Room, the Living Room, the Library, the Attic and the Conservatory. The cutaway house view shows which rooms shine, which one is next and what it costs to open.
+TEN ROOMS TO BRING BACK
+The Hall, the Kitchen, the Bathroom, the Guest Room, the Living Room, the Library, the Attic and the Conservatory – and down by the sea, the Beach Hut and the Lighthouse. The cutaway house view shows which rooms shine, which one is next and what it costs to open.
 
 GUESTS MOVE IN
 When a room sparkles, a guest moves in. Guests pay every day – and make their rooms a little messy again, so there is always a quick tidy waiting. The first tidy of the day earns double tips.
@@ -55,7 +55,7 @@ clean up,decorate,home design,organize,relaxing,asmr,satisfying,scrub,inn,hotel,
 
 **What's New** (only used from the first update on)
 ```
-Welcome to Sudsbury House! Eight rooms to clean and decorate, guests who move in, and Pip the cat.
+Two new rooms by the sea: the Beach Hut and the Lighthouse. A shorter first room, a clearer guide, before-and-after photos in the House Book to share, guest wishes, new styles and potted plants, Pip's toys, combos, winter decorations and Game Center.
 ```
 
 **Support URL**
@@ -77,7 +77,7 @@ https://8bitcat.github.io/sudsbury-house/
 ```
 1) No account or login. On first launch the game goes straight into the first room, the Hall. A short guide points at the real buttons and can be skipped; it can be opened again at any time under More → "How to play".
 
-2) How to play (portrait, one hand): each room has three steps. Pick up: drag each thing on the floor to the rubbish bag, the laundry basket or the box. Scrub: choose the cloth, sponge or feather duster and rub dust, stains and cobwebs away with a finger (stains need the sponge, cobwebs the feather duster). Make it lovely: tap broken things to fix them and choose wallpaper, rug and lamp. A finished room gets a guest who pays coins every day and makes the room a little messy again. Coins open the next room in the house view. Pip the cat follows along. There are 8 rooms in version 1.0.
+2) How to play (portrait, one hand): each room has three steps. Pick up: drag each thing on the floor to the rubbish bag, the laundry basket or the box. Scrub: choose the cloth, sponge or feather duster and rub dust, stains and cobwebs away with a finger (stains need the sponge, cobwebs the feather duster). Make it lovely: tap broken things to fix them and choose wallpaper, rug and lamp. A finished room gets a guest who pays coins every day and makes the room a little messy again. Coins open the next room in the house view. Pip the cat follows along. There are 10 rooms in version 1.1: the last two (the Beach Hut and the Lighthouse) are by the sea, below the house view. Game Center (optional): leaderboard for rooms cleaned and achievements; the game works fully without signing in.
 
 3) Purpose and audience: a cozy cleaning and decorating game for all ages (4+). No violence, no chat, no user generated content, no gambling, no loot boxes, no ads and no energy timers.
 

@@ -4,7 +4,7 @@ Traducción de `app/appstore-en.md` (2026-12-14). Mismos encabezados, leídos po
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
@@ -27,8 +27,8 @@ Cada habitación se limpia en tres pasos tranquilos:
 • Frotar – elige tu herramienta y frota con el dedo. La bayeta quita el polvo, la esponja las manchas y el plumero las telarañas.
 • Dejarlo precioso – arregla lo que está roto con un toque (endereza el cuadro, cambia la bombilla) y elige el papel pintado, la alfombra y la lámpara.
 
-OCHO HABITACIONES QUE RECUPERAR
-La entrada, la cocina, el baño, el dormitorio, el salón, la biblioteca, el desván y el invernadero. La vista en corte de la casa muestra qué habitaciones brillan, cuál va después y cuánto cuesta abrirla.
+DIEZ HABITACIONES QUE RECUPERAR
+La entrada, la cocina, el baño, el dormitorio, el salón, la biblioteca, el desván y el invernadero, y junto al mar, la caseta de playa y el faro. La vista en corte de la casa muestra qué habitaciones brillan, cuál va después y cuánto cuesta abrirla.
 
 LLEGAN LOS HUÉSPEDES
 Cuando una habitación reluce, llega un huésped. Los huéspedes pagan cada día – y vuelven a desordenar un poco, así que siempre hay un repaso esperándote. El primer repaso del día da propinas dobles.
@@ -53,7 +53,7 @@ limpieza,ordenar,decoración,hogar,casa,reforma,relajante,asmr,gato,hotel,pensi�
 
 **What's New** (only used from the first update on)
 ```
-¡Bienvenido a Sudsbury House! Ocho habitaciones para limpiar y decorar, huéspedes que se instalan y Pip el gato.
+Dos habitaciones nuevas junto al mar: la caseta de playa y el faro. Una primera habitación más corta, una guía más clara, fotos de antes y después en el Libro de la casa para compartir, deseos de los huéspedes, estilos nuevos y plantas, los juguetes de Pip, combos, adornos de invierno y Game Center.
 ```
 
 **Support URL**

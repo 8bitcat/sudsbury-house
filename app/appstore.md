@@ -5,7 +5,7 @@ Läses av `node asc/asc-app.mjs` (kodblocken under varje fetstilt rubrik). Engel
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Tidy Up: House Cleaning Game
 ```
 
 **Subtitle** (max 30)
@@ -28,8 +28,8 @@ Varje rum städas i tre lugna steg:
 • Skrubba – välj verktyg och gnugga med fingret. Trasan tar damm, svampen tar fläckar och dammvippan tar spindelnät.
 • Gör det fint – laga det trasiga med ett tryck (rätta tavlan, byt glödlampan) och välj tapet, matta och lampa.
 
-ÅTTA RUM ATT VÄCKA TILL LIV
-Hallen, Köket, Badrummet, Gästrummet, Vardagsrummet, Biblioteket, Vinden och Vinterträdgården. Husvyn visar vilka rum som glänser, vilket som står på tur och vad det kostar att öppna.
+TIO RUM ATT VÄCKA TILL LIV
+Hallen, Köket, Badrummet, Gästrummet, Vardagsrummet, Biblioteket, Vinden och Vinterträdgården – och nere vid havet Strandboden och Fyren. Husvyn visar vilka rum som glänser, vilket som står på tur och vad det kostar att öppna.
 
 GÄSTERNA FLYTTAR IN
 När ett rum glänser flyttar en gäst in. Gästerna betalar varje dag – och stökar till lite igen, så det finns alltid något att snabbstäda. Dagens första städning ger dubbel dricks.
@@ -54,7 +54,7 @@ städa,städspel,inreda,renovera,dekorera,sortera,avkopplande,asmr,skönt,hus,pe
 
 **What's New** (används först från första uppdateringen)
 ```
-Välkommen till Sudsbury House! Åtta rum att städa och inreda, gäster som flyttar in och katten Pip.
+Två nya rum vid havet: Strandboden och Fyren. Kortare första rum, tydligare guide, före och efter-bilder i Husboken att dela, gästernas önskemål, nya stilar och krukväxter, Pips leksaker, kombos, julpynt och Game Center.
 ```
 
 **Support URL**
