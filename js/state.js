@@ -98,13 +98,19 @@ export function finishJob(pay) {
 }
 
 // ---------- inredning ----------
-export const styleOwned = (slot, id) => { const s = STYLES[slot].find((x) => x.id === id); return !!s && (!s.cost && !s.premium || !!S.styles[id] || (s.premium && hasStyles())); };
+// julstilarna (s3) är gratis bara medan Vinterstädningen pågår; handelse.js säger till med setEvOn
+let evFn = () => false;
+export const setEvOn = (f) => { evFn = f; };
+export const evOn = () => { try { return !!evFn(); } catch { return false; } };
+export const styleOwned = (slot, id) => { const s = STYLES[slot].find((x) => x.id === id); if (!s) return false; if (s.event) return evOn(); return !s.cost && !s.premium || !!S.styles[id] || (s.premium && hasStyles()); };
+// stilarna som visas i valet: julstilarna bara under händelsen (eller om rummet redan har den)
+export const stylesFor = (slot, room) => STYLES[slot].filter((s) => !s.event || evOn() || (room && decorOf(room)[slot] === s.id));
 export function buyStyle(slot, id) {
   const s = STYLES[slot].find((x) => x.id === id);
   if (!s || s.premium || styleOwned(slot, id) || S.coins < s.cost) return false;
   S.coins -= s.cost; S.styles[id] = 1; persist(); return true;
 }
-export const decorOf = (id) => S.rooms[id].decor || { wall: null, rug: null, lamp: null };
+export const decorOf = (id) => S.rooms[id].decor || { wall: null, rug: null, lamp: null, plant: null };
 export function setDecor(id, slot, style) { const r = S.rooms[id]; r.decor = { ...decorOf(id), [slot]: style }; persist(); }
 export function buySoap() { if (S.coins < SOAP_COST) return false; S.coins -= SOAP_COST; S.soap++; persist(); return true; }
 

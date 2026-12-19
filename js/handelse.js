@@ -5,7 +5,7 @@
 //   lage()             { ev, n, klar, dagar } för husvyn, eller null
 //   bonus(pay)         extra mynt för en städning just nu (0 utan händelse)
 //   raknaStadning()    en städning till under händelsen; ger gåvan när målet nås och returnerar den då, annars null
-import { S, persist } from './state.js';
+import { S, persist, setEvOn } from './state.js';
 import { SERVER } from './config.js';
 
 const KEY = 'sudsbury.styr';
@@ -30,6 +30,7 @@ export async function hamta() {
 const idag = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 // ?handelse=<id> tvingar en händelse (skärmbilder och prov)
 const TVING = (() => { try { return new URLSearchParams(location.search).get('handelse') || ''; } catch { return ''; } })();
+setTimeout(() => setEvOn(() => !!aktiv()), 0);
 export function aktiv() {
   if (TVING) return LISTA.find((e) => e?.id === TVING) || null;
   const t = idag();

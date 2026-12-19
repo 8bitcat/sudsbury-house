@@ -9,6 +9,7 @@ import { G, say1, say, drawBubble, flyCoins } from './app.js';
 import { L } from './i18n.js';
 import { play, loopOn, loopOff } from './sound.js';
 import { ROOMS, ROOM_IDX, BINS, ITEMS, FIXES, TOOLS, DIRT_NAME, SLOTS, STYLES, ROOM_PAY, QUICK_PAY } from './data.js';
+import { stylesFor } from './state.js';
 import { S, persist, startJob, finishJob, curJob, stars, roomOf, decorOf, setDecor, styleOwned, buyStyle, hasPro, hasSteam, hasStyles, unfinished, messy, nextRoom, doneRooms } from './state.js';
 import { item, bin } from './items.js';
 import { drawRoom, cat, fixSpot, RW, RH } from './scene.js';
@@ -420,25 +421,28 @@ function tryFix(px2, py, b) {
 // ---------- Inred ----------
 function trayDecor(c, tb, j) {
   const d = decorOf(j.room);
-  const tw = Math.floor((tb.w - 12) / 3);
-  SLOTS.forEach((s, i) => { button(c, tb.x + 6 + i * (tw + 1), tb.y + 4, tw - 1, 18, L(s.name), () => { W.slot = s.id; W.preview = null; }, { kind: W.slot === s.id ? 'coral' : 'card', noShine: true, dot: !d[s.id] }); });
-  const list = STYLES[W.slot], sw = Math.floor((tb.w - 12 - 9) / 4), sh = Math.max(28, Math.min(70, tb.h - 60));
+  const tw = Math.floor((tb.w - 12) / SLOTS.length);
+  SLOTS.forEach((s, i) => { button(c, tb.x + 6 + i * (tw + 1), tb.y + 4, tw - 1, 18, L(s.name), () => { W.slot = s.id; W.preview = null; }, { kind: W.slot === s.id ? 'coral' : 'card', noShine: true, dot: !d[s.id] && !s.optional }); });
+  // stilarna i ett rutnät med fyra i bredd; fler rader när platsen har fler stilar (s6, s3)
+  const list = stylesFor(W.slot, j.room), cols = 4, rowsN = Math.ceil(list.length / cols), sw = Math.floor((tb.w - 12 - 9) / cols), avail = tb.h - 60 - (rowsN - 1) * 3;
+  const sh = Math.max(28, Math.min(70, Math.floor(avail / rowsN))), y0 = tb.y + 26 + Math.max(0, Math.floor((avail - sh * rowsN) / 2));
   list.forEach((st, i) => {
-    const x = tb.x + 6 + i * (sw + 3), y = tb.y + 26 + Math.max(0, Math.floor((tb.h - 60 - sh) / 2)), own = styleOwned(W.slot, st.id), on = W.preview ? W.preview.id === st.id && W.preview.slot === W.slot : d[W.slot] === st.id;
+    const x = tb.x + 6 + (i % cols) * (sw + 3), y = y0 + Math.floor(i / cols) * (sh + 3), own = styleOwned(W.slot, st.id), on = W.preview ? W.preview.id === st.id && W.preview.slot === W.slot : d[W.slot] === st.id;
     panel(c, x, y, sw, sh, on ? 'butter' : 'card');
     swatch(c, W.slot, st.id, x + 4, y + 4, sw - 8, sh - 18);
     hit(x, y, sw, sh, () => pickStyle(st, own));
     if (!own) { rect(c, x + 3, y + 3, sw - 6, sh - 17, 'rgba(29,27,42,0.45)'); icon(c, 'lock', x + sw / 2 - 8, y + (sh - 18) / 2 - 4); }
-    text(c, own ? (on ? '✓' : '') : st.premium ? '★' : String(st.cost), x + sw / 2, y + sh - 12, { align: 'c', color: own ? P.mint4 : st.premium ? P.coral3 : P.butter4 });
+    if (own && st.event && !on) { const fx2 = Math.round(x + sw / 2), fy2 = y + sh - 9; for (let k = -3; k <= 3; k++) { px(c, fx2 + k, fy2, P.sea3); px(c, fx2, fy2 + k, P.sea3); if (Math.abs(k) < 3) { px(c, fx2 + k, fy2 + k, P.sea4); px(c, fx2 + k, fy2 - k, P.sea4); } } }
+    else text(c, own ? (on ? '✓' : '') : st.premium ? '★' : String(st.cost), x + sw / 2, y + sh - 12, { align: 'c', color: own ? P.mint4 : st.premium ? P.coral3 : P.butter4 });
   });
-  const ready = d.wall && d.rug && d.lamp;
+  const ready = SLOTS.every((s) => s.optional || d[s.id]);
   if (W.preview && W.preview.slot === W.slot) {   // förhandsvisning: köpet bredvid, och tillbaka
     const st = STYLES[W.slot].find((x) => x.id === W.preview.id), bw = Math.floor((tb.w - 16) * 0.62);
     button(c, tb.x + 6, tb.y + tb.h - 26, bw, 22, st.premium ? L(['★ Style Collection', '★ Stilsamlingen']) : L(['Buy for {0}', 'Köp för {0}'], st.cost), () => buyPreview(st), { kind: 'coral', icon: st.premium ? null : 'coin' });
     button(c, tb.x + 10 + bw, tb.y + tb.h - 26, tb.w - 16 - bw, 22, L(['Back', 'Tillbaka']), () => { W.preview = null; }, { kind: 'card' });
     return;
   }
-  button(c, tb.x + 6, tb.y + tb.h - 26, tb.w - 12, 22, ready ? L(['Done – open the room!', 'Klart – öppna rummet!']) : L(['Pick a wallpaper, rug and lamp', 'Välj tapet, matta och lampa']), () => { if (ready) nextStage(); else { const miss = SLOTS.find((s) => !d[s.id]); W.slot = miss.id; play('fel'); } }, { kind: ready ? 'coral' : 'card', icon: ready ? 'sparkles' : null });
+  button(c, tb.x + 6, tb.y + tb.h - 26, tb.w - 12, 22, ready ? L(['Done – open the room!', 'Klart – öppna rummet!']) : L(['Pick a wallpaper, rug and lamp', 'Välj tapet, matta och lampa']), () => { if (ready) nextStage(); else { const miss = SLOTS.find((s) => !s.optional && !d[s.id]); W.slot = miss.id; play('fel'); } }, { kind: ready ? 'coral' : 'card', icon: ready ? 'sparkles' : null });
 }
 // förhandsvisning av en stil, målad med samma verktyg som rummen (tapeten, mattan på ett golv, lampan mot en vägg)
 const SW = new Map();
@@ -449,15 +453,16 @@ function swatch(c, slot, id, x, y, w, h) {
     let Px;
     if (slot === 'wall') { Px = new Pix(w, h); K.wall(Px, id, 3, h); }
     else if (slot === 'rug') { Px = new Pix(w, h, 0, K.WALL); K.floor(Px, 'planks'); K.rug(Px, id, w / 2, K.WALL + h / 2, Math.max(6, w / 2 - 3), Math.max(4, h / 2 - 4)); }
+    else if (slot === 'plant') { Px = new Pix(w, h, 0, K.WALL - h + 10); K.wall(Px, 'cream', 3, K.WALL); K.floor(Px, 'planks'); K.potPlant(Px, id, Math.floor(w / 2), K.WALL + 7); }
     else { Px = new Pix(w, h); K.wall(Px, 'cream', 3, h); K.ceilingLamp(Px, id, Math.floor(w / 2), true); }
-    Px.box(0, slot === 'rug' ? K.WALL : 0, w, h, 0x1d1b2a);
+    Px.box(0, slot === 'rug' ? K.WALL : slot === 'plant' ? K.WALL - h + 10 : 0, w, h, 0x1d1b2a);
     cv = Px.flush(); SW.set(key, cv);
   }
   c.drawImage(cv, Math.round(x), Math.round(y));
 }
 function pickStyle(st, own) {
   const j = W.job;
-  if (own) { W.preview = null; setDecor(j.room, W.slot, st.id); guideTo(4); play('stil'); const nxt = SLOTS.find((s) => !decorOf(j.room)[s.id]); if (nxt) setTimeout(() => { W.slot = nxt.id; }, 250); return; }
+  if (own) { W.preview = null; setDecor(j.room, W.slot, st.id); guideTo(4); play('stil'); if (st.event) G.st8('julstil_' + W.slot); const nxt = SLOTS.find((s) => !s.optional && !decorOf(j.room)[s.id]); if (nxt) setTimeout(() => { W.slot = nxt.id; }, 250); return; }
   // låst stil: visa den i rummet först, med köpet bredvid (u7)
   W.preview = { slot: W.slot, id: st.id }; play('stil'); G.st8(st.premium ? 'stil_provad' : 'stil_provad_mynt');
 }

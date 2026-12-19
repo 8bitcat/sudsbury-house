@@ -33,6 +33,14 @@ export function wall(P, style, seed = 1, y1 = WALL) {
       const ax = Math.abs(mx), r = Math.hypot(ax * 1.3, my);
       if ((r > 5 && r < 6.6) || (ax < 1 && Math.abs(my) < 8) || (Math.abs(my) < 1 && ax < 5) || (ax + Math.abs(my + 2) < 3)) c = 0xc49a3a;
       if (r < 1.5) c = 0xf2c14e;
+    } else if (style === 'checks') {   // rutig gingham i havsgrönt
+      const a = ((X + 400) % 10) < 4, b = (Y % 10) < 4; c = a && b ? 0x7cc4c4 : a || b ? 0xbfe6e3 : 0xfffaf0;
+    } else if (style === 'stars') {    // natthimmel med små stjärnor
+      c = 0x2a3f66; const cx = (X + 400) % 18, cy = Y % 18, sh = (Math.floor(Y / 18) & 1) ? 9 : 0, mx = (cx + sh) % 18;
+      if ((mx === 8 && cy >= 7 && cy <= 9) || (cy === 8 && mx >= 7 && mx <= 9)) c = mx === 8 && cy === 8 ? 0xfff4c9 : 0xffe08a;
+      else if (hash(X, Y, 77) > 0.985) c = 0xc8d4f0;
+    } else if (style === 'holly') {    // jul: röda och vita ränder på snedden
+      const k = (X + Y + 400) % 14; c = k < 5 ? 0xd2464e : k === 5 || k === 13 ? 0xf2c1c1 : 0xfffaf0;
     }
     // ljus uppifrån: lite mörkare upp mot taket, mjukt brus
     c = mix(c, 0x2a2030, clamp((26 - Y) / 26, 0, 1) * 0.22);
@@ -54,6 +62,17 @@ export function wall(P, style, seed = 1, y1 = WALL) {
   // taklist
   P.rows(x0, 0, w, [0xfffaf0, 0xe6d6b8, 0xc9b38f, 0x8a7a60]);
   P.darken(x0, 4, w, 1, 0.78); P.darken(x0, 5, w, 1, 0.9);
+  if (style === 'holly') garland(P, x0, w);
+}
+// julgirlangen under taklisten: granris i bågar med röda bär och guldkulor
+function garland(P, x0, w) {
+  for (let X = x0; X < x0 + w; X++) {
+    const k = ((X + 400) % 36) / 36, y = 7 + Math.round(Math.sin(k * Math.PI) * 6);
+    for (let d = -2; d <= 2; d++) { const h = hash(X, d, 41); P.px(X, y + d, d < 0 ? (h > 0.5 ? 0x4f9a64 : 0x3f8a5a) : d > 0 ? 0x2a6a44 : (h > 0.7 ? 0x6dbf98 : 0x3f8a5a)); }
+    if (hash(X, 2, 43) > 0.9) P.px(X, y - 3, 0x2a6a44);
+    if (((X + 400) % 36) === 0) { P.oval(X + 0.5, y + 4, 2, 2, (XX, YY, t) => (t > 0.8 ? 0x9a7a34 : XX < X && YY < y + 4 ? 0xfff4c9 : 0xd4b050)); }
+    if (((X + 400) % 36) === 12 || ((X + 400) % 36) === 24) { P.px(X, y + 1, 0xe0303a); P.px(X + 1, y + 2, 0xa8202a); P.px(X - 1, y + 2, 0xe0303a); }
+  }
 }
 // fotlist längs golvet (och skuggan under väggen)
 export function skirting(P, col = 0xfffaf0, h = 6) {
@@ -260,10 +279,12 @@ export function plant(P, cx, by, size = 1, seed = 1, o = {}) {
 // ---------- mattor ----------
 export function rug(P, style, cx, cy, rx = 48, ry = 15) {
   if (!style) return;
-  if (style === 'rag' || style === 'shell') {
-    const cols = style === 'rag' ? [0xe0645a, 0x4fa6b3, 0xf2c14e, 0x6dbf98, 0xffd8ca, 0x4fa6b3] : [0x22556a, 0xffe08a, 0x22556a, 0xf79a86, 0x22556a];
+  const OVAL = { braid: [0x8a5d3b, 0xd9ab79, 0xfffaf0, 0xc96f87, 0xd9ab79], sea: [0x22556a, 0x4fa6b3, 0x8fd0d3, 0xfffaf0, 0x4fa6b3, 0x22556a], xmasrug: [0xa83f44, 0xfffaf0, 0x3f8a5a, 0xfffaf0, 0xd2464e] };
+  if (style === 'rag' || style === 'shell' || OVAL[style]) {
+    const cols = OVAL[style] || (style === 'rag' ? [0xe0645a, 0x4fa6b3, 0xf2c14e, 0x6dbf98, 0xffd8ca, 0x4fa6b3] : [0x22556a, 0xffe08a, 0x22556a, 0xf79a86, 0x22556a]);
     shadow(P, cx, cy + 2, rx + 1, ry + 1, 0.25);
     P.oval(cx, cy, rx, ry, (X, Y, t) => { const k = Math.min(cols.length - 1, Math.floor(t * cols.length * 0.999 + (hash(X, Y, 3) - 0.5) * 0.25)); let c = cols[cols.length - 1 - k]; if ((X + Y * 2) % 4 === 0) c = mul(c, 0.9); if (t > 0.96) c = mul(c, 0.7); return jit(c, X, Y, 4, 0.06); });
+    if (style === 'xmasrug') for (let i = -2; i <= 2; i++) { const sx = cx + i * Math.round(rx / 3.2); for (let d = -2; d <= 2; d++) { P.px(sx + d, cy, 0xfffaf0); P.px(sx, cy + d, 0xfffaf0); } P.px(sx - 1, cy - 1, 0xe6d6b8); P.px(sx + 1, cy + 1, 0xe6d6b8); }
     if (style === 'shell') for (let i = -3; i <= 3; i++) { const sx = cx + i * Math.round(rx / 4.2); P.oval(sx, cy, 3, 2.4, (X, Y, t) => (t > 0.7 ? 0xa83f44 : (X - sx) % 2 === 0 ? 0xffd8ca : 0xf79a86)); }
   } else {
     const x = Math.round(cx - rx), y = Math.round(cy - ry), w = rx * 2, h = ry * 2;
@@ -308,6 +329,12 @@ export function ceilingLamp(P, style, x, on) {
     P.line(x, 12, x - 13, 16, 0xb08a34); P.line(x, 12, x + 13, 16, 0xb08a34);
     for (const dx of [-13, -6, 0, 6, 13]) { P.vl(x + dx, 18, 4, 0xd4b050); P.vl(x + dx, 22, 2, 0xc8ecea); P.rect(x + dx - 1, 10, 3, 5, 0xfffaf0); P.px(x + dx, 8, on ? 0xffe08a : 0x9a968e); P.px(x + dx, 9, on ? 0xfff4c9 : 0x76746f); }
   }
+  else if (style === 'globe') { P.vl(x, 12, 4, cord); P.oval(x + 0.5, 21, 7, 7, (X, Y, t) => (t > 0.88 ? 0xa8a094 : X < x - 1 && Y < 19 ? WHITE : on ? mix(0xfffaf0, 0xffe08a, t * 0.5) : 0xe6e0d4)); P.rect(x - 2, 13, 5, 2, 0xb08a34); }
+  else if (style === 'pearl') { for (let k = -3; k <= 3; k++) { const dx = k * 3; P.line(x, 13, x + dx, 22, on ? 0xffd8ca : 0xe6c8be); P.line(x + (k > 0 ? 1 : 0), 13, x + dx + (k > 0 ? 1 : 0), 22, on ? 0xfff0e6 : 0xf2dcd4); } P.hl(x - 10, 22, 21, 0xc98a7a); P.hl(x - 9, 23, 19, 0xa86a5a); P.rect(x - 1, 12, 3, 2, 0xd4b050); }
+  else if (style === 'starlamp') {   // jul: en stjärna av papper som lyser
+    P.vl(x, 12, 3, cord);
+    P.area(x - 10, 14, 21, 20, (X, Y) => { const dx = X - x, dy = Y - 24, a = Math.atan2(dy, dx), r = Math.hypot(dx, dy), lim = 5 + 4.5 * Math.pow(Math.abs(Math.cos(a * 2.5 + Math.PI / 2)), 3); if (r > lim) return null; return r > lim - 1.2 ? 0xa83f44 : on ? (r < 3 ? 0xfff4c9 : 0xf2c14e) : 0xd4b050; });
+  }
   if (on) { P.ell(x + 0.5, 22, 30, 22, 0xfff0b8, 0.22, 6); lightPool(P, x, 166, 70, 20, 0.1); }
 }
 
@@ -319,3 +346,35 @@ export function vase(P, cx, by, col = 0x4fa6b3, flower = 0xe0645a) {
 }
 export function candlestick(P, cx, by, on = false) { P.rect(cx - 2, by - 2, 5, 2, 0xd4b050); P.vl(cx, by - 6, 4, 0xb08a34); P.rect(cx - 1, by - 13, 3, 7, 0xfffaf0); P.vl(cx + 1, by - 13, 7, 0xe6d6b8); if (on) { P.px(cx, by - 15, 0xffe08a); P.px(cx, by - 14, 0xfff4c9); } }
 export function jarRow(P, x0, by, n, seed) { const cols = [0xe0645a, 0xf2c14e, 0x6dbf98, 0xc4b6e6, 0xd9ab79]; for (let i = 0; i < n; i++) { const x = x0 + i * 7, c = cols[(hash(i, 1, seed) * 5) | 0], h = 6 + (hash(i, 2, seed) * 4 | 0); P.rect(x, by - h, 5, h, mix(c, 0xfffaf0, 0.25)); P.rect(x + 1, by - h + 2, 3, h - 3, c); P.rect(x, by - h - 2, 5, 2, 0xfffaf0); P.vl(x, by - h, h, mix(c, WHITE, 0.5)); } }
+
+// ---------- krukväxten (den fjärde platsen): står i det främre högra hörnet. (cx, by) = mitten under krukan ----------
+export function potPlant(P, style, cx, by) {
+  if (!style) return;
+  shadow(P, cx, by, 9, 2, 0.3);
+  const pot = style === 'xmastree' ? [0xd2464e, 0xa83f44, 0x7a2f3a] : [0xd98a5a, 0xc96f4a, 0x8a4a34];
+  P.area(cx - 6, by - 10, 13, 10, (X, Y, i, j) => { const inset = Math.floor(j / 4); if (i < inset || i > 12 - inset) return null; return j < 2 ? (i < 6 ? mix(pot[0], WHITE, 0.2) : pot[0]) : i < 4 ? pot[0] : i > 9 ? pot[2] : pot[1]; });
+  P.hl(cx - 6, by - 11, 13, 0x5d3a2a);
+  const G0 = 0x6dbf98, G1 = 0x3f8a5a, G2 = 0x2a6a44;
+  if (style === 'fern') {
+    for (let k = 0; k < 9; k++) { const a = -Math.PI / 2 + (k - 4) * 0.33, len = 14 - Math.abs(k - 4) * 1.5; for (let s = 0; s < len; s++) { const x = cx + Math.cos(a) * s + Math.sin(s * 0.3) * (k - 4) * 0.3, y = by - 11 + Math.sin(a) * s + s * s * 0.03; P.px(x, y, s < 3 ? G2 : (s + k) % 3 ? G1 : G0); if (s > 3 && s % 2) { P.px(x - 1, y, G0); P.px(x + 1, y + 1, G1); } } }
+  } else if (style === 'cactus') {
+    P.area(cx - 3, by - 27, 7, 16, (X, Y, i) => (i === 0 ? G2 : i === 6 ? G2 : i === 2 ? G0 : i === 4 ? G1 : 0x4f9a64));
+    P.area(cx - 7, by - 21, 3, 7, (X, Y, i) => (i === 0 ? G2 : G1)); P.hl(cx - 7, by - 15, 4, G1);
+    P.area(cx + 5, by - 24, 3, 6, (X, Y, i) => (i === 2 ? G2 : 0x4f9a64)); P.hl(cx + 4, by - 19, 3, G1);
+    for (let y = by - 26; y < by - 12; y += 3) P.px(cx - 1, y, 0xfffaf0);
+    P.px(cx, by - 29, 0xf2a7b8); P.px(cx - 1, by - 28, 0xe07a96); P.px(cx + 1, by - 28, 0xe07a96); P.px(cx, by - 28, 0xffe08a);
+  } else if (style === 'lemon') {
+    P.vl(cx, by - 22, 11, 0x8a5d3b); P.vl(cx + 1, by - 22, 11, 0x5d3a2a);
+    P.oval(cx + 0.5, by - 27, 10, 8, (X, Y, t) => { const h = hash(X, Y, 51); return t > 0.9 ? G2 : X < cx - 2 && Y < by - 29 ? (h > 0.5 ? G0 : 0x8fd0a0) : h > 0.7 ? G2 : G1; });
+    for (const [dx, dy] of [[-5, -25], [3, -30], [5, -23], [-2, -31], [0, -24]]) { P.px(cx + dx, by + dy, 0xf2c14e); P.px(cx + dx + 1, by + dy, 0xffe08a); P.px(cx + dx, by + dy + 1, 0xd4a020); }
+  } else if (style === 'palm') {
+    for (let s = 0; s < 18; s++) P.px(cx + Math.round(Math.sin(s * 0.15) * 2), by - 11 - s, s % 3 ? 0x8a5d3b : 0x6a4530);
+    const tx = cx + 2, ty = by - 29;
+    for (const [a, len] of [[-2.8, 13], [-2.2, 11], [-1.6, 9], [-1.0, 11], [-0.35, 13], [0.1, 10], [3.0, 10]]) for (let s = 0; s < len; s++) { const x = tx + Math.cos(a) * s, y = ty + Math.sin(a) * s * 0.7 + s * s * 0.06; P.px(x, y, s < 2 ? G2 : G1); if (s > 2) { P.px(x, y + 1, G0); if (s % 2) P.px(x, y + 2, G2); } }
+  } else if (style === 'xmastree') {   // jul: liten gran med kulor och en stjärna
+    P.rect(cx - 1, by - 14, 3, 4, 0x6a4530);
+    for (let t = 0; t < 3; t++) { const top = by - 36 + t * 7, w = 5 + t * 3; for (let j = 0; j < 9; j++) { const half = Math.round(j * w / 9); P.hl(cx - half, top + j, half * 2 + 1, j === 8 ? G2 : G1); P.px(cx - half, top + j, G0); P.px(cx + half, top + j, G2); } }
+    for (const [dx, dy, col] of [[-4, -24, 0xe0303a], [3, -21, 0xd4b050], [-2, -17, 0x4fa6b3], [5, -16, 0xe0303a], [-6, -15, 0xd4b050], [1, -29, 0xe0303a]]) { P.px(cx + dx, by + dy, col); P.px(cx + dx, by + dy - 1, mix(col, WHITE, 0.5)); }
+    for (const [dx, dy] of [[0, -40], [-1, -39], [1, -39], [0, -38], [0, -39]]) P.px(cx + dx, by + dy, 0xffe08a);
+  }
+}

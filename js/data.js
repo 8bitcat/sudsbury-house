@@ -138,25 +138,43 @@ export const SLOTS = [
   { id: 'wall', name: ['Wallpaper', 'Tapet'] },
   { id: 'rug', name: ['Rug', 'Matta'] },
   { id: 'lamp', name: ['Lamp', 'Lampa'] },
+  { id: 'plant', name: ['Plant', 'Växt'], optional: true },   // den fjärde platsen (s6), inte krav för att bli klar
 ];
+// event: 'vinter' = julstilarna under Vinterstädningen (s3), gratis medan händelsen pågår och kvar i rummet efteråt
 export const STYLES = {
   wall: [
     { id: 'cream', name: ['Seashell cream', 'Snäckvit'], cost: 0 },
     { id: 'stripe', name: ['Harbour stripes', 'Hamnränder'], cost: 0 },
     { id: 'rose', name: ['Rose garden', 'Rosenträdgård'], cost: 200 },
     { id: 'damask', name: ['Golden damask', 'Gulddamast'], premium: true },
+    { id: 'checks', name: ['Sea gingham', 'Havsrutig'], cost: 300 },
+    { id: 'stars', name: ['Starry night', 'Stjärnnatt'], cost: 400 },
+    { id: 'holly', name: ['Christmas stripes', 'Julränder'], cost: 0, event: 'vinter' },
   ],
   rug: [
     { id: 'rag', name: ['Rag rug', 'Trasmatta'], cost: 0 },
     { id: 'runner', name: ['Blue runner', 'Blå löpare'], cost: 0 },
     { id: 'patch', name: ['Patchwork', 'Lapptäcke'], cost: 200 },
     { id: 'shell', name: ['Shell carpet', 'Snäckmatta'], premium: true },
+    { id: 'braid', name: ['Braided rug', 'Flätad matta'], cost: 300 },
+    { id: 'sea', name: ['Ocean rug', 'Havsmatta'], cost: 400 },
+    { id: 'xmasrug', name: ['Christmas rug', 'Julmatta'], cost: 0, event: 'vinter' },
   ],
   lamp: [
     { id: 'shade', name: ['Linen shade', 'Linneskärm'], cost: 0 },
     { id: 'lantern', name: ['Paper lantern', 'Papperslykta'], cost: 0 },
     { id: 'tulip', name: ['Tulip lamp', 'Tulpanlampa'], cost: 200 },
     { id: 'chandelier', name: ['Crystal chandelier', 'Kristallkrona'], premium: true },
+    { id: 'globe', name: ['Opal globe', 'Opalglob'], cost: 300 },
+    { id: 'pearl', name: ['Shell lamp', 'Snäcklampa'], cost: 400 },
+    { id: 'starlamp', name: ['Christmas star', 'Julstjärna'], cost: 0, event: 'vinter' },
+  ],
+  plant: [
+    { id: 'fern', name: ['Fern', 'Ormbunke'], cost: 0 },
+    { id: 'cactus', name: ['Cactus', 'Kaktus'], cost: 0 },
+    { id: 'lemon', name: ['Lemon tree', 'Citronträd'], cost: 250 },
+    { id: 'palm', name: ['Palm', 'Palm'], cost: 350 },
+    { id: 'xmastree', name: ['Christmas tree', 'Julgran'], cost: 0, event: 'vinter' },
   ],
 };
 

@@ -4,7 +4,7 @@
 import { PAL as P, rect, px, ellipse, line, ball, sparkle } from './gfx.js';
 import { ROOMS, ROOM_IDX } from './data.js';
 import { ART } from './rooms/index.js';
-import { ceilingLamp } from './rooms/kit.js';
+import { ceilingLamp, potPlant } from './rooms/kit.js';
 import { Pix } from './pix.js';
 import { drawPip } from './pip.js';
 
@@ -19,12 +19,13 @@ function drawPainted(c, art, id, ox, oy, o) {
   const kinds = new Set([...broken].map((i) => room.fixes[i]?.[0]));
   const bulbI = room.fixes.findIndex((f) => f[0] === 'bulb'), on = !(bulbI >= 0 && broken.has(bulbI));
   const k = { decor, broken: kinds, on };
-  const key = [id, w, decor.wall || '', decor.rug || '', decor.lamp || '', [...kinds].sort().join(','), on].join('|');
+  const key = [id, w, decor.wall || '', decor.rug || '', decor.lamp || '', decor.plant || '', [...kinds].sort().join(','), on].join('|');
   let cv = CACHE.get(key);
   if (!cv) {
     const Px = new Pix(w, RH, -ex, 0);
     art.paint(Px, k);
     if (art.lamp !== false) ceilingLamp(Px, decor.lamp, art.lampX ?? 108, on);
+    if (decor.plant) potPlant(Px, decor.plant, art.plantX ?? RW - 16, art.plantY ?? RH - 8);
     cv = Px.flush();
     if (CACHE.size > 30) CACHE.delete(CACHE.keys().next().value);
     CACHE.set(key, cv);
