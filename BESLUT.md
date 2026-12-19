@@ -45,3 +45,11 @@
   - Rekommenderade val: önskemålets bonus = en dags hyra för hela huset; julstilarna finns kvar i rummet efter händelsen; Hela huset-köpet öppnar också de nya rummen; Husbokens bild delas med webbens delning (inget nytt tillägg i appen).
   - Kvar: p1 (namnbyte) och p6 (första butiksbilden + PPO) går med nästa App Store-version.
   - Prov: tools/genomspel.mjs (riktiga drag och tryck, guiden 0→99, inga fel) och i18n-koll (13 språk, 0 fel).
+- 2026-12-19 1.1 (bygge 4) – p1 och p6 och Game Center:
+  - p1 Namnet enligt NAMNVAL: «Tidy Up: House Cleaning Game» på alla 15 språk. Undertiteln «Cozy organize & decorate» bara på en-US; de andra språken behåller sina översatta undertitlar (rekommenderat: de är redan på spelarens språk). Ikonnamnet på hemskärmen «Tidy Up» (det långa namnet får inte plats). Huset i spelet heter fortfarande Sudsbury House. Bundle-id och SKU är oförändrade.
+  - Butikstexterna: «tio rum» med Strandboden och Fyren, «Nytt i 1.1» på 15 språk, granskningsnoterna om rummen vid havet och Game Center (2 topplistor, 16 prestationer).
+  - p6 Första butiksbilden är Husboken med före och efter, med strecket mitt i bilden (tools/storebilder.mjs, 6 bilder per enhet och språk).
+  - PPO: testet startar först när 1.1 är ute, eftersom en ny version mitt i ett test avbryter det. Originalet har före och efter först, mot två varianter: huset först och plocka först (1.0-ordningen).
+  - Game Center: prestationen suds.stilsamlare väntar till nästa version, eftersom Apple inte hade bilden klar. Övriga 15 prestationer och de 2 topplistorna går med i inskicket.
+  - Kollar före inskick: likhetskollen högst 9 % (Tinker Lane), inskickskoll 0 fel, game-center-entitlement i bygget, CHN av, AFTER_APPROVAL, TestFlight: bygge 4 IN_BETA_TESTING och Carl INSTALLED.
+  - Verktygen: asc-gamecenter.mjs godtar versionen i READY_FOR_REVIEW, och «already added» räknas som klart. asc-app.mjs bilder --om kräver att versionen inte ligger i ett utkast till inskick, annars låser Apple skärmbilderna.
