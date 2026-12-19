@@ -35,3 +35,13 @@
 
 ## 19 dec
 - 2026-12-19 Apprapporten (rules/rapport.md) klar: https://kingensdator.taildec823.ts.net/rapport/clean-rooms-pixel/ (verktygen i kontrolltorn/app/rapporter/_verktyg/sudsbury/). Största fynden: första rummet för långt (18 saker, 4 steg; 2 av 10 installationer klarade det), guidens sista steg bryter grundregel 1c (pekar på 🎁 men väntar på lappen), hyran gömd när huset rullar ner, rutan efter snabbstädningen skriver texten under knappen, 232 av 443 tryckytor under 44 pt. Sökningen ger 81 % av visningarna men 3,2 % öppnar sidan → namnbytet enligt NAMNVAL först i försäljningslistan. 28 förslag; alla utom namnbytet och butiksbilden (p1, p6) går som självuppdatering. Ingen kod ändrad.
+- 2026-12-19 Rapportens förslag byggda (Carls «genomför allt»), 1.0.3 ute som självuppdatering (tagg v1.0.3), 26 av 28:
+  - Regelbrott: u2 guiden tonar ner skärmen och väntar på tryck på Huset och på gåvan (regel 1c); u5 alla tryckytor minst 27 bildpunkter (45 pt), ui.js `MIN_HIT`.
+  - UX: u1 första hallen 8 saker och halva smutsen, numrerade steg och ★★★ i plockraden; u3 «Medan du var borta» en ny dag och en prick på Huset för hyran; u4 rutorna växer med texten; u6 lappen när allt är rent har en mätare mot nästa rum och «Inred om rummet»; u7 låsta stilar visas i rummet med köpet bredvid.
+  - Spelmoment: m1 en stjärna bleknar vid fel korg; m2 smutsbild på verktygen och det verktyg som behövs blinkar.
+  - Animationer a1–a7: före och efter med svep, mynt som flyger till räknaren, rummet som öppnas med gardinen, saken som flyger in eller studsar tillbaka, banderollen vid stegbyte, gåvokortet som vänds och rutorna på tvättlinan.
+  - Utbyggnad: s1 Pips gömda leksak (5 ger 3 lödderbomber); s2 kombo; s3 julstilar under Vinterstädningen; s4 gästernas önskemål; s5 Husboken (före och efter, delas som bild med kompiskoden via navigator.share); s6 Växt som fjärde plats och två stilar för mynt per plats; s7 Strandboden (2000) och fyren (2600) vid havet.
+  - Försäljning: p3 nya mätpunkter (butik_fran_<plats>, steg_<rum>_<steg>, erbjudande_visat_efter_rum/_brist); p4 rutan «X mynt till» med gratisvägar, Myntburken och Startpaketet, en gång om dagen; p5 Startpaketet efter andra rummet. Inga priser ändrade.
+  - Rekommenderade val: önskemålets bonus = en dags hyra för hela huset; julstilarna finns kvar i rummet efter händelsen; Hela huset-köpet öppnar också de nya rummen; Husbokens bild delas med webbens delning (inget nytt tillägg i appen).
+  - Kvar: p1 (namnbyte) och p6 (första butiksbilden + PPO) går med nästa App Store-version.
+  - Prov: tools/genomspel.mjs (riktiga drag och tryck, guiden 0→99, inga fel) och i18n-koll (13 språk, 0 fel).
