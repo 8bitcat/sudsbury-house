@@ -6,7 +6,7 @@ import { G, drawToast, say1, drawFly, holdCoins } from './app.js';
 import { L } from './i18n.js';
 import { S, isNew, persist, markDay, markSession, touch, bumpStreak, owns, offerLeft, startRent, curJob, doneRooms, streakNow, today, rentDue, giftReady, messy } from './state.js';
 import { drawScreen, drawModal, productName } from './screens.js';
-import { W, _w, ensureJob, tipRect, _cleanAll, _tidyAll, _fixAll, _decorAll } from './room.js';
+import { W, _w, ensureJob, tipRect, roomBox, _cleanAll, _tidyAll, _fixAll, _decorAll } from './room.js';
 import { unlock, music, play } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
@@ -98,4 +98,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // för proven (tools/*.mjs)
-window.__sh = { G, S, V, W, _w, persist, cleanAll: _cleanAll, tidyAll: _tidyAll, fixAll: _fixAll, decorAll: _decorAll, tipRect, curJob, get ready() { return ready; } };
+window.__sh = { G, S, V, W, _w, roomBox, persist, cleanAll: _cleanAll, tidyAll: _tidyAll, fixAll: _fixAll, decorAll: _decorAll, tipRect, curJob, get ready() { return ready; } };
