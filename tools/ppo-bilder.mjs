@@ -16,4 +16,4 @@ for (const [variant, ordning] of Object.entries(ORDNING)) for (const sprak of fs
     if (fs.existsSync(f)) { fs.copyFileSync(f, path.join(ut, `${enhet}-${i + 1}.png`)); n++; }
   });
 }
-console.log(`${n} bilder i app/store/ppo-huset/ och app/store/ppo-fint/`);
+console.log(`${n} bilder i ${Object.keys(ORDNING).map((v) => `app/store/ppo-${v}/`).join(' och ')}`);
