@@ -391,5 +391,6 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap the gift and open your first one!": "Palaa joka päivä hakemaan lahja, vuokra ja siivottavat huoneet. Napauta lahjaa ja avaa ensimmäinen!",
   "Waiting for your tap": "Odottaa napautustasi",
   "★ Style Collection": "★ Tyylikokoelma",
-  "Winter Tidy-Up: {0}/{1} cleans": "Talvisiivous {0}/{1}"
+  "Winter Tidy-Up: {0}/{1} cleans": "Talvisiivous {0}/{1}",
+  "Game Center": "Game Center"
 };

@@ -515,7 +515,7 @@ function input(j, b, tb, dt) {
       const tgt = binRects(tb, roomOf(j.room)).find((r) => P2.x >= r.x && P2.x < r.x + r.w && P2.y >= r.y - 10 && P2.y < r.y + r.h + 20);
       if (tgt) {
         if (tgt.id === it.bin) {
-          it.done = true; guideTo(1); W.box = { id: tgt.id, t: G.t }; play(tgt.id === 'trash' ? 'soppase' : tgt.id === 'sink' ? 'plask' : 'ratt');
+          it.done = true; S.sorted = (S.sorted | 0) + 1; guideTo(1); W.box = { id: tgt.id, t: G.t }; play(tgt.id === 'trash' ? 'soppase' : tgt.id === 'sink' ? 'plask' : 'ratt');
           W.fly.push({ k: it.k, f: it.f, x0: P2.x, y0: P2.y - 12, x1: tgt.x + tgt.w / 2, y1: tgt.y + Math.max(0, tgt.h - 76) + 10, t: G.t, d: 0.28, kind: 'in' });
           // kombo (s2): rätt tre gånger i rad med högst 2 s mellan ger extra dricks
           W.combo = G.t - W.combo.t < 2 ? { n: W.combo.n + 1, t: G.t } : { n: 1, t: G.t };

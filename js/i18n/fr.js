@@ -391,5 +391,6 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap the gift and open your first one!": "Reviens chaque jour pour un cadeau, le loyer et des salles à ranger. Touche le cadeau et ouvre le premier !",
   "Waiting for your tap": "En attente de ton geste",
   "★ Style Collection": "★ Collection styles",
-  "Winter Tidy-Up: {0}/{1} cleans": "Ménage d'hiver {0}/{1}"
+  "Winter Tidy-Up: {0}/{1} cleans": "Ménage d'hiver {0}/{1}",
+  "Game Center": "Game Center"
 };

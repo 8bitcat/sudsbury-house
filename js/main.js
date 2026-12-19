@@ -4,7 +4,7 @@ import { cv, ctx, resize, V } from './gfx.js';
 import { initInput, begin, end } from './ui.js';
 import { G, drawToast, say1, drawFly, holdCoins } from './app.js';
 import { L } from './i18n.js';
-import { S, isNew, persist, markDay, markSession, touch, bumpStreak, owns, offerLeft, startRent, curJob, doneRooms, streakNow, today, rentDue, giftReady, messy } from './state.js';
+import { S, isNew, persist, markDay, markSession, touch, bumpStreak, owns, offerLeft, startRent, curJob, doneRooms, streakNow, today, rentDue, giftReady, messy, setPersistHook } from './state.js';
 import { drawScreen, drawModal, productName } from './screens.js';
 import { W, _w, ensureJob, tipRect, roomBox, _cleanAll, _tidyAll, _fixAll, _decorAll } from './room.js';
 import { unlock, music, play } from './sound.js';
@@ -16,6 +16,7 @@ import { shareInvite } from './share.js';
 import { vanner } from './vanner.js';
 import { hamta as hamtaHandelser } from './handelse.js';
 import { VERSION, STATS_APP } from './config.js';
+import { gcLogin, gcSync } from './gamecenter.js';
 
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
 startaAppuppdatering();
@@ -79,6 +80,10 @@ function boot() {
     const App = window.Capacitor?.Plugins?.App;
     App?.addListener?.('appUrlOpen', async (e) => { if (/^sudsbury:\/\/handelse/.test(e?.url || '')) { G.modal = null; G.go('house'); return; } const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Kompis tillagd!'])); G.show('friends'); } });
   } catch { /* ok */ }
+  // Game Center (1.1): varje sparning räknar fram prestationer och topplistor; tyst inloggning utan await.
+  // På webben gör båda ingenting.
+  setPersistHook((s) => gcSync(s));
+  gcLogin().then((r) => { if (r?.authenticated) gcSync(S); }).catch(() => {});
   void offerLeft;
 }
 boot();

@@ -391,5 +391,6 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap the gift and open your first one!": "Kembali setiap hari untuk hadiah, sewa, dan kamar untuk dirapikan. Ketuk hadiah dan buka yang pertama!",
   "Waiting for your tap": "Menunggu ketukanmu",
   "★ Style Collection": "★ Koleksi Gaya",
-  "Winter Tidy-Up: {0}/{1} cleans": "Bersih Musim Dingin {0}/{1}"
+  "Winter Tidy-Up: {0}/{1} cleans": "Bersih Musim Dingin {0}/{1}",
+  "Game Center": "Game Center"
 };

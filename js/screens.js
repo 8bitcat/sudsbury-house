@@ -17,6 +17,7 @@ import { drawClean, roomBox, tipRect, W, beforeShot, heart, beforeImage } from '
 import { lage as handelseLage } from './handelse.js';
 import { drawHouse } from './house.js';
 import { drawRoom, cat, RW, RH } from './scene.js';
+import { gcState, gcShow } from './gamecenter.js';
 
 const openUrl = (u) => { try { const B = window.Capacitor?.Plugins?.Browser; if (B?.open) B.open({ url: u }); else window.open(u, '_blank'); } catch { window.open(u, '_blank'); } };
 export const productName = (k) => L({ allt: ['Whole House', 'Hela huset'], stilar: ['Style Collection', 'Stilsamlingen'], proffs: ['Pro Tools', 'Proffsverktyg'], startpaket: ['Starter Kit', 'Startpaket'], mynt: ['Coin Jar', 'Myntburk'] }[k] || ['?', '?']);
@@ -132,10 +133,12 @@ function toggle(c, x, y, w, lab, on, fn, ic) {
 export function drawMore(c) {
   const top = V.top + 26, bot = V.H - V.bot - 33, x = V.cx + 6, w = V.cw - 12;
   rect(c, 0, top, V.W, bot - top, P.sea0);
-  const off = scroll(c, 'more', 0, top, V.W, bot - top, 500);
+  const gc = gcState().available;   // Game Center-raden bara i appen (1.1)
+  const off = scroll(c, 'more', 0, top, V.W, bot - top, 500 + (gc ? 29 : 0));
   let y = top + 6 - off;
   const b = (lab, ic, fn, kind = 'card', o = {}) => { button(c, x, y, w, 24, lab, fn, { kind, icon: ic, ...o }); y += 29; };
   b(L(['Friends', 'Vänner']), 'friends', () => G.show('friends'), 'sea');
+  if (gc) b(L(['Game Center', 'Game Center']), 'trophy', () => { G.st8('gamecenter'); gcShow('dashboard'); }, 'sea');
   b(L(['Daily gift', 'Dagens gåva']), 'gift', () => G.show('gift'), 'sea', { dot: giftReady() });
   if (doneRooms().length) b(L(['House book', 'Husboken']), 'house', () => { G.show('book', { i: 0 }); G.st8('husboken'); }, 'sea');
   b(L(['How to play', 'Så spelar du']), 'info', () => { G.guideStep = 0; G.show('guide'); }, 'coral');

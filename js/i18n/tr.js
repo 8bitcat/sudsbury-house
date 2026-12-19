@@ -391,5 +391,6 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap the gift and open your first one!": "Hediye, kira ve toplanacak odalar için her gün gel. Hediyeye dokun ve ilkini aç!",
   "Waiting for your tap": "Dokunmanı bekliyor",
   "★ Style Collection": "★ Stil Koleksiyonu",
-  "Winter Tidy-Up: {0}/{1} cleans": "Kış Temizliği {0}/{1}"
+  "Winter Tidy-Up: {0}/{1} cleans": "Kış Temizliği {0}/{1}",
+  "Game Center": "Game Center"
 };

@@ -401,6 +401,17 @@ export const ICON_ART = {
     P.px(1, 8, K.wood3); P.px(14, 8, K.wood3); P.px(1, 13, K.wood3); P.px(14, 13, K.wood3);
     P.shape(5, 9, 6, 4, () => K.paper, { edge: 0.5 }); P.orb(8, 11, 1.6, 1.6, K.butter2, { amt: 0 });
   },
+  // pokal för Game Center-raden (1.1): skål i smörgult med handtag, fot och träsockel
+  trophy(P, K) {
+    P.shape(0, 2, 4, 6, (X, Y) => { const d = Math.hypot(X + 0.5 - 3.4, Y + 0.5 - 4.6); return d >= 1.5 && d <= 2.9 && X < 3 ? K.butter2 : null; }, { edge: 0.6 });
+    P.shape(12, 2, 4, 6, (X, Y) => { const d = Math.hypot(X + 0.5 - 12.6, Y + 0.5 - 4.6); return d >= 1.5 && d <= 2.9 && X > 12 ? K.butter2 : null; }, { edge: 0.6 });
+    P.poly([[2.6, 1], [13.4, 1], [12.8, 5.4], [10.6, 8.8], [5.4, 8.8], [3.2, 5.4]], (X) => (X < 6 ? K.butter1 : X > 10 ? dk(K.butter2, 0.1) : K.butter2));
+    P.shape(3, 1, 10, 1, () => K.butter0, { edge: 0, amt: 0 });
+    P.shape(7, 9, 2, 3, () => K.butter3, { edge: 0.4 });
+    P.shape(5, 11, 6, 1, () => K.butter2, { edge: 0.4, amt: 0 });
+    P.shape(3, 12, 10, 3, () => K.wood2);
+    P.px(5, 3, WHITE); P.px(5, 4, K.butter0); P.px(6, 3, K.butter0);
+  },
   palette(P, K) {
     P.orb(8, 8.4, 7.4, 6.4, (X, Y) => (Math.hypot(X + 0.5 - 11.2, Y + 0.5 - 11.6) < 1.6 || (X >= 14 && Y >= 9 && Y <= 10) ? null : K.wood0), { dith: 0.1 });
     for (const [x, y, c] of [[4.5, 7, K.coral2], [7.5, 4.5, K.sea3], [11.2, 5.4, K.mint2], [4.8, 10.8, K.butter2], [8, 12.4, K.lav2]]) P.orb(x, y, 1.6, 1.6, c, { amt: 0 });

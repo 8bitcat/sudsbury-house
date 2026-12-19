@@ -391,5 +391,6 @@ export default {
   "Come back every day for a gift, rent and rooms to tidy. Tap the gift and open your first one!": "Kom elke dag terug voor een cadeau, huur en kamers om op te ruimen. Tik op het cadeau en open je eerste!",
   "Waiting for your tap": "Wacht op je tik",
   "★ Style Collection": "★ Stijlcollectie",
-  "Winter Tidy-Up: {0}/{1} cleans": "Winterschoonmaak {0}/{1}"
+  "Winter Tidy-Up: {0}/{1} cleans": "Winterschoonmaak {0}/{1}",
+  "Game Center": "Game Center"
 };
