@@ -291,7 +291,7 @@ async function shareBook(room, before, after) {
   try {
     const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
     const file = new File([blob], 'sudsbury-house.png', { type: 'image/png' });
-    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: L(['My {0} in Sudsbury House – before and after!', 'Mitt {0} i Sudsbury House – före och efter!'], L(room.name).toLowerCase()) }); return; }
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: L(['{0} in Sudsbury House – before and after!', '{0} i Sudsbury House – före och efter!'], L(room.name)) }); return; }
   } catch { /* avbrutet eller ingen bilddelning */ }
   G.invite?.();
 }
@@ -343,7 +343,7 @@ M.roominfo = (c, d) => {
   for (let s = 0; s < 3; s++) text(c, s < st.stars ? '★' : '☆', r.x + r.w / 2 - 14 + s * 10, y, { color: P.butter2, outline: P.ink0 });
   y += 12;
   const w = wishOf(d.id);
-  if (w) { const st2 = STYLES[w.slot].find((x) => x.id === w.style); panel(c, r.x, y, r.w, 20, w.ok ? 'mint' : 'butter'); heart(c, r.x + 5, y + 7, w.ok ? P.coral1 : P.coral2); text(c, w.ok ? L(['The guest is happy!', 'Gästen är nöjd!']) : L(['Guest wish: {0}', 'Gästen önskar: {0}'], L(st2.name).toLowerCase()), r.x + 16, y + 6, { color: P.ink0 }); y += 24; }
+  if (w) { const st2 = STYLES[w.slot].find((x) => x.id === w.style); panel(c, r.x, y, r.w, 20, w.ok ? 'mint' : 'butter'); heart(c, r.x + 5, y + 7, w.ok ? P.coral1 : P.coral2); text(c, w.ok ? L(['The guest is happy!', 'Gästen är nöjd!']) : L(['Guest wish: {0}', 'Gästen önskar: {0}'], L(st2.name)), r.x + 16, y + 6, { color: P.ink0 }); y += 24; }
   else para(c, L(room.about), r.x + 2, y, r.w - 4, { color: P.ink3, align: 'c' });
   if (doneRooms().length) button(c, r.x + 14, r.y + r.h - 56, r.w - 28, 22, L(['House book: before & after', 'Husboken: före och efter']), () => { G.close(); G.show('book', { i: doneRooms().findIndex((x) => x.id === d.id) }); }, { kind: 'card', icon: 'info' });
   button(c, r.x + 14, r.y + r.h - 28, r.w - 28, 22, L(['Restyle the room', 'Inred om rummet']), () => { G.close(); G.startClean?.(d.id, false, { restyle: true }); }, { kind: 'coral', icon: 'palette' });

@@ -114,7 +114,7 @@ export function ensureJob(id, quick, o) {
   if (j.toy === undefined) { const r = rndf(j.seed + 5); j.toy = j.restyle || first ? null : { x: Math.round(20 + r() * (RW - 40)), y: Math.round(132 + r() * (RH - 150)), k: TOYS[Math.floor(r() * TOYS.length)], got: false }; }
   W.drag = null; W.fx = []; W.fly = []; W.combo = { n: 0, t: -9 }; W.preview = null; W.stageT = G.t; W.tool = 'cloth'; W.slot = 'wall'; W.idleT = G.t;
   W.before = j.restyle ? null : snapshot(j);
-  if (j.restyle) { const w = wishOf(j.room); if (w && !w.ok) { const st = STYLES[w.slot].find((x) => x.id === w.style); W.slot = w.slot; setTimeout(() => say(L(['The guest wishes for: {0}. Look for the heart!', 'Gästen önskar sig: {0}. Leta efter hjärtat!'], L(st.name).toLowerCase()), roomBox().x + W.cat.x + 7, roomBox().y + W.cat.y - 18, 3.5), 300); } }
+  if (j.restyle) { const w = wishOf(j.room); if (w && !w.ok) { const st = STYLES[w.slot].find((x) => x.id === w.style); W.slot = w.slot; setTimeout(() => say(L(['The guest wishes for: {0}. Look for the heart!', 'Gästen önskar sig: {0}. Leta efter hjärtat!'], L(st.name)), roomBox().x + W.cat.x + 7, roomBox().y + W.cat.y - 18, 3.5), 300); } }
   if (!j.quick && !S.rooms[j.room].decor) setDecor(j.room, 'wall', null);
   persist();
   return j;
@@ -292,10 +292,10 @@ function drawIdle(c, b) {
     text(c, `${Math.min(S.coins, nr.cost)}/${nr.cost}`, tb.x + tb.w - 12, y, { color: k >= 1 ? P.mint4 : P.ink1, align: 'r' });
     y += 12; rect(c, tb.x + 12, y, bw, 9, P.ink0); rect(c, tb.x + 13, y + 1, Math.round((bw - 2) * k), 7, k >= 1 ? P.mint2 : P.butter1); y += 16;
   }
-  y += para(c, L(['New guests check out tomorrow morning – then there is more to tidy.', 'Gästerna checkar ut i morgon bitti – då finns det mer att städa.']), tb.x + 8, y, tb.w - 16, { color: P.ink1, align: 'c' }) * LINE + 6;
+  y += para(c, L(['Guests check out tomorrow morning – then there is more to tidy.', 'Gästerna checkar ut i morgon bitti – då finns det mer att städa.']), tb.x + 8, y, tb.w - 16, { color: P.ink1, align: 'c' }) * LINE + 6;
   const bh = 22, gap = 6, by = Math.max(y, tb.y + tb.h - bh * 2 - gap - 8);
-  button(c, tb.x + 14, by, tb.w - 28, bh, nr && S.coins >= nr.cost ? L(['Open {0}', 'Öppna {0}'], L(nr.name)) : L(['To the house', 'Till huset']), () => G.go('house'), { kind: 'coral', icon: 'house' });
-  if (done.length) button(c, tb.x + 14, by + bh + gap, tb.w - 28, bh, L(['Restyle {0}', 'Inred om {0}'], L(roomOf(show).name).toLowerCase()), () => G.startClean?.(show, false, { restyle: true }), { kind: 'card', icon: 'palette' });
+  button(c, tb.x + 14, by, tb.w - 28, bh, nr && S.coins >= nr.cost ? L(['Open the next room', 'Öppna nästa rum']) : L(['To the house', 'Till huset']), () => G.go('house'), { kind: 'coral', icon: 'house' });
+  if (done.length) button(c, tb.x + 14, by + bh + gap, tb.w - 28, bh, L(['Restyle the room', 'Inred om rummet']), () => G.startClean?.(show, false, { restyle: true }), { kind: 'card', icon: 'palette' });
 }
 // banderollen när ett nytt steg börjar (a5): glider in från vänster, står kvar en stund och glider ut åt höger
 function drawBanner(c, b, j) {

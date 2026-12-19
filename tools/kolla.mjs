@@ -16,12 +16,12 @@ async function open(save, extra = '') {
   c = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   await c.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
   await c.route('**/8bitcat.github.io/**', (r) => r.fulfill({ status: 404, body: '' }));
-  await c.route('**/sudsbury.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"handelser":[]}' }));
+  await c.route('**/sudsbury.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: process.env.JUL ? '{"handelser":[{"id":"vinter26","start":"2026-12-18","slut":"2027-01-10","bonus":0.5,"mal":5,"gava":{"coins":500,"soap":3},"namn":["Winter Tidy-Up","Vinterstädningen"]}]}' : '{"handelser":[]}' }));
   await c.addInitScript((s) => { window.__prov = 1; window.__tl = {}; if (s) localStorage.setItem('sudsbury.save', JSON.stringify(s)); }, save);
   pg = await c.newPage();
   pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push('console: ' + m.text()));
-  await pg.goto(`http://127.0.0.1:${PORT}/?lang=sv&notch=1&dag=2026-12-19${extra}`);
-  await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 20000 });
+  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${process.env.SPRAK || "sv"}&notch=1&dag=2026-12-19${extra}`);
+  try { await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 15000 }); } catch (e) { console.log('START MISSLYCKADES', errs.join('\n')); process.exit(1); }
   await pg.waitForTimeout(400);
 }
 const BORTA = JSON.parse(JSON.stringify(MITT)); Object.assign(BORTA, { days: ['2026-12-17'], messDay: '2026-12-17', rent: '2026-12-17', gift: { i: 1, last: '2026-12-17' } });
