@@ -18,6 +18,8 @@ function read() {
   } catch { return fresh(); }
 }
 export const S = read();
+// Hela huset: rum som kommit till efter köpet öppnas också
+try { if (JSON.parse(localStorage.getItem(KOP_KEY) || '{}')?.own?.allt) for (const r of ROOMS) S.rooms[r.id].open = true; } catch { /* ok */ }
 export const isNew = !localStorage.getItem(KEY);
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ingen lagring */ } }
 

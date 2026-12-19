@@ -106,6 +106,19 @@ export const ROOMS = [
     fixes: [['plant', 24, 96], ['plant', 192, 96], ['window', 108, 44]],
     dirt: { dust: 0.6, stains: 6, webs: 4 },
   },
+  // två rum utanför huset vid havet (s7), efter de åtta i huset
+  {
+    id: 'beach', name: ['The Beach Hut', 'Strandboden'], cost: 2000, outside: true,
+    about: ['A blue hut on the sand with a surfboard, a life ring and sea-smelling towels.', 'En blå bod på stranden med surfbräda, livboj och handdukar som luktar hav.'],
+    bins: ['trash', 'laundry', 'box'], items: [], fixes: [],
+    dirt: { dust: 0.62, stains: 6, webs: 3 },
+  },
+  {
+    id: 'lighthouse', name: ['The Lighthouse', 'Fyren'], cost: 2600, outside: true,
+    about: ['The round room under the lamp, with a great brass lens and a spiral stair.', 'Det runda rummet under lampan, med en stor lins av mässing och en spiraltrappa.'],
+    bins: ['trash', 'chest', 'box'], items: [], fixes: [],
+    dirt: { dust: 0.65, stains: 6, webs: 5 },
+  },
 ];
 export const ROOM_IDX = Object.fromEntries(ROOMS.map((r, i) => [r.id, i]));
 // rum som har målats om (js/rooms/<id>.js) har sina egna saker, trasiga saker och ytor att lägga saker på

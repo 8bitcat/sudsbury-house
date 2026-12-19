@@ -7,4 +7,6 @@ import * as living from './living.js';
 import * as library from './library.js';
 import * as attic from './attic.js';
 import * as garden from './garden.js';
-export const ART = { hall, kitchen, bath, guest, living, library, attic, garden };
+import * as beach from './beach.js';
+import * as lighthouse from './lighthouse.js';
+export const ART = { hall, kitchen, bath, guest, living, library, attic, garden, beach, lighthouse };
