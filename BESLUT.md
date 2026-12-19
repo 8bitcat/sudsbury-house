@@ -53,3 +53,4 @@
   - Game Center: prestationen suds.stilsamlare väntar till nästa version, eftersom Apple inte hade bilden klar. Övriga 15 prestationer och de 2 topplistorna går med i inskicket.
   - Kollar före inskick: likhetskollen högst 9 % (Tinker Lane), inskickskoll 0 fel, game-center-entitlement i bygget, CHN av, AFTER_APPROVAL, TestFlight: bygge 4 IN_BETA_TESTING och Carl INSTALLED.
   - Verktygen: asc-gamecenter.mjs godtar versionen i READY_FOR_REVIEW, och «already added» räknas som klart. asc-app.mjs bilder --om kräver att versionen inte ligger i ett utkast till inskick, annars låser Apple skärmbilderna.
+- 2026-12-19 08:09 1.1 (bygge 4) inskickad till App Review, inskick c67f7727, AFTER_APPROVAL, med Game Center (2 topplistor, 15 prestationer) och nya butiksbilder i 15 språk. Rapporten 28/28 klar.
