@@ -9,7 +9,7 @@ import { play } from './sound.js';
 import { ROOMS } from './data.js';
 import { S, nextRoom, canOpen, openRoom, decorOf, rentDue, collectRent, curJob, today, wishOf } from './state.js';
 import { heart } from './room.js';
-import { drawRoom, cat, small, RW, RH } from './scene.js';
+import { drawRoom, cat, smallLive, RW, RH } from './scene.js';
 import { houseArt, boatSprite, SKY_TOP, SEA_DEEP } from './house-art.js';
 import { lage as handelseLage } from './handelse.js';
 
@@ -17,7 +17,7 @@ import { lage as handelseLage } from './handelse.js';
 const POS = { hall: [0, 0], kitchen: [1, 0], living: [0, 1], garden: [1, 1], bath: [0, 2], guest: [1, 2], library: [0, 3], attic: [1, 3] };
 const thumbs = new Map();
 function thumb(id, state) {
-  const d = decorOf(id), key = id + state + JSON.stringify(d) + (state === 'locked' ? 0 : Math.floor(G.t) % 4);
+  const d = decorOf(id), key = id + state + JSON.stringify(d) + (state === 'locked' ? 0 : Math.floor(G.t + (id.length * 7 + id.charCodeAt(0)) % 10 / 10) % 4);
   let e = thumbs.get(id);
   if (e && e.key === key) return e.cv;
   if (!e) { e = { cv: document.createElement('canvas') }; e.cv.width = RW; e.cv.height = RH; thumbs.set(id, e); }
@@ -97,11 +97,12 @@ export function drawHouse(c) {
   // rummen
   for (const { r, st, state, x, y: ry0 } of rooms) {
     const rx = x, ry = oy + ry0;
+    if (ry > bot + 20 || ry + ch < top - 20) continue;   // utanför skärmen
     if (state !== 'locked' && state !== 'next') {
       const im = thumb(r.id, state);
       c.save(); c.beginPath(); c.rect(rx, ry, cw, ch); c.clip();
       c.imageSmoothingEnabled = false;
-      const sc = cw / RW; c.drawImage(small(im, cw, RH * sc, thumbs.get(r.id).n + ':'), rx, ry - Math.round((RH * sc - ch) * 0.35));
+      const sc = cw / RW; c.drawImage(smallLive(im, cw, RH * sc, thumbs.get(r.id).n + ':'), rx, ry - Math.round((RH * sc - ch) * 0.35));
       if (state === 'open') { rect(c, rx, ry, cw, ch, 'rgba(95,81,58,0.35)'); }
       if (state === 'done') { for (let i = 0; i < 3; i++) { const k = (t * 0.5 + i / 3 + r.cost * 0.001) % 1; if (k < 0.3) sparkle(c, rx + 8 + ((i * 37 + r.cost) % (cw - 16)), ry + 6 + ((i * 23) % (ch - 12)), 1, P.white); } }
       c.restore();

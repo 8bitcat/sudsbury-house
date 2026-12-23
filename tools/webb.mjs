@@ -3,7 +3,8 @@
 // strax efter att skriptet har kört klart (Playwright stänger då sin egen webbläsare, aldrig någon annans).
 import { chromium as cr } from 'playwright';
 export const chromium = {
-  async launch(o) {
+  async launch(o = {}) {
+    o = { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'], ...o };   // grafikkortet: mycket lättare för processorn
     const b = await cr.launch(o), riktig = b.close.bind(b);
     b.close = async () => {
       await Promise.all(b.contexts().map((c) => c.close().catch(() => {})));
