@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Händelser i App Store (In-App Events) för Sudsbury House via API (kopierad från Cafe Tycoons verktyg 2026-12-15,
 // grundregel 11 i «Bygg om och skicka in»). Händelsen hör till Vinterstädningen i spelet (js/handelse.js, datumen från
 // sudsbury.8bitcat.io/styr: +50 % mynt per städning, 5 städningar ger 500 mynt och 3 lödderbomber).

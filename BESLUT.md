@@ -75,3 +75,4 @@
   - Startpaketets nedräkning och märket «Populärast» är borttagna. Högst ett självvisat köperbjudande per spelpass, Startpaketet före Myntburken. Inga priser i App Store är ändrade.
   - Mätt, vanlig spelare: nio av tio köp inom 3,9 min (förut 7,2), något nytt 14 av 14 dagar (förut 12), alla rum och stilar dag 25 (förut 22). Mynten räcker inte till allt förrän efter dag 90.
   - Under Vinterstädningen (+50 % mynt till 10 jan) är allt upplåst dag 16 (förut 15) och något nytt kommer 10 av 14 dagar (förut 12).
+- 2026-12-23 1.2 godkänd och ute i App Store. De sista 22 medaljbilderna uppladdade (240 av 240), och alla 16 prestationer inskickade i ett eget Game Center-inskick, d49dd172.

@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Sudsbury Houses köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // quillmoor-cases/app/tools/asc-iap.mjs 2026-12-13 (via Pebblepond), köpen ändrade för Sudsbury House 2026-12-14. Priser i USD med USA som basland (Apple räknar om övriga länder):
 // exakt dollarpriset i PLAN.md. En förbrukningsvara (CONSUMABLE, Myntburken) och fyra engångsköp. Alla länder utom Kina.

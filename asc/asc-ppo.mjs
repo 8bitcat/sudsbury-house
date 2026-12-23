@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Product Page Optimization (grundregel 13): A/B-test av skärmbilderna på Sudsbury Houses produktsida via ASC API v2
 // (kopierad från Burger Tycoons verktyg 2026-12-15). Apple visar originalet och varianterna för olika besökare och
 // räknar nedladdningar per variant. Skärmbilder kräver inget nytt bygge. En ikonvariant kräver en alternativ ikon i
@@ -9,11 +10,10 @@
 //   node asc/asc-ppo.mjs skicka 1.0           experimentet till App Review (eget inskick); kräver att 1.0 är READY_FOR_SALE
 //   node asc/asc-ppo.mjs starta 1.0           startar testet när Apple godkänt det
 //   node asc/asc-ppo.mjs stoppa               avslutar testet (vinnaren väljs i ASC: «Apply treatment»)
-// ORDNING (19 dec): testet startar först när 1.1 är ute (READY_FOR_SALE): skapa → bilder → skicka 1.1 → starta 1.1.
-// En ny App Store-version som släpps under testet avbryter det, så 1.1 väntar tills resultatet är säkert (självuppdateringar
-// påverkar inte testet).
+// ORDNING: när versionen är ute (READY_FOR_SALE): skapa → bilder → skicka 1.2 → starta 1.2. En ny App Store-version avbryter
+// inte testet (kollat hos Apple 23 dec, OMRITNING.md punkt 6). Utkastet 27e5c47e (1.1) döptes om till 1.2 och fick de nya bilderna 23 dec.
 //
-// Testet «Skarmbilder: fore/efter, huset eller plocka forst (1.1)»: originalet (före och efter i Husboken först, p6) mot
+// Testet «Skarmbilder: fore/efter, huset eller plocka forst (1.2)»: originalet (före och efter i Husboken först, p6) mot
 //   huset = huset med fem glänsande rum först · plocka = 1.0-ordningen (plocka, skrubba, inred) med före och efter sist.
 // trafficProportion 66: två tredjedelar av besökarna ser en variant (delas lika), en tredjedel originalet.
 // UTVÄRDERING: tidigast efter 14 dagar, gärna 4–6 veckor. Resultatet läses i App Store Connect → Product Page Optimization
@@ -33,7 +33,7 @@ function jwt() {
   return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
 const API = 'https://api.appstoreconnect.apple.com';
-// tornets gemensamma paus (_lock/asc-paus.json) och högst ett anrop var 3:e sekund, som asc-gamecenter.mjs
+// tornets gemensamma paus (_lock/asc-paus.json) och högst ett anrop var 1,5:e sekund, som asc-app.mjs
 let senast = 0;
 async function call(method, p, body, forsok = 0) {
   for (;;) {
@@ -42,7 +42,7 @@ async function call(method, p, body, forsok = 0) {
     console.log(`ASC-paus (tornet) till ${new Date(till).toLocaleTimeString('sv-SE')} – väntar`);
     await new Promise((res) => setTimeout(res, Math.min(till - Date.now() + 1000, 60000)));
   }
-  const vanta = senast + 3000 - Date.now(); if (vanta > 0) await new Promise((res) => setTimeout(res, vanta));
+  const vanta = senast + 1500 - Date.now(); if (vanta > 0) await new Promise((res) => setTimeout(res, vanta));
   senast = Date.now();
   let r;
   try { r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); }
@@ -57,10 +57,10 @@ const get = (p) => call('GET', p);
 async function alla(p) { const out = []; let next = p; while (next) { const j = await get(next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const rel = (type, id) => ({ data: { type, id } });
 
-export const TEST = { namn: 'Skarmbilder: fore/efter, huset eller plocka forst (1.1)', trafik: 66, varianter: { huset: 'Huset forst', plocka: 'Plocka forst' } };
+export const TEST = { namn: 'Skarmbilder: fore/efter, huset eller plocka forst (1.2)', trafik: 66, varianter: { huset: 'Huset forst', plocka: 'Plocka forst' } };
 // ASC-språk → bildmapp (alla 15 språk har egna skärmbilder)
 const MAPP = { 'en-US': 'en', sv: 'sv', 'de-DE': 'de', 'fr-FR': 'fr', 'es-ES': 'es', it: 'it', 'pt-BR': 'pt', 'nl-NL': 'nl', no: 'nb', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', ms: 'ms' };
-const BILDSET = [{ typ: 'APP_IPHONE_67', prefix: 'iphone69-' }, { typ: 'APP_IPHONE_65', prefix: 'iphone65-' }, { typ: 'APP_IPAD_PRO_3GEN_129', prefix: 'ipad-' }];
+const BILDSET = [{ typ: 'APP_IPHONE_67', prefix: 'iphone69-' }, { typ: 'APP_IPAD_PRO_3GEN_129', prefix: 'ipad-' }];
 
 const experiment = async () => (await alla(`/v1/apps/${APP}/appStoreVersionExperimentsV2?limit=50`)).find((e) => e.attributes.name === TEST.namn);
 const varianter = (ex) => alla(`/v2/appStoreVersionExperiments/${ex.id}/appStoreVersionExperimentTreatments?limit=50`);
@@ -88,6 +88,12 @@ async function lage() {
 
 async function skapa() {
   let ex = await experiment();
+  // Apple tillåter bara ett utkast åt gången: ett eget utkast som aldrig skickats in byter namn och återanvänds (bilder byter bilderna)
+  const utkast = ex ? null : (await alla(`/v1/apps/${APP}/appStoreVersionExperimentsV2?limit=50`)).find((e) => e.attributes.state === 'PREPARE_FOR_SUBMISSION');
+  if (utkast) {
+    ex = (await call('PATCH', `/v2/appStoreVersionExperiments/${utkast.id}`, { data: { type: 'appStoreVersionExperiments', id: utkast.id, attributes: { name: TEST.namn, trafficProportion: TEST.trafik } } })).data;
+    console.log(`✓ utkastet ${ex.id} heter nu «${ex.attributes.name}»`);
+  }
   if (!ex) {
     ex = (await call('POST', '/v2/appStoreVersionExperiments', { data: { type: 'appStoreVersionExperiments', attributes: { name: TEST.namn, platform: 'IOS', trafficProportion: TEST.trafik }, relationships: { app: rel('apps', APP) } } })).data;
     console.log(`✓ experiment ${ex.id}`);
@@ -146,15 +152,20 @@ async function bilder(bara) {
       const mapp = path.join(APPDIR, 'store', `ppo-${id}`, MAPP[l.attributes.locale] || 'en');
       if (!fs.existsSync(mapp)) { console.log(`✗ ${id} ${l.attributes.locale}: ${mapp} saknas`); process.exitCode = 1; continue; }
       const sets = await alla(`/v1/appStoreVersionExperimentTreatmentLocalizations/${l.id}/appScreenshotSets?limit=10`);
+      // bara 6,9" till iPhone (Carl 23 dec): Apple kopierar originalets 6,5"-set till varianten, och det har originalets ordning
+      const g65 = sets.find((s) => s.attributes.screenshotDisplayType === 'APP_IPHONE_65');
+      if (g65) { await call('DELETE', `/v1/appScreenshotSets/${g65.id}`); console.log(`- ${id} ${l.attributes.locale}: 6,5"-setet borttaget`); }
       for (const B of BILDSET) {
         const filer = fs.readdirSync(mapp).filter((f) => f.startsWith(B.prefix) && f.endsWith('.png')).sort((a, b) => parseInt(a.split('-')[1]) - parseInt(b.split('-')[1])).slice(0, 10);
         if (!filer.length) continue;
         let set = sets.find((s) => s.attributes.screenshotDisplayType === B.typ);
-        if (!set) set = (await call('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: B.typ }, relationships: { appStoreVersionExperimentTreatmentLocalization: rel('appStoreVersionExperimentTreatmentLocalizations', l.id) } } })).data;
-        const gamla = await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots?limit=20`);
+        const nyttSet = async () => (await call('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: B.typ }, relationships: { appStoreVersionExperimentTreatmentLocalization: rel('appStoreVersionExperimentTreatmentLocalizations', l.id) } } })).data;
+        const gamla = set ? await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots?limit=20`) : [];
         // Apple kopierar originalets bilder (samma filnamn) till en ny variant: hoppa bara över när md5 är variantens egna (--om byter ändå)
         if (!process.argv.includes('--om') && gamla.length === filer.length && gamla.every((g, i) => g.attributes.fileName === filer[i] && g.attributes.assetDeliveryState?.state === 'COMPLETE' && g.attributes.sourceFileChecksum === crypto.createHash('md5').update(fs.readFileSync(path.join(mapp, filer[i]))).digest('hex'))) { console.log(`- ${id} ${l.attributes.locale} ${B.typ}: redan uppladdade`); continue; }
-        for (const g of gamla) await call('DELETE', `/v1/appScreenshots/${g.id}`);
+        // hela setet bort i ett anrop i stället för en bild i taget (timkvoten delas av alla spel)
+        if (set && gamla.length) { await call('DELETE', `/v1/appScreenshotSets/${set.id}`); set = null; }
+        set ||= await nyttSet();
         const res = [];
         for (const f of filer) res.push(await laddaUpp(set.id, path.join(mapp, f)));
         const fel = res.filter((x) => x !== 'COMPLETE');

@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Game Center för Sudsbury House (kopia av Cafe Tycoons app/tools/asc-gamecenter.mjs, 6142395) i App Store Connect via
 // ASC API (v2-resurserna). Läser app/gamecenter.json; bilderna app/gc/<id>.png görs av tools/gc-bilder.mjs.
 // Samma API-nyckel som asc/asc-app.mjs och ios-linux/asc-xtool.mjs. Skriver aldrig ut nycklar eller tokens.
@@ -11,6 +12,7 @@
 //   node asc/asc-gamecenter.mjs inskick [--version 1.1]   lägger topplistornas och prestationernas nya versioner
 //                                              i samma inskick (reviewSubmission) som appversionen. Skickar INTE:
 //                                              kör sedan node asc/asc-app.mjs skicka, som tar samma utkast.
+//   inskick --bara-gc [--skicka]   bara Game Center-versionerna i ett eget inskick, utan appversion
 //   --nya-bilder   (allt) byter prestationsbilder som redan finns, om versionen går att ändra
 //   --utan-version (allt) hoppar över steget «version» (Sudsbury 15 dec: 1.0 väntar på granskning, GC ska till 1.1)
 // Första gången Game Center används måste topplistor och prestationer granskas tillsammans med en appversion
@@ -295,21 +297,22 @@ async function version() {
 
 // ---------- inskick: GC-versionerna i samma reviewSubmission som appversionen (skickar inte) ----------
 async function inskick() {
-  const { v } = await redigerbarVersion();
-  if (!v) throw new Error('ingen redigerbar appversion – skapa 1.1 i App Store Connect först');
-  await version();
+  // --bara-gc: ett eget inskick utan appversion (OMRITNING.md punkt 6: medaljbilderna byts efter att versionen är godkänd)
+  const baraGc = flagga('bara-gc'), v = baraGc ? null : (await redigerbarVersion()).v;
+  if (!v && !baraGc) throw new Error('ingen redigerbar appversion – skapa en i App Store Connect först, eller kör med --bara-gc');
+  if (v) await version();
   const gcd = await detalj(false);
   if (!gcd) throw new Error('Game Center är inte på för appen – kör allt först');
   const rss = await alla(`/v1/reviewSubmissions?filter[app]=${APPID}&filter[platform]=IOS&limit=50`);
   let rs = null;
   for (const r of rss.filter((x) => ['UNRESOLVED_ISSUES', 'READY_FOR_REVIEW'].includes(x.attributes.state))) {
     const it = await alla(`/v1/reviewSubmissions/${r.id}/items?limit=50`);
-    if (it.some((i) => i.relationships?.appStoreVersion?.data?.id === v.id)) { rs = r; break; }
+    if (it.some((i) => v && i.relationships?.appStoreVersion?.data?.id === v.id)) { rs = r; break; }
   }
   rs ||= rss.find((r) => r.attributes.state === 'READY_FOR_REVIEW');
   if (!rs) rs = (await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: rel('apps', APPID) } } })).data;
   const items = await alla(`/v1/reviewSubmissions/${rs.id}/items?limit=50`);
-  if (!items.some((i) => i.relationships?.appStoreVersion?.data?.id === v.id)) {
+  if (v && !items.some((i) => i.relationships?.appStoreVersion?.data?.id === v.id)) {
     // items-listan saknar ibland relationsdata: «already added» betyder att versionen redan är med (19 dec)
     try {
       await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), appStoreVersion: rel('appStoreVersions', v.id) } } });
@@ -317,6 +320,7 @@ async function inskick() {
     } catch (e) { if (!/already added/.test(String(e.message || e))) throw e; console.log(`✓ version ${v.attributes.versionString} redan i inskicket ${rs.id.slice(0, 8)}`); }
   }
   const iInskick = new Set(items.flatMap((i) => [i.relationships?.gameCenterLeaderboardVersion?.data?.id, i.relationships?.gameCenterAchievementVersion?.data?.id]).filter(Boolean));
+  let vantar = 0, fel = 0;
   for (const s of ['lb', 'ach']) for (const res of await finns(gcd, s)) {
     if (!res.attributes.vendorIdentifier?.startsWith(PREFIX) || res.attributes.archived) continue;
     const gv = (await versioner(s, res.id)).find((x) => REDIGERBAR.includes(x.attributes.state));
@@ -328,14 +332,20 @@ async function inskick() {
       const ls = await lokaler(s, gv.id);
       let klar = !!spec && ls.length >= Object.keys(spec.namn || {}).length;
       for (const l of klar ? ls : []) { const im = await bildAv(l); if (!im || !['COMPLETE', 'UPLOAD_COMPLETE'].includes(im.attributes?.assetDeliveryState?.state)) { klar = false; break; } }
-      if (!klar) { console.log(`- väntar till nästa version (bild eller språk saknas): ${res.attributes.vendorIdentifier}`); continue; }
+      if (!klar) { vantar++; console.log(`- väntar till nästa version (bild eller språk saknas): ${res.attributes.vendorIdentifier}`); continue; }
     }
     try {
       await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), [SLAG[s].item]: rel(SLAG[s].vtyp, gv.id) } } });
       console.log(`✓ med i inskicket: ${res.attributes.vendorIdentifier} (version ${gv.attributes.version})`);
-    } catch (e) { console.log(`✗ ${res.attributes.vendorIdentifier} kunde inte läggas i inskicket: ${kort(e)}`); }
+    } catch (e) { fel++; console.log(`✗ ${res.attributes.vendorIdentifier} kunde inte läggas i inskicket: ${kort(e)}`); }
   }
-  console.log(`Inskicket ${rs.id} (${rs.attributes.state}) är INTE skickat. Skicka med: node asc/asc-app.mjs skicka`);
+  if (baraGc && flagga('skicka')) {
+    if (vantar || fel) throw new Error(`skickar INTE: ${vantar} väntar på bild eller språk, ${fel} kunde inte läggas till`);
+    await call('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { submitted: true } } });
+    const st = (await call('GET', `/v1/reviewSubmissions/${rs.id}`)).data.attributes.state;
+    console.log(`✓ Game Center inskickat till App Review: ${rs.id} ${st}`); return;
+  }
+  console.log(`Inskicket ${rs.id} (${rs.attributes.state}) är INTE skickat. Skicka med: node asc/asc-app.mjs skicka (bara Game Center: inskick --bara-gc --skicka)`);
 }
 
 // ---------- kommandon ----------

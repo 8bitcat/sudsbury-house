@@ -11,7 +11,7 @@ const KALLA = 'app/store/skarmbilder';
 let n = 0;
 for (const [variant, ordning] of Object.entries(ORDNING)) for (const sprak of fs.readdirSync(KALLA)) {
   const ut = path.join('app/store', `ppo-${variant}`, sprak); fs.mkdirSync(ut, { recursive: true });
-  for (const enhet of ['iphone69', 'iphone65', 'ipad']) ordning.forEach((fran, i) => {
+  for (const enhet of ['iphone69', 'ipad']) ordning.forEach((fran, i) => {
     const f = path.join(KALLA, sprak, `${enhet}-${fran}.png`);
     if (fs.existsSync(f)) { fs.copyFileSync(f, path.join(ut, `${enhet}-${i + 1}.png`)); n++; }
   });
