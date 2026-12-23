@@ -5,7 +5,7 @@
 - **1.2 (bygge 5)** är godkänd och ute i App Store sedan 23 dec (inskick 09070f6e). Ny appikon och nya butiksbilder på 15 språk, bytta 23 dec. Siffror före och efter det går inte att jämföra rakt av.
 - **Självuppdateringen 1.1.2** (balansen: rummens standard och bättre städverktyg) är släppt 23 dec av balansarbetet, tagg och text i BESLUT.md/git.
 - **Game Center:** alla 240 medaljbilder (16 prestationer × 15 språk) är bytta. Inskickade 23 dec 20:04 i ett eget inskick, d49dd172 (WAITING_FOR_REVIEW), med den nya prestationen `suds.stilsamlare`. Spelarna ser de gamla medaljerna tills det är godkänt.
-- **PPO-testet:** PPORAD
+- **PPO-testet:** experiment 27e5c47e «… (1.2)» med de nya bilderna (15 språk, varianterna Huset först och Plocka först) är inskickat 23 dec 20:26, inskick 910cad96. Det ska startas när Apple har godkänt det.
 
 ## Verktyg som är nya
 - `node tools/omritning.mjs fore|efter [filter]` tar 44 skärmbilder på cirka 30 s. `tools/webb.mjs` gör att webbläsaren stängs direkt och använder grafikkortet.
