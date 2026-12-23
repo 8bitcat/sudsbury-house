@@ -27,7 +27,7 @@ const BUNDLE = 'io.eightbitcat.sudsbury', APPID = '6847179957', PREFIX = 'suds.'
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
 const flagga = (n) => args.includes('--' + n);
-const cmd = args.find((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1] === '--version')) || 'koll';
+const cmd = args.find((a, i) => !a.startsWith('--') && !(i > 0 && ['--version', '--id', '--lokal'].includes(args[i - 1]))) || 'koll';
 
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
@@ -384,6 +384,17 @@ async function allt() {
   else await version();
 }
 
-const kor = { koll, allt, version, inskick }[cmd];
+// ---------- en enda bild (få anrop): node asc/asc-gamecenter.mjs enbild --id gavor_7 --lokal fi --nya-bilder ----------
+async function enbild() {
+  const x = SPEC.achievements.find((a) => a.id === opt('id', '')); if (!x) throw new Error('--id saknas i gamecenter.json');
+  const res = (await finns(await detalj(false), 'ach')).find((r) => r.attributes.vendorIdentifier === PREFIX + x.id);
+  const v = (await versioner('ach', res.id))[0];
+  if (!REDIGERBAR.includes(v.attributes.state)) throw new Error(`versionen är ${v.attributes.state}`);
+  const l = (await lokaler('ach', v.id)).find((y) => y.attributes.locale === opt('lokal', ''));
+  await bild(l, path.resolve(APP, x.bild));
+  console.log(`${x.id} ${l.attributes.locale}: ${(await bildAv(l))?.attributes?.assetDeliveryState?.state || 'INGEN BILD'} (version ${v.attributes.version} ${v.attributes.state})`);
+}
+
+const kor = { koll, allt, version, inskick, enbild }[cmd];
 if (!kor) { console.log('kommandon: koll | allt [--nya-bilder] [--utan-version] | version [--version 1.1] | inskick [--version 1.1]'); process.exit(1); }
 kor().catch((e) => { console.error('FEL', e.message); process.exit(1); });

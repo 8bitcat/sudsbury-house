@@ -5,8 +5,8 @@
 - **Självuppdateringen 1.1.1** är ute (tagg v1.1.1).
 - **1.1 (bygge 4)** är ute i App Store.
 - **1.2 (bygge 5)** har ny appikon, och nya butiksbilder på 15 språk (bytta 23 dec; siffror före och efter går inte att jämföra rakt av). **Inskickad 23 dec 07:01** (inskick 09070f6e, WAITING_FOR_REVIEW), går ut automatiskt efter godkännandet.
-- **Game Center-bilderna: 217 av 240 är bytta i App Store Connect, 23 återstår.** Uppladdningen stoppades 23 dec 06:40, eftersom Apples timkvot delas av alla spel.
-  - Kvar: `stadningar_100` (alla 15 språk), `sorterat_1000` (tr, id, ms) och `gavor_7` (5 språk).
+- **Game Center-bilderna: 218 av 240 är bytta i App Store Connect, 22 återstår.** Uppladdningen stoppades 23 dec 06:40, eftersom Apples timkvot delas av alla spel.
+  - Kvar: `stadningar_100` (alla 15 språk), `sorterat_1000` (tr, id, ms) och `gavor_7` (4 språk). Alla medaljer har en färdig bild på varje språk i loggen, ingen är halvvägs.
   - De nya bilderna är inte med i inskicket av 1.2. Spelarna ser de gamla tills de har granskats.
 
 ## Verktyg som är nya
