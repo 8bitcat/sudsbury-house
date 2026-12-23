@@ -13,10 +13,10 @@ import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { VERSION, WEB, APP_STORE_ID } from './config.js';
-import { drawClean, roomBox, tipRect, W, beforeShot, heart, beforeImage } from './room.js';
+import { drawClean, swatch, roomBox, tipRect, W, beforeShot, heart, beforeImage } from './room.js';
 import { lage as handelseLage } from './handelse.js';
 import { drawHouse } from './house.js';
-import { drawRoom, cat, RW, RH } from './scene.js';
+import { drawRoom, cat, small, RW, RH } from './scene.js';
 import { gcState, gcShow } from './gamecenter.js';
 
 const openUrl = (u) => { try { const B = window.Capacitor?.Plugins?.Browser; if (B?.open) B.open({ url: u }); else window.open(u, '_blank'); } catch { window.open(u, '_blank'); } };
@@ -83,9 +83,9 @@ export function drawShop(c) {
   for (const { slot, st } of coinStyles) {
     const own = styleOwned(slot, st.id);
     panel(c, x, y, w, rowH - 4, own ? 'mint' : 'card');
-    icon(c, 'palette', x + 6, y + 10);
-    text(c, L(st.name), x + 28, y + 6, { color: P.ink1 });
-    text(c, L(SLOTS.find((s) => s.id === slot).name), x + 28, y + 18, { color: P.ink3 });
+    swatch(c, slot, st.id, x + 5, y + 5, 32, 30);
+    text(c, L(st.name), x + 42, y + 8, { color: P.ink1 });
+    text(c, L(SLOTS.find((s) => s.id === slot).name), x + 42, y + 21, { color: P.ink3 });
     if (own) text(c, '✓ ' + L(['Owned', 'Ägs']), x + w - 8, y + 14, { align: 'r', color: P.mint4 });
     else button(c, x + w - 74, y + 8, 68, 22, String(st.cost), () => { if (buyStyle(slot, st.id)) { play('kop'); G.st8('stil_kopt'); say1(L(['New style! Use it when you style a room.', 'Ny stil! Använd den när du inreder ett rum.'])); } else { play('fel'); say1(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), 'bad'); } }, { kind: S.coins >= st.cost ? 'coral' : 'dark', icon: 'coin' });
     y += rowH;
@@ -245,8 +245,8 @@ M.roomdone = (c, d) => {
   const ix = r.x + r.w / 2 - iw / 2, age = G.t - d.t0, sweep = d.before ? Math.max(0, Math.min(1, (age - 0.3) / 1)) : 1;
   rect(c, ix - 1, r.y - 1, iw + 2, ih + 2, P.ink0);
   c.save(); c.imageSmoothingEnabled = false;
-  if (sweep < 1) { c.drawImage(d.before, ix, r.y, iw, ih); c.beginPath(); c.rect(ix, r.y, Math.round(iw * sweep), ih); c.clip(); }
-  c.drawImage(im, ix, r.y, iw, ih); c.restore();
+  if (sweep < 1) { c.drawImage(small(d.before, iw, ih), Math.round(ix), r.y); c.beginPath(); c.rect(ix, r.y, Math.round(iw * sweep), ih); c.clip(); }
+  c.drawImage(small(im, iw, ih), Math.round(ix), r.y); c.restore();
   if (sweep > 0 && sweep < 1) { const sx = Math.round(ix + iw * sweep); rect(c, sx - 1, r.y, 2, ih, P.white); rect(c, sx - 3, r.y, 1, ih, P.butter0); for (let i = 0; i < 4; i++) sparkle(c, sx, r.y + ((i * 37 + Math.floor(G.t * 20) * 13) % ih), 2, P.white); if (!d.swoosh) { d.swoosh = 1; play('glans'); } }
   if (sweep >= 1) for (let i = 0; i < 6; i++) { const kk = (G.t * 0.8 + i / 6) % 1; sparkle(c, ix + ((i * 47) % iw), r.y + ((i * 31) % ih), kk < 0.5 ? 2 : 1, P.white); }
   const after = d.before ? 1.35 : 0.1;   // stjärnorna och mynten kommer när svepet är klart
@@ -271,7 +271,7 @@ M.book = (c, d) => {
   if (d.key !== key) { d.key = key; d.after = afterImg(room.id); d.before = beforeImage(room.id); d.t0 = G.t; }
   const ix = Math.round(r.x + r.w / 2 - iw / 2), iy = r.y + 12, k = 0.5 - 0.5 * Math.cos(Math.max(0, G.t - d.t0 - 0.5) * 1.6), sx = Math.round(iw * k);
   rect(c, ix - 1, iy - 1, iw + 2, ih + 2, P.ink0);
-  c.save(); c.imageSmoothingEnabled = false; c.drawImage(d.before, ix, iy, iw, ih); c.beginPath(); c.rect(ix, iy, sx, ih); c.clip(); c.drawImage(d.after, ix, iy, iw, ih); c.restore();
+  c.save(); c.imageSmoothingEnabled = false; c.drawImage(small(d.before, iw, ih), ix, iy); c.beginPath(); c.rect(ix, iy, sx, ih); c.clip(); c.drawImage(small(d.after, iw, ih), ix, iy); c.restore();
   if (sx > 1 && sx < iw - 1) { rect(c, ix + sx - 1, iy, 2, ih, P.white); sparkle(c, ix + sx, iy + ((Math.floor(G.t * 12) * 17) % ih), 2, P.white); }
   text(c, L(['Before', 'Före']), ix + iw - 4, iy + ih - 11, { align: 'r', color: P.paper, outline: P.ink0 });
   text(c, L(['After', 'Efter']), ix + 4, iy + ih - 11, { color: P.paper, outline: P.ink0 });
@@ -341,7 +341,7 @@ M.roominfo = (c, d) => {
   const room = roomOf(d.id), st = S.rooms[d.id], r = modal(c, 230, 278, L(room.name), G.close);
   const im = d.im && d.imKey === JSON.stringify(decorOf(d.id)) ? d.im : (() => { const cv = document.createElement('canvas'); cv.width = RW; cv.height = RH; drawRoom(cv.getContext('2d'), d.id, 0, 0, { decor: decorOf(d.id), t: 1 }); d.imKey = JSON.stringify(decorOf(d.id)); return (d.im = cv); })();
   const iw = Math.min(r.w, 150), ih = Math.round(iw * RH / RW);
-  rect(c, r.x + r.w / 2 - iw / 2 - 1, r.y - 1, iw + 2, ih + 2, P.ink0); c.drawImage(im, r.x + r.w / 2 - iw / 2, r.y, iw, ih);
+  rect(c, r.x + r.w / 2 - iw / 2 - 1, r.y - 1, iw + 2, ih + 2, P.ink0); c.drawImage(small(im, iw, ih), Math.round(r.x + r.w / 2 - iw / 2), r.y);
   let y = r.y + ih + 5;
   for (let s = 0; s < 3; s++) text(c, s < st.stars ? '★' : '☆', r.x + r.w / 2 - 14 + s * 10, y, { color: P.butter2, outline: P.ink0 });
   y += 12;

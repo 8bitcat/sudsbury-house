@@ -54,22 +54,27 @@ function paintCell(i) {
   const g = W.layer.getContext('2d'), x0 = (i % GW) * CELL, y0 = Math.floor(i / GW) * CELL, t = W.dirtType[i], h = W.dirtHp[i];
   g.clearRect(x0, y0, CELL, CELL);
   if (!h) return;
-  if (t === 3) { // spindelnät: tunna trådar från cellens mitt mot grannarna som också är nät
-    const isWeb = (dx, dy) => { const gx = (i % GW) + dx, gy = Math.floor(i / GW) + dy; return gx >= 0 && gy >= 0 && gx < GW && gy < GH && W.dirtType[gy * GW + gx] === 3 && W.dirtHp[gy * GW + gx] > 0; };
-    g.fillStyle = P.web; g.fillRect(x0 + 1, y0 + 1, 1, 1);
-    g.fillStyle = 'rgba(238,240,246,0.85)';
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) if (isWeb(dx, dy)) g.fillRect(x0 + 1 + dx, y0 + 1 + dy, 1, 1);
+  const at = (dx, dy) => { const gx = (i % GW) + dx, gy = Math.floor(i / GW) + dy; if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) return 0; const k = gy * GW + gx; return W.dirtHp[k] ? W.dirtType[k] : 0; };
+  if (t === 3) { // spindelnät: en bildpunkt tunna trådar; snedden dras bara när ingen rak tråd redan binder ihop cellerna
+    const line = (dx, dy, col) => { g.fillStyle = col; g.fillRect(x0 + 1 + dx, y0 + 1 + dy, 1, 1); };
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (at(dx, dy) === 3) line(dx, dy, 'rgba(255,248,236,0.72)');
+    for (const [dx, dy] of [[1, 1], [-1, -1], [1, -1], [-1, 1]]) if (at(dx, dy) === 3 && at(dx, 0) !== 3 && at(0, dy) !== 3) line(dx, dy, 'rgba(255,248,236,0.72)');
+    line(0, 0, hsh(x0, y0) > 0.82 ? '#fffaf0' : 'rgba(255,248,236,0.86)');
     return;
   }
-  // damm: kornig hinna (tätare ju mer det är); fläckar: mörka med mjuk kant
+  // damm: en jämn, halvgenomskinlig hinna i två tjocklekar med tussar och korn. Fläckar: klibbiga klickar med blank kant.
+  const up = at(0, -1), dn = at(0, 1), lf = at(-1, 0), rt = at(1, 0);
   for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) {
-    const X = x0 + x, Y = y0 + y, n = hsh(X, Y), b = BAYER[(X & 3) + ((Y & 3) * 4)] / 16;
+    const X = x0 + x, Y = y0 + y, n = hsh(X, Y), m = CELL - 1;
+    const horn = (x === 0 && y === 0 && !up && !lf) || (x === m && y === 0 && !up && !rt) || (x === 0 && y === m && !dn && !lf) || (x === m && y === m && !dn && !rt);
+    if (horn) continue;   // rundade hörn i ytterkanten
     if (t === 1) {
-      if (n > (h > 3 ? 0.8 : 0.55) && b > 0.25) continue;
-      g.fillStyle = n < 0.2 ? 'rgba(98,82,58,0.75)' : n < 0.55 ? (h > 3 ? 'rgba(133,116,85,0.66)' : 'rgba(133,116,85,0.5)') : (h > 3 ? 'rgba(176,162,134,0.62)' : 'rgba(176,162,134,0.46)');
+      const tuss = hsh(X >> 2, (Y >> 1) + 900);
+      g.fillStyle = h > 3 ? (tuss > 0.86 ? 'rgba(206,190,160,0.74)' : tuss < 0.1 ? 'rgba(112,92,66,0.66)' : 'rgba(158,138,106,0.6)') : (tuss > 0.88 ? 'rgba(206,190,160,0.5)' : 'rgba(158,138,106,0.36)');
+      if (n > 0.965) g.fillStyle = 'rgba(92,72,50,0.8)';
     } else {
-      if (h <= 3 && b > 0.6) continue;
-      g.fillStyle = h > 6 ? (n < 0.3 ? '#2e261d' : P.grime3) : h > 3 ? (n < 0.3 ? P.grime3 : P.grime2) : P.grime1;
+      const top = (y === 0 && up !== 2) || (x === 0 && lf !== 2), bot = (y === m && dn !== 2) || (x === m && rt !== 2);
+      g.fillStyle = h > 6 ? (top ? '#7a5c40' : bot ? '#2e1f1a' : n > 0.93 ? '#8a6c4c' : '#46322a') : h > 3 ? (top ? '#92745a' : bot ? '#4a362c' : '#644a38') : (bot ? 'rgba(100,74,56,0.8)' : 'rgba(142,112,84,0.7)');
     }
     g.fillRect(X, Y, 1, 1);
   }
@@ -471,7 +476,7 @@ function trayDecor(c, tb, j) {
 }
 // förhandsvisning av en stil, målad med samma verktyg som rummen (tapeten, mattan på ett golv, lampan mot en vägg)
 const SW = new Map();
-function swatch(c, slot, id, x, y, w, h) {
+export function swatch(c, slot, id, x, y, w, h) {
   w = Math.max(4, Math.round(w)); h = Math.max(4, Math.round(h));
   const key = slot + id + w + 'x' + h; let cv = SW.get(key);
   if (!cv) {
@@ -480,7 +485,7 @@ function swatch(c, slot, id, x, y, w, h) {
     else if (slot === 'rug') { Px = new Pix(w, h, 0, K.WALL); K.floor(Px, 'planks'); K.rug(Px, id, w / 2, K.WALL + h / 2, Math.max(6, w / 2 - 3), Math.max(4, h / 2 - 4)); }
     else if (slot === 'plant') { Px = new Pix(w, h, 0, K.WALL - h + 10); K.wall(Px, 'cream', 3, K.WALL); K.floor(Px, 'planks'); K.potPlant(Px, id, Math.floor(w / 2), K.WALL + 7); }
     else { Px = new Pix(w, h); K.wall(Px, 'cream', 3, h); K.ceilingLamp(Px, id, Math.floor(w / 2), true); }
-    Px.box(0, slot === 'rug' ? K.WALL : slot === 'plant' ? K.WALL - h + 10 : 0, w, h, 0x2a1c1e);
+    Px.box(slot === 'x' ? 1 : 0, slot === 'rug' ? K.WALL : slot === 'plant' ? K.WALL - h + 10 : 0, w, h, 0x2a1c1e);
     cv = Px.flush(); SW.set(key, cv);
   }
   c.drawImage(cv, Math.round(x), Math.round(y));

@@ -14,6 +14,8 @@ export const items = [
 // trasigt: [typ, x, y] (samma ordning som förut: spegeln, kranen)
 export const fixes = [['mirror', 152, 42], ['tap', 152, 76]];
 // ytor där saker kan ligga: badkarskanten, fönsterbrädan, tvättkorgens lock, handfatet, glashyllan, hyllan, pallen
+// fönstret som solen faller in genom
+export const sun = [22, 14, 36, 30];
 export const spots = [[22, 79], [86, 79], [40, 41], [114, 87], [141, 74], [154, 55], [202, 44], [175, 98]];
 // taklampan flyttas lite åt höger så att den inte hänger i duschstången
 export const lampX = 116;

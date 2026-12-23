@@ -15,6 +15,8 @@ export const items = [
 // trasigt: [typ, x, y] (samma ordning som data.js: två törstiga citronträd och en spräckt ruta)
 export const fixes = [['plant', 22, 84], ['plant', 196, 84], ['window', 108, 46]];
 // ytor där saker kan ligga: bänken (skivan och hyllan under), stolsdynorna, bordet, fönsterbrädan, blomtrappan, lådan
+// fönstret som solen faller in genom
+export const sun = [70, 14, 70, 60];
 export const spots = [[56, 88], [63, 104], [96, 103], [152, 103], [131, 100], [124, 80], [174, 90], [8, 164]];
 
 // glasväggen

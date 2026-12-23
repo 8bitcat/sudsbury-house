@@ -15,6 +15,8 @@ export const items = [
 export const fixes = [['frame', 170, 36], ['curtain', 72, 34], ['bulb', 118, 6]];
 export const lampX = 118;
 // ytor där saker kan ligga: byrån, fönsterbrädan, nattduksbordet, täcket, kuddarna
+// fönstret som solen faller in genom
+export const sun = [52, 20, 36, 46];
 export const spots = [[62, 85], [91, 85], [72, 66], [124, 86], [150, 106], [190, 106], [170, 115], [146, 116], [196, 117]];
 
 const OUT = 0x2a1c1e;

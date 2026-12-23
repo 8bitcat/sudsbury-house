@@ -47,3 +47,17 @@ export function fixSpot(id, i) { const [k, x, y] = ROOMS[ROOM_IDX[id]].fixes[i];
 // målas per pixel i js/pip.js (gång, sittande, blink, glad) och sparas; här bara drawImage
 export function cat(c, x, y, o = {}) { drawPip(c, x, y, o); }
 export { RW as ROOM_W };
+// förminskad bild i skärmens egna bildpunkter (medelvärde av de punkter som slås ihop, sedan lite mer kontrast)
+const SMALL = new WeakMap();
+export function small(im, w, h, key = '') {
+  w = Math.round(w); h = Math.round(h); key += w + 'x' + h; const e = SMALL.get(im); if (e?.key === key) return e.cv;
+  const cv = e?.cv || document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true });
+  const sw = im.width, sh = im.height, src = im.getContext('2d').getImageData(0, 0, sw, sh).data, out = g.createImageData(w, h), o = out.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const xa = x * sw / w, xb = (x + 1) * sw / w, ya = y * sh / h, yb = (y + 1) * sh / h; let r = 0, gg = 0, b = 0, n = 0;
+    for (let Y = Math.floor(ya); Y < yb; Y++) for (let X = Math.floor(xa); X < xb; X++) { const k = (Math.min(xb, X + 1) - Math.max(xa, X)) * (Math.min(yb, Y + 1) - Math.max(ya, Y)), i = (Y * sw + X) * 4; r += src[i] * k; gg += src[i + 1] * k; b += src[i + 2] * k; n += k; }
+    const i = (y * w + x) * 4, l = (r + gg + b) / n / 3, ut = (v) => { v /= n; v = l + (v - l) * 1.16; return (v - 128) * 1.1 + 130; };
+    o[i] = ut(r); o[i + 1] = ut(gg); o[i + 2] = ut(b); o[i + 3] = 255;
+  }
+  g.putImageData(out, 0, 0); SMALL.set(im, { key, cv }); return cv;
+}

@@ -32,7 +32,7 @@ function shape(P, x, y, w, h, fn, o = {}) {
   }
 }
 // rund, ljus uppe till vänster (boll, huvud, nystan). base kan vara en funktion (X, Y, nx, ny, t) → färg
-const round = (b, nx, ny, t, X, Y, dith = 0.14) => {
+const round = (b, nx, ny, t, X, Y, dith = 0) => {
   const v = 0.5 - (nx * 0.55 + ny * 0.75) * 0.5 - t * t * 0.32 + (bayer(X, Y) - 0.5) * dith;
   return v > 0.6 ? lt(b, 0.42) : v > 0.4 ? lt(b, 0.15) : v > 0.18 ? b : v > -0.02 ? dk(b, 0.2) : dk(b, 0.38);
 };

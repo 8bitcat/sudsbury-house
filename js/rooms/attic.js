@@ -15,6 +15,8 @@ export const items = [
 const WX = 108, WY = 62, WR = 15;
 export const fixes = [['window', WX, WY], ['bulb', 108, 6]];
 // ytor där saker kan ligga: kartongen, resväskan, kistlocket (två), gunghästens sadel, fåtöljen under lakanet, sockeln
+// fönstret som solen faller in genom
+export const sun = [76, 44, 32, 30];
 export const spots = [[19, 64], [21, 93], [97, 88], [122, 88], [185, 92], [56, 92], [148, 113]];
 
 const DK = 0x3a2414, D = 0x5e3d25, M = 0x8a5d3b, L = 0xb5835a, HI = 0xd9ab79;
