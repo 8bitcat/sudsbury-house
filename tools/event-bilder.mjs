@@ -4,7 +4,7 @@
 //   kort.jpg 1920×1080 = 320×180 × 6   (rummet 216 brett i mitten, snönatt på sidorna)
 //   sida.jpg 1080×1920 = 108×192 × 10  (rummets mitt runt brasan)
 //   node tools/event-bilder.mjs  →  app/store/event/vinter26/
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import { startServer } from './serve.mjs';
 import fs from 'node:fs';
 

@@ -15,3 +15,4 @@ app/ios/App/App/public/
 # produktsidetestets bilder görs om ur app/store/skarmbilder med tools/ppo-bilder.mjs
 app/store/ppo-*/
 .claude/
+tools/out/

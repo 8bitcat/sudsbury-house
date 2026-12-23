@@ -1,6 +1,6 @@
 // Snabbprov: startar spelet i en iPhone-stor webbläsare, fångar konsolfel och tar skärmbilder i shots/prov-*.png.
 //   node tools/prov.mjs [lang] [query]
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import { startServer } from './serve.mjs';
 import fs from 'fs';
 const lang = process.argv[2] || 'sv', extra = process.argv[3] || '';

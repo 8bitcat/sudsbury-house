@@ -1,7 +1,7 @@
 // Prov av Game Center (js/gamecenter.js): på webben ska allt vara no-op (ingen rad under Mer, inget skickas, inga sidfel);
 // med en låtsasplugin (window.__gcTest) ska prestationerna och topplistorna räknas ur sparfilen och skickas.
 //   node tools/gc-prov.mjs   → shots/gc-mer-webb.png, shots/gc-mer-app.png; exit 1 vid fel
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import { startServer } from './serve.mjs';
 const PORT = 9300 + Math.floor(Math.random() * 300);
 await startServer(PORT);

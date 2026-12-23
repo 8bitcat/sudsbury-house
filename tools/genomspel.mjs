@@ -1,7 +1,7 @@
 // Genomspel som en ny spelare med riktiga drag och tryck: guiden steg 0–5, första rummet (plocka, skrubba, laga,
 // inred), Huset-fliken och gåvan. Kollar att guiden blir klar (99) och att inga fel kommer. Bilder i <utmapp>.
 //   node tools/genomspel.mjs <utmapp> [lang]
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import fs from 'node:fs';
 import { startServer } from './serve.mjs';
 const OUT = process.argv[2] || 'genomspel-ut', LANG = process.argv[3] || 'sv'; fs.mkdirSync(OUT, { recursive: true });

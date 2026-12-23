@@ -1,5 +1,5 @@
 // Prov: låtsasköp (?testkop=1) låser upp Hamnen och ger luppar, och statistiken (?stats8=1) skickar händelser till /p.
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import { startServer } from './serve.mjs';
 const PORT = 9700 + Math.floor(Math.random() * 200), srv = await startServer(PORT), br = await chromium.launch();
 const pg = await br.newPage({ viewport: { width: 393, height: 852 } });

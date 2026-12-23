@@ -1,6 +1,6 @@
 // Ritar appikonen (assets/ui/appicon.png, 1024×1024) och startbilden (assets/ui/splash.png, 2732×2732) ur tools/ikon.html.
 // app/build.mjs kopierar dem till app/ios/App/App/Assets.xcassets (utan alfakanal).
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import { startServer } from './serve.mjs';
 import fs from 'fs';
 const srv = await startServer(8993);

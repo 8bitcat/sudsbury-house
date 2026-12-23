@@ -3,7 +3,7 @@
 // (js/icons-art.js, samma pixelstil som rummen) på en medalj i pensionatets formspråk – havsblått kakel med fogar,
 // 64×64 spelpixlar förstorade 8× utan utjämning. Ringens färg visar nivån (brons, silver, guld). Inga köpta bilder.
 //   node tools/gc-bilder.mjs   →  app/gc/*.png och shots/gc-bilder.png (alla på ett ark)
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

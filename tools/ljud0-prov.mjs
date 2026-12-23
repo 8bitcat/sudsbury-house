@@ -3,7 +3,7 @@
 // Spelets ljudladdning ska då avkoda filen och spela den (createBufferSource), inte falla tillbaka på synttoner.
 // Kontrollen kör samma prov med sound.js före rättningen (git show b097edb~1) och ska då misslyckas.
 //   node tools/ljud0-prov.mjs
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import { startServer } from './serve.mjs';
 import { execFileSync } from 'child_process';
 

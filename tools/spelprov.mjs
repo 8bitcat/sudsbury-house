@@ -1,7 +1,7 @@
 // Spelprov: spelar flera dagar i verkstaden med riktiga klick på knapparna (steg hoppas över med __tl.skip,
 // utom skruv och putsa som görs med riktiga drag). Skärmbilder i shots/spel-*.png, alla konsolfel skrivs ut.
 //   node tools/spelprov.mjs [dagar] [lang]
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import { startServer } from './serve.mjs';
 import fs from 'fs';
 const dagar = +(process.argv[2] || 3), lang = process.argv[3] || 'sv';

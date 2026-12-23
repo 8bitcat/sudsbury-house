@@ -1,6 +1,6 @@
 // Snabbprov under bygget av rapportens förslag: startar spelet i iPhone-mått, kör en lista med steg och tar bilder.
 //   node tools/kolla.mjs <utmapp> [steg…]   steg: ny | mitt | wait:<ms> | eval:<js> | shot:<namn> | tap:<x>,<y> (logiska px)
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import fs from 'node:fs';
 import { startServer } from './serve.mjs';
 const OUT = process.argv[2] || 'kolla-ut'; fs.mkdirSync(OUT, { recursive: true });
