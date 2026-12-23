@@ -249,6 +249,10 @@ async function bild(l, fil) {
   // en bild som aldrig blev uppladdad (t.ex. avbruten körning) räknas inte: ta bort och ladda upp igen
   const klar = har && ['COMPLETE', 'UPLOAD_COMPLETE'].includes(har.attributes?.assetDeliveryState?.state);
   if (klar && !flagga('nya-bilder')) return;
+  // redan utbytt i en tidigare körning (samma fil, samma språkrad)? då kan --nya-bilder köras om efter ett avbrott
+  const mfil = path.resolve(APP, '..', 'tools', 'out', 'gc-uppladdat.json'), minne = fs.existsSync(mfil) ? JSON.parse(fs.readFileSync(mfil, 'utf8')) : {}, sum = crypto.createHash('md5').update(fs.readFileSync(fil)).digest('hex');
+  if (klar && minne[l.id] === sum) return;
+  const klart = () => { minne[l.id] = sum; fs.mkdirSync(path.dirname(mfil), { recursive: true }); fs.writeFileSync(mfil, JSON.stringify(minne)); };
   if (har) { await call('DELETE', `/v2/gameCenterAchievementImages/${har.id}`); console.log(`  - gammal bild borttagen (${l.attributes.locale})`); }
   const data = fs.readFileSync(fil);
   const im = (await call('POST', '/v2/gameCenterAchievementImages', { data: { type: 'gameCenterAchievementImages', attributes: { fileName: path.basename(fil), fileSize: data.length }, relationships: { localization: rel('gameCenterAchievementLocalizations', l.id) } } })).data;
@@ -260,7 +264,7 @@ async function bild(l, fil) {
   await call('PATCH', `/v2/gameCenterAchievementImages/${im.id}`, { data: { type: 'gameCenterAchievementImages', id: im.id, attributes: { uploaded: true } } });
   for (let i = 0; i < 10; i++) {
     const st = (await call('GET', `/v2/gameCenterAchievementImages/${im.id}`)).data.attributes.assetDeliveryState;
-    if (st?.state === 'COMPLETE') { console.log(`  ✓ bild ${path.basename(fil)} (${l.attributes.locale})`); return; }
+    if (st?.state === 'COMPLETE') { klart(); console.log(`  ✓ bild ${path.basename(fil)} (${l.attributes.locale})`); return; }
     if (st?.state === 'FAILED') throw new Error(JSON.stringify(st.errors || []));
     await new Promise((r) => setTimeout(r, 5000));
   }

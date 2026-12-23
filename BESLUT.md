@@ -54,3 +54,12 @@
   - Kollar före inskick: likhetskollen högst 9 % (Tinker Lane), inskickskoll 0 fel, game-center-entitlement i bygget, CHN av, AFTER_APPROVAL, TestFlight: bygge 4 IN_BETA_TESTING och Carl INSTALLED.
   - Verktygen: asc-gamecenter.mjs godtar versionen i READY_FOR_REVIEW, och «already added» räknas som klart. asc-app.mjs bilder --om kräver att versionen inte ligger i ett utkast till inskick, annars låser Apple skärmbilderna.
 - 2026-12-19 08:09 1.1 (bygge 4) inskickad till App Review, inskick c67f7727, AFTER_APPROVAL, med Game Center (2 topplistor, 15 prestationer) och nya butiksbilder i 15 språk. Rapporten 28/28 klar.
+
+## 23 dec
+- 2026-12-23 Hela spelet omritat med Opus 5.6 (OMRITNING.md), ute som självuppdatering 1.1.1 (tagg v1.1.1). Före och efter, 46 vyer:
+  https://kingensdator.taildec823.ts.net/rapport/clean-rooms-pixel-omritning/
+  - Omritat: tio rum, tapeter, golv, mattor, lampor, smuts och spindelnät, huset, trädgården, bryggan med Strandboden och Fyren, kakel, hylla, menyer, rutor, appikon, startbild och 16 Game Center-medaljer.
+  - Rekommenderade val: samma stil som förut men rena toner i stället för brus, varmt mörkbrunt i stället för svart, och gräddvitt i stället för vitt. Appikonen är nu Pip stort framifrån i en hink med lödder (64 × 64 bildpunkter i exakt 16×). Medaljerna har en enda pixelstorlek per bild. Butiken visar en riktig bild av varje stil. Rutornas höjd följer texten.
+  - Butiksbilderna visar inte längre den tidsbegränsade Vinterstädningen, och sista bilden visar alla tre stjärnorna.
+  - Husvyn är snabbare än förut: p99 5,3 ms per bildruta mot 9,7 (mätt på datorn).
+  - Prov: prov.mjs sv/en/de/fr, genomspel, utan-nat, gc-prov, kop-prov (skrevs om, testade ett annat spels varor) och i18n-koll gröna. Likhetskollen högst 8 % (Tinker Lane).

@@ -28,6 +28,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   await pg.route('**/sudsbury.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[]}' }));
   // en spelare en bit in: fem rum klara och inredda, biblioteket öppet, dagens gåva tagen, sex dagar i rad
   await pg.addInitScript((DAG) => {
+    localStorage.setItem('sudsbury.styr', '{"handelser":[]}');   // ingen tidsbegränsad händelse i butiksbilderna
     if (localStorage.getItem('sudsbury.save')) return;
     const r = (open, done, decor) => ({ open, done, stars: done ? 3 : 0, decor, mess: false, cleans: done ? 2 : 0 });
     const rooms = {
@@ -87,7 +88,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   await bild(900);
   // 5. biblioteket klart
   await ev(() => { const t = window.__sh; t.G.startClean('library', false); t.decorAll({ wall: 'rose', rug: 'patch', lamp: 'tulip' }); });
-  await bild(1500);
+  await bild(3000);   // alla tre stjärnorna har landat
   console.log(`✓ ${lang} ${enh}: ${n} bilder`);
   await pg.close();
 }
