@@ -9,7 +9,7 @@ import { play } from './sound.js';
 import { ROOMS } from './data.js';
 import { S, nextRoom, canOpen, openRoom, decorOf, rentDue, collectRent, curJob, today, wishOf } from './state.js';
 import { heart } from './room.js';
-import { drawRoom, cat, RW, RH } from './scene.js';
+import { drawRoom, cat, smallLive, RW, RH } from './scene.js';
 import { houseArt, boatSprite, SKY_TOP, SEA_DEEP } from './house-art.js';
 import { lage as handelseLage } from './handelse.js';
 
@@ -17,14 +17,14 @@ import { lage as handelseLage } from './handelse.js';
 const POS = { hall: [0, 0], kitchen: [1, 0], living: [0, 1], garden: [1, 1], bath: [0, 2], guest: [1, 2], library: [0, 3], attic: [1, 3] };
 const thumbs = new Map();
 function thumb(id, state) {
-  const d = decorOf(id), key = id + state + JSON.stringify(d) + (Math.floor(G.t * 2) % 4);
+  const d = decorOf(id), key = id + state + JSON.stringify(d) + (state === 'locked' ? 0 : Math.floor(G.t + (id.length * 7 + id.charCodeAt(0)) % 10 / 10) % 4);
   let e = thumbs.get(id);
   if (e && e.key === key) return e.cv;
   if (!e) { e = { cv: document.createElement('canvas') }; e.cv.width = RW; e.cv.height = RH; thumbs.set(id, e); }
   const c = e.cv.getContext('2d'); c.imageSmoothingEnabled = false;
   c.clearRect(0, 0, RW, RH);
   drawRoom(c, id, 0, 0, { decor: state === 'done' || state === 'mess' ? d : {}, t: G.t, broken: state === 'done' || state === 'mess' ? new Set() : new Set([0, 1, 2]) });
-  e.key = key;
+  e.key = key; e.n = (e.n | 0) + 1;
   return e.cv;
 }
 
@@ -33,7 +33,7 @@ export function drawHouse(c) {
   const cw = Math.floor((w - 18) / 2), ch = Math.round(cw * RH / RW * 0.8), floorH = ch + 18;
   const rentH = 30, roofH = 60, hx = x0, hw = w, m = Math.floor((hw - 2 * cw - 6) / 2);
   // innehållets koordinater: y 0 = hyrespanelen; taket, fyra våningar, sedan trädgården, stranden och havet
-  const RY = rentH + 2, FY0 = RY + roofH, GY = FY0 + 4 * floorH + 6, SY = GY + 92, contentH = SY + floorH + 34;
+  const RY = rentH + 2, FY0 = RY + roofH, GY = FY0 + 4 * floorH + 6, SY = GY + 88, SB = SY + 50, contentH = SB + ch + 44;
   rect(c, 0, top, V.W, bot - top, SKY_TOP);
   const off = scroll(c, 'house', 0, top, V.W, bot - top, contentH);
   const oy = top + 4 - off, t = G.t;
@@ -41,26 +41,18 @@ export function drawHouse(c) {
   const sign = 'SUDSBURY HOUSE';
   const rooms = ROOMS.map((r) => {
     const st = S.rooms[r.id], state = st.done ? (st.mess ? 'mess' : 'done') : st.open ? 'open' : r === nr ? 'next' : 'locked';
-    if (r.outside) { const col = r.id === 'beach' ? 0 : 1; return { r, st, state, col, fl: -1, x: hx + m + col * (cw + 6), y: SY + 22, outside: true }; }
+    if (r.outside) { const col = r.id === 'beach' ? 0 : 1; return { r, st, state, col, fl: -1, x: hx + m + col * (cw + 6), y: SB, outside: true }; }
     const [col, fl] = POS[r.id];
     return { r, st, state, col, fl, x: hx + m + col * (cw + 6), y: FY0 + (3 - fl) * floorH + 4 };
   });
-  const art = houseArt({ W: V.W, hx, hw, cw, ch, floorH, RY, FY0, GY, signW: textW(sign) + 16, rooms: rooms.filter((o) => !o.outside).map((o) => ({ x: o.x, y: o.y, st: o.state === 'locked' ? 'L' : o.state === 'next' ? 'N' : 'O', v: o.col + o.fl * 2, pw: o.state === 'next' ? 0 : textW(L(o.r.name)) + 10 })) });
+  const art = houseArt({ W: V.W, hx, hw, cw, ch, floorH, RY, FY0, GY, SB, signW: textW(sign) + 16, rooms: rooms.map((o) => ({ ...(o.outside ? { out: 1, kind: o.r.id === 'beach' ? 'hut' : 'tower' } : {}), x: o.x, y: o.y, st: o.state === 'locked' ? 'L' : o.state === 'next' ? 'N' : 'O', v: o.col + (o.fl + 2) * 2, pw: o.state === 'next' ? 0 : textW(L(o.r.name)) + 10 })) });
   c.drawImage(art.cv, 0, oy);
   if (oy + art.H < bot) rect(c, 0, oy + art.H, V.W, bot - oy - art.H, SEA_DEEP);
-  // bryggan vid havet med Strandboden och fyren (s7)
-  { const py = oy + SY, ph = floorH + 30;
-    rect(c, 0, py, V.W, ph, SEA_DEEP);
-    for (let i = 0; i < 9; i++) { const k = (t * 0.5 + i * 0.29) % 1; if (k < 0.3) rect(c, (i * 47 + 13) % V.W, py + 6 + ((i * 31) % (ph - 10)), 3, 1, P.sea5); }
-    rect(c, hx + 4, py + ch + 30, hw - 8, 6, P.wood1); rect(c, hx + 4, py + ch + 30, hw - 8, 1, P.wood0); for (let xx = hx + 8; xx < hx + hw - 6; xx += 10) rect(c, xx, py + ch + 36, 2, 6, P.wood2);
-    text(c, L(['By the sea', 'Vid havet']), hx + 6, py + 2, { color: P.paper, outline: P.ink0 });
-    for (const o of rooms) if (o.outside) {
-      const rx = o.x, ry = oy + o.y;
-      if (o.r.id === 'beach') { for (let j = 0; j < 8; j++) rect(c, rx - 2 + j, ry - 8 + j, cw + 4 - j * 2, 1, j % 2 ? P.coral1 : P.paper); }
-      else { rect(c, rx + cw / 2 - 9, ry - 12, 18, 12, P.paper); rect(c, rx + cw / 2 - 9, ry - 8, 18, 4, P.coral1); rect(c, rx + cw / 2 - 5, ry - 16, 10, 4, P.butter1); if (Math.sin(t * 2) > 0) rect(c, rx + cw / 2 - 30, ry - 15, 22, 1, P.butter0); }
-      rect(c, rx - 2, ry - 1, cw + 4, ch + 2, P.ink0);
-      if (o.state === 'locked' || o.state === 'next') rect(c, rx, ry, cw, ch, o.r.id === 'beach' ? P.sea2 : P.grey2);
-    } }
+  // vid havet: rubriken och fyrens ljus som sveper (byggnaderna målas i house-art.js)
+  text(c, L(['By the sea', 'Vid havet']), hx + 4, oy + SY + 4, { color: P.paper, outline: P.ink0 });
+  { const [lx, ly] = art.lamp, k = Math.sin(t * 0.8), len = Math.round(Math.abs(k) * 62), d = k < 0 ? -1 : 1;
+    for (let i = 8; i < len; i++) { const hh = 1 + Math.floor(i / 9), x = d < 0 ? lx - i - 1 : lx + i; rect(c, x, oy + ly - (hh >> 1), 1, hh, `rgba(255,240,184,${i < len * 0.5 ? 0.42 : i < len * 0.8 ? 0.26 : 0.12})`); }
+    if (Math.abs(k) < 0.25) { rect(c, lx - 5, oy + ly - 1, 10, 3, P.white); rect(c, lx - 1, oy + ly - 5, 2, 11, P.white); } }
   // måsar och röken ur skorstenen
   for (let i = 0; i < 3; i++) {
     const gx = ((t * (7 + i * 2) + i * 97) % (V.W + 40)) - 20, gy = oy + RY + 6 + i * 9 + Math.sin(t * 0.9 + i * 2) * 3, up = (Math.floor(t * 3.2 + i * 1.3) & 1) === 0;
@@ -105,18 +97,19 @@ export function drawHouse(c) {
   // rummen
   for (const { r, st, state, x, y: ry0 } of rooms) {
     const rx = x, ry = oy + ry0;
+    if (ry > bot + 20 || ry + ch < top - 20) continue;   // utanför skärmen
     if (state !== 'locked' && state !== 'next') {
       const im = thumb(r.id, state);
       c.save(); c.beginPath(); c.rect(rx, ry, cw, ch); c.clip();
       c.imageSmoothingEnabled = false;
-      const sc = cw / RW; c.drawImage(im, rx, ry - Math.round((RH * sc - ch) * 0.35), cw, Math.round(RH * sc));
+      const sc = cw / RW; c.drawImage(smallLive(im, cw, RH * sc, thumbs.get(r.id).n + ':'), rx, ry - Math.round((RH * sc - ch) * 0.35));
       if (state === 'open') { rect(c, rx, ry, cw, ch, 'rgba(95,81,58,0.35)'); }
       if (state === 'done') { for (let i = 0; i < 3; i++) { const k = (t * 0.5 + i / 3 + r.cost * 0.001) % 1; if (k < 0.3) sparkle(c, rx + 8 + ((i * 37 + r.cost) % (cw - 16)), ry + 6 + ((i * 23) % (ch - 12)), 1, P.white); } }
       c.restore();
     }
     // väggens djup: skugga inne i öppningen uppe och till vänster (ljuset från vänster)
-    rect(c, rx, ry, cw, 1, 'rgba(29,27,42,0.45)'); rect(c, rx, ry + 1, cw, 1, 'rgba(29,27,42,0.28)'); rect(c, rx, ry + 2, cw, 1, 'rgba(29,27,42,0.12)');
-    rect(c, rx, ry + 1, 1, ch - 1, 'rgba(29,27,42,0.3)'); rect(c, rx + 1, ry + 1, 1, ch - 1, 'rgba(29,27,42,0.14)');
+    rect(c, rx, ry, cw, 1, 'rgba(42,28,30,0.45)'); rect(c, rx, ry + 1, cw, 1, 'rgba(42,28,30,0.28)'); rect(c, rx, ry + 2, cw, 1, 'rgba(42,28,30,0.12)');
+    rect(c, rx, ry + 1, 1, ch - 1, 'rgba(42,28,30,0.3)'); rect(c, rx + 1, ry + 1, 1, ch - 1, 'rgba(42,28,30,0.14)');
     if (state === 'next') {
       for (let i = 0; i < 4; i++) { const k = (t * 0.25 + i / 4) % 1; rect(c, rx + 12 + ((i * 29) % (cw - 24)) + Math.sin(t + i) * 2, ry + ch - 30 - k * 30, 1, 1, k < 0.85 ? P.butter0 : P.butter1); }
       icon(c, 'lock', rx + cw / 2 - 8, ry + Math.max(3, ch - 56));
@@ -142,7 +135,7 @@ export function drawHouse(c) {
   // Pip i trädgården
   cat(c, hx + hw / 2 + Math.sin(t * 0.4) * 30, oy + GY + 12, { t, face: Math.cos(t * 0.4) > 0 ? 1 : -1 });
   endScroll(c);
-  if (!G.data?.scrolled) { G.data = { ...(G.data || {}), scrolled: 1 }; const tr = nr || ROOMS[0]; scrollTo('house', Math.max(0, tr.outside ? SY - 40 : rentH + roofH + (3 - POS[tr.id][1]) * floorH - 60)); }
+  if (!G.data?.scrolled) { G.data = { ...(G.data || {}), scrolled: 1 }; const tr = nr || ROOMS[0]; scrollTo('house', Math.max(0, tr.outside ? SY - 10 : rentH + roofH + (3 - POS[tr.id][1]) * floorH - 60)); }
 }
 // nytt rum öppnas (a3): mynten flyger till låset, låset faller, gardinen dras undan och kameran glider in i rummet
 let opening = null;

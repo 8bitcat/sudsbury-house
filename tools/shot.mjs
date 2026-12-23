@@ -1,7 +1,7 @@
 // Skärmbilder och genomspelning med Playwright: node tools/shot.mjs [sv|en] [bredd höjd dpr]
 // Spelar första rummet med riktiga fingerdrag (plocka, skrubba, laga, inred), tar bilder av varje steg, husvyn,
 // butiken, Mer och rutorna. Stats och servern fångas och släpps aldrig igenom.
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import { startServer } from './serve.mjs';
 const lang = process.argv[2] || 'sv', W = +(process.argv[3] || 393), H = +(process.argv[4] || 852), D = +(process.argv[5] || 3);
 const PORT = 8981 + Math.floor(Math.random() * 500);

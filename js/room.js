@@ -31,7 +31,7 @@ function noise(seed) {   // mjukt brus 0..1 över rutnätet (bilinjär interpola
     return (a * (1 - tx) + b * tx) * (1 - ty) + (c2 * (1 - tx) + d * tx) * ty; };
 }
 function makeDirt(room, seed, quick, first) {
-  const type = new Uint8Array(GW * GH), hp = new Uint8Array(GW * GH), r = rndf(seed * 31 + 7), n = noise(seed);
+  const webs = [], type = new Uint8Array(GW * GH), hp = new Uint8Array(GW * GH), r = rndf(seed * 31 + 7), n = noise(seed);
   const d = room.dirt, cover = quick ? d.dust * 0.45 : first ? d.dust * 0.5 : d.dust;
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const v = n(x, y); if (v < cover) { const i = y * GW + x; type[i] = 1; hp[i] = v < cover * 0.5 ? 6 : 3; } }
   const nStains = quick || first ? Math.ceil(d.stains / 2) : d.stains;
@@ -41,12 +41,12 @@ function makeDirt(room, seed, quick, first) {
   }
   const nWebs = quick || first ? Math.ceil(d.webs / 2) : d.webs;
   for (let s = 0; s < nWebs; s++) {
-    const left = s % 2 === 0, ax = left ? Math.floor(r() * 6) : GW - 1 - Math.floor(r() * 6), ay = Math.floor(r() * 10), len = 8 + Math.floor(r() * 5), dir = left ? 1 : -1;
+    const left = s % 2 === 0, ax = left ? Math.floor(r() * 6) : GW - 1 - Math.floor(r() * 6), ay = Math.floor(r() * 10), len = 8 + Math.floor(r() * 5), dir = left ? 1 : -1; webs.push([ax, ay, len, dir]);
     const put = (x, y) => { if (x < 0 || y < 0 || x >= GW || y >= GH) return; const i = y * GW + x; type[i] = 3; hp[i] = 4; };
     for (let k = 0; k < 4; k++) { const a = (k / 3) * Math.PI / 2; for (let j = 0; j < len; j++) put(ax + Math.round(Math.cos(a) * j * dir), ay + Math.round(Math.sin(a) * j)); }
     for (const rr of [3, 6, 9]) for (let k = 0; k <= 12; k++) { const a = (k / 12) * Math.PI / 2; put(ax + Math.round(Math.cos(a) * rr * dir), ay + Math.round(Math.sin(a) * rr)); }
   }
-  return { type, hp };
+  return { type, hp, webs };
 }
 const enc = (W2) => { let s = ''; for (let i = 0; i < W2.dirtType.length; i++) s += (W2.dirtType[i] * 16 + W2.dirtHp[i]).toString(36).padStart(2, '0'); return s; };
 function dec(str) { const n = GW * GH, type = new Uint8Array(n), hp = new Uint8Array(n); if (!str || str.length !== n * 2) return null; for (let i = 0; i < n; i++) { const v = parseInt(str.substr(i * 2, 2), 36) || 0; type[i] = v >> 4; hp[i] = v & 15; } return { type, hp }; }
@@ -54,25 +54,42 @@ function paintCell(i) {
   const g = W.layer.getContext('2d'), x0 = (i % GW) * CELL, y0 = Math.floor(i / GW) * CELL, t = W.dirtType[i], h = W.dirtHp[i];
   g.clearRect(x0, y0, CELL, CELL);
   if (!h) return;
-  if (t === 3) { // spindelnät: tunna trådar från cellens mitt mot grannarna som också är nät
-    const isWeb = (dx, dy) => { const gx = (i % GW) + dx, gy = Math.floor(i / GW) + dy; return gx >= 0 && gy >= 0 && gx < GW && gy < GH && W.dirtType[gy * GW + gx] === 3 && W.dirtHp[gy * GW + gx] > 0; };
-    g.fillStyle = P.web; g.fillRect(x0 + 1, y0 + 1, 1, 1);
-    g.fillStyle = 'rgba(238,240,246,0.85)';
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) if (isWeb(dx, dy)) g.fillRect(x0 + 1 + dx, y0 + 1 + dy, 1, 1);
+  const at = (dx, dy) => { const gx = (i % GW) + dx, gy = Math.floor(i / GW) + dy; if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) return 0; const k = gy * GW + gx; return W.dirtHp[k] ? W.dirtType[k] : 0; };
+  if (t === 3) { // spindelnätet: den bit av nätbilden som hör till cellen (saknas nätbilden: en trådprick)
+    const w = W.web; let any = 0;
+    if (w) for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) { const v = w[(y0 + y) * RW + x0 + x]; if (!v) continue; any = 1; g.fillStyle = v === 2 ? '#fffaf0' : v === 3 ? 'rgba(255,248,236,0.55)' : 'rgba(255,248,236,0.84)'; g.fillRect(x0 + x, y0 + y, 1, 1); }
+    if (!any) { g.fillStyle = 'rgba(255,248,236,0.4)'; g.fillRect(x0 + 1, y0 + 1, 1, 1); }
     return;
   }
-  // damm: kornig hinna (tätare ju mer det är); fläckar: mörka med mjuk kant
+  // damm: en jämn, halvgenomskinlig hinna i två tjocklekar med tussar och korn. Fläckar: klibbiga klickar med blank kant.
+  const up = at(0, -1), dn = at(0, 1), lf = at(-1, 0), rt = at(1, 0);
   for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) {
-    const X = x0 + x, Y = y0 + y, n = hsh(X, Y), b = BAYER[(X & 3) + ((Y & 3) * 4)] / 16;
+    const X = x0 + x, Y = y0 + y, n = hsh(X, Y), m = CELL - 1;
+    const horn = (x === 0 && y === 0 && !up && !lf) || (x === m && y === 0 && !up && !rt) || (x === 0 && y === m && !dn && !lf) || (x === m && y === m && !dn && !rt);
+    if (horn) continue;   // rundade hörn i ytterkanten
     if (t === 1) {
-      if (n > (h > 3 ? 0.8 : 0.55) && b > 0.25) continue;
-      g.fillStyle = n < 0.2 ? 'rgba(98,82,58,0.75)' : n < 0.55 ? (h > 3 ? 'rgba(133,116,85,0.66)' : 'rgba(133,116,85,0.5)') : (h > 3 ? 'rgba(176,162,134,0.62)' : 'rgba(176,162,134,0.46)');
+      // tussar: små ljusa valkar med skugga under, högst en per 13 × 8 bildpunkter
+      const tx = Math.floor(X / 13), ty = Math.floor(Y / 8), q = hsh(tx, ty + 900), dx = X - tx * 13 - 4 - Math.floor(q * 50) % 5, dy = Y - ty * 8 - 3 - Math.floor(q * 90) % 2, tjock = h > 3;
+      const tuss = q > 0.45 ? 0 : Math.abs(dx) + Math.abs(dy) * 1.8 < 3.4 ? 1 : dy > 0 && Math.abs(dx - 1) + Math.abs(dy - 1) * 1.8 < 3.4 ? 2 : 0;
+      g.fillStyle = tuss === 1 ? (tjock ? 'rgba(202,186,156,0.8)' : 'rgba(202,186,156,0.55)') : tuss === 2 ? (tjock ? 'rgba(112,92,66,0.72)' : 'rgba(122,102,76,0.46)') : tjock ? 'rgba(160,140,110,0.62)' : 'rgba(160,140,110,0.38)';
+      if (!tuss && n > 0.988) g.fillStyle = 'rgba(92,72,50,0.75)';
     } else {
-      if (h <= 3 && b > 0.6) continue;
-      g.fillStyle = h > 6 ? (n < 0.3 ? '#2e261d' : P.grime3) : h > 3 ? (n < 0.3 ? P.grime3 : P.grime2) : P.grime1;
+      const top = (y === 0 && up !== 2) || (x === 0 && lf !== 2), bot = (y === m && dn !== 2) || (x === m && rt !== 2);
+      g.fillStyle = h > 6 ? (top ? '#7a5c40' : bot ? '#2e1f1a' : n > 0.93 ? '#8a6c4c' : '#46322a') : h > 3 ? (top ? '#92745a' : bot ? '#4a362c' : '#644a38') : (bot ? 'rgba(100,74,56,0.8)' : 'rgba(142,112,84,0.7)');
     }
     g.fillRect(X, Y, 1, 1);
   }
+}
+// nätets trådar i rummets bildpunkter: 1 = tråd, 2 = knut med ljus, 3 = tunn tråd. Samma geometri som cellerna i makeDirt.
+function webArt(webs) {
+  const m = new Uint8Array(RW * RH), put = (x, y, v) => { x = Math.floor(x); y = Math.floor(y); if (x >= 0 && y >= 0 && x < RW && y < RH && m[y * RW + x] !== 2) m[y * RW + x] = v; };
+  for (const [ax, ay, len, dir] of webs) {
+    const cx = ax * CELL + 1.5, cy = ay * CELL + 1.5, at = (k, r) => { const a = (k / 6) * Math.PI / 2; return [cx + Math.cos(a) * r * dir, cy + Math.sin(a) * r]; };
+    for (let k = 0; k < 4; k++) for (let r = 0; r < (len - 1) * CELL; r += 0.5) put(...at(k * 2, r), 1);
+    for (const rr of [9, 18, 27]) for (let k = 0; k < 6; k++) { const [x0, y0] = at(k, rr), [x1, y1] = at(k + 1, rr); for (let q = 0; q <= 1; q += 0.04) put(x0 + (x1 - x0) * q, y0 + (y1 - y0) * q, rr === 27 ? 3 : 1); }
+    for (const rr of [9, 18]) for (let k = 0; k < 4; k++) put(...at(k * 2, rr), 2);
+  }
+  return m;
 }
 const hsh = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
 function buildLayer() {
@@ -109,7 +126,7 @@ export function ensureJob(id, quick, o) {
   if (!j.items) j.items = placeItems(room, j.seed, j.quick, first);
   let d = j.dirt === '' ? { type: new Uint8Array(GW * GH), hp: new Uint8Array(GW * GH) } : dec(j.dirt);
   if (!d) { d = makeDirt(room, j.seed, j.quick, first); }
-  W.dirtType = d.type; W.dirtHp = d.hp; buildLayer();
+  W.dirtType = d.type; W.dirtHp = d.hp; W.web = webArt(d.webs || (j.dirt === '' ? [] : makeDirt(room, j.seed, j.quick, first).webs)); buildLayer();
   // Pips gömda leksak (s1): ligger någonstans i rummet tills spelaren trycker på den
   if (j.toy === undefined) { const r = rndf(j.seed + 5); j.toy = j.restyle || first ? null : { x: Math.round(20 + r() * (RW - 40)), y: Math.round(132 + r() * (RH - 150)), k: TOYS[Math.floor(r() * TOYS.length)], got: false }; }
   W.drag = null; W.fx = []; W.fly = []; W.combo = { n: 0, t: -9 }; W.preview = null; W.stageT = G.t; W.tool = 'cloth'; W.slot = 'wall'; W.idleT = G.t;
@@ -133,10 +150,10 @@ const BEFORE = new Map();
 export function beforeImage(id) {
   if (BEFORE.has(id)) return BEFORE.get(id);
   const room = roomOf(id), seed = S.rooms[id].seed ?? (ROOM_IDX[id] * 977 + 31), d = makeDirt(room, seed, false, false);
-  const save = [W.dirtType, W.dirtHp, W.layer];
+  const save = [W.dirtType, W.dirtHp, W.layer, W.web]; W.web = webArt(d.webs);
   W.dirtType = d.type; W.dirtHp = d.hp; W.layer = document.createElement('canvas'); W.layer.width = RW; W.layer.height = RH;
   for (let i = 0; i < d.hp.length; i++) if (d.hp[i]) paintCell(i);
-  const layer = W.layer; [W.dirtType, W.dirtHp, W.layer] = save;
+  const layer = W.layer; [W.dirtType, W.dirtHp, W.layer, W.web] = save;
   const cv = document.createElement('canvas'); cv.width = RW; cv.height = RH; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
   drawRoom(g, id, 0, 0, { decor: {}, broken: new Set(room.fixes.map((_, i) => i)), t: 0, w: RW });
   g.drawImage(layer, 0, 0);
@@ -264,6 +281,7 @@ export function drawClean(c, dt) {
   drawBubble(c);
   // korgen/verktygen/inredningen under rummet
   panel(c, tb.x, tb.y, tb.w, tb.h, 'tile');
+  if (j.stage !== 'decor') { rect(c, tb.x + 1, tb.y + 2, tb.w - 2, 13, '#d9f2ee'); rect(c, tb.x + 1, tb.y + 15, tb.w - 2, 1, P.sea3); rect(c, tb.x + 1, tb.y + 16, tb.w - 2, 1, '#e3f7f3'); }
   if (j.stage === 'tidy') trayTidy(c, tb, j, room);
   else if (j.stage === 'scrub') trayScrub(c, tb, j);
   else if (j.stage === 'fix') trayFix(c, tb, j, room);
@@ -303,7 +321,7 @@ function drawBanner(c, b, j) {
   const msg = stageLabel(j, j.stage) + '!', w = textW(msg) + 24, cx = b.x + RW / 2;
   const x = k < 0.25 ? cx - w / 2 - (1 - k / 0.25) * (RW / 2 + w) : k > 1.2 ? cx - w / 2 + ((k - 1.2) / 0.3) * (RW / 2 + w) : cx - w / 2;
   const y = b.y + 70;
-  rect(c, b.x, y - 2, RW, 20, 'rgba(29,27,42,0.35)');
+  rect(c, b.x, y - 2, RW, 20, 'rgba(42,28,30,0.35)');
   panel(c, Math.round(x), y, w, 16, 'coral');
   text(c, msg, Math.round(x + w / 2), y + 4, { align: 'c', color: P.ink0 });
 }
@@ -345,14 +363,22 @@ function trayTidy(c, tb, j, room) {
   text(c, msg, tb.x + 6, tb.y + 4, { color: P.ink1 });
   drawStars(c, tb.x + tb.w - 31, tb.y + 4, j.mistakes);
   if (G.t - W.lostT < 1.2) text(c, L(['wrong place', 'fel ställe']), tb.x + tb.w - 6, tb.y + 14 - Math.round((G.t - W.lostT) * 4), { align: 'r', color: P.coral3 });
+  { const f = binRects(tb, room)[0], sy = f.y + f.h - 13; shelf(c, tb.x + 3, sy, tb.w - 6, 16); }
   for (const r of binRects(tb, room)) {
     const hot = W.drag && pointer.x >= r.x && pointer.x < r.x + r.w && pointer.y >= r.y - 10 && pointer.y < r.y + r.h + 20;
     const sh = W.shake[r.id] && G.t - W.shake[r.id] < 0.4 ? G.t - W.shake[r.id] : 0;
     const okT = W.box?.id === r.id && G.t - W.box.t < 0.6 ? (G.t - W.box.t) * 2 : 0;
-    if (r.h > 60) { rect(c, r.x + 2, r.y - 4, r.w - 4, r.h + 2, hot ? 'rgba(255,224,138,0.35)' : 'rgba(255,248,236,0.35)'); rect(c, r.x + 2, r.y - 4, r.w - 4, 1, P.cream3); }
+    if (hot) { rect(c, r.x + 3, r.y - 4, r.w - 6, r.h - 8, 'rgba(255,224,138,0.45)'); rect(c, r.x + 2, r.y - 3, r.w - 4, r.h - 10, 'rgba(255,224,138,0.45)'); }
     bin(c, r.id, r.x, r.y + Math.max(0, r.h - 76), r.w, Math.min(r.h, 76) - 10, { hot, shake: sh, ok: okT });
-    text(c, L(BINS[r.id].name), r.x + r.w / 2, r.y + r.h - 8, { align: 'c', color: P.ink0 });
+    text(c, L(BINS[r.id].name), r.x + r.w / 2, r.y + r.h - 8, { align: 'c', color: P.paper, shadow: P.wood4 });
   }
+}
+// trähyllan som korgarna och verktygen står på: ovansida, framkant med plats för namnen och konsoler
+function shelf(c, x, y, w, h) {
+  rect(c, x + 1, y + h, w - 2, 2, 'rgba(24,58,74,0.28)'); rect(c, x, y, w, h, P.wood3);
+  rect(c, x + 1, y + 1, w - 2, 2, P.wood0); rect(c, x + 1, y + 3, w - 2, 1, P.wood3); rect(c, x + 1, y + 4, w - 2, h - 6, P.wood2); rect(c, x + 1, y + 4, w - 2, 1, P.wood1); rect(c, x + 1, y + h - 2, w - 2, 1, P.wood3);
+  for (const k of [0.33, 0.66]) { const sx = Math.round(x + w * k); rect(c, sx, y + 1, 1, h - 2, P.wood3); }
+  for (let i = 8; i < w - 14; i += 23) rect(c, x + i, y + 7 + (i % 3) * 2, 7, 1, '#7d5334');
 }
 // ---------- Skrubba ----------
 function trayScrub(c, tb, j) {
@@ -422,6 +448,7 @@ function trayFix(c, tb, j, room) {
   text(c, L(['Tap what is broken · {0} left', 'Tryck på det trasiga · {0} kvar'], br.size), tb.x + tb.w / 2, tb.y + 4, { align: 'c', color: P.ink1 });
   room.fixes.forEach(([k], i) => {
     const gap = Math.min(24, Math.floor((tb.h - 22) / Math.max(1, room.fixes.length))), y0 = tb.y + 18 + Math.max(0, Math.floor((tb.h - 22 - gap * room.fixes.length) / 2)), y = y0 + i * gap, ok = !br.has(i);
+    if (gap > 19) panel(c, tb.x + 6, y - 5, tb.w - 12, 19, ok ? 'mint' : 'card');
     icon(c, ok ? 'check' : 'hand', tb.x + 10, y - 3);
     text(c, ok ? L(FIXES[k].done) : L(FIXES[k].name), tb.x + 30, y, { color: ok ? P.mint4 : P.ink1 });
   });
@@ -456,7 +483,7 @@ function trayDecor(c, tb, j) {
     swatch(c, W.slot, st.id, x + 4, y + 4, sw - 8, sh - 18);
     hit(x, y, sw, sh, () => pickStyle(st, own));
     if (wishOpen && wish.slot === W.slot && wish.style === st.id && Math.sin(G.t * 5) > -0.3) heart(c, x + sw - 10, y + 2);
-    if (!own) { rect(c, x + 3, y + 3, sw - 6, sh - 17, 'rgba(29,27,42,0.45)'); icon(c, 'lock', x + sw / 2 - 8, y + (sh - 18) / 2 - 4); }
+    if (!own) { rect(c, x + 3, y + 3, sw - 6, sh - 17, 'rgba(42,28,30,0.45)'); icon(c, 'lock', x + sw / 2 - 8, y + (sh - 18) / 2 - 4); }
     if (own && st.event && !on) { const fx2 = Math.round(x + sw / 2), fy2 = y + sh - 9; for (let k = -3; k <= 3; k++) { px(c, fx2 + k, fy2, P.sea3); px(c, fx2, fy2 + k, P.sea3); if (Math.abs(k) < 3) { px(c, fx2 + k, fy2 + k, P.sea4); px(c, fx2 + k, fy2 - k, P.sea4); } } }
     else text(c, own ? (on ? '✓' : '') : st.premium ? '★' : String(st.cost), x + sw / 2, y + sh - 12, { align: 'c', color: own ? P.mint4 : st.premium ? P.coral3 : P.butter4 });
   });
@@ -471,7 +498,7 @@ function trayDecor(c, tb, j) {
 }
 // förhandsvisning av en stil, målad med samma verktyg som rummen (tapeten, mattan på ett golv, lampan mot en vägg)
 const SW = new Map();
-function swatch(c, slot, id, x, y, w, h) {
+export function swatch(c, slot, id, x, y, w, h) {
   w = Math.max(4, Math.round(w)); h = Math.max(4, Math.round(h));
   const key = slot + id + w + 'x' + h; let cv = SW.get(key);
   if (!cv) {
@@ -480,7 +507,7 @@ function swatch(c, slot, id, x, y, w, h) {
     else if (slot === 'rug') { Px = new Pix(w, h, 0, K.WALL); K.floor(Px, 'planks'); K.rug(Px, id, w / 2, K.WALL + h / 2, Math.max(6, w / 2 - 3), Math.max(4, h / 2 - 4)); }
     else if (slot === 'plant') { Px = new Pix(w, h, 0, K.WALL - h + 10); K.wall(Px, 'cream', 3, K.WALL); K.floor(Px, 'planks'); K.potPlant(Px, id, Math.floor(w / 2), K.WALL + 7); }
     else { Px = new Pix(w, h); K.wall(Px, 'cream', 3, h); K.ceilingLamp(Px, id, Math.floor(w / 2), true); }
-    Px.box(0, slot === 'rug' ? K.WALL : slot === 'plant' ? K.WALL - h + 10 : 0, w, h, 0x1d1b2a);
+    Px.box(slot === 'x' ? 1 : 0, slot === 'rug' ? K.WALL : slot === 'plant' ? K.WALL - h + 10 : 0, w, h, 0x2a1c1e);
     cv = Px.flush(); SW.set(key, cv);
   }
   c.drawImage(cv, Math.round(x), Math.round(y));

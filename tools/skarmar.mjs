@@ -1,5 +1,5 @@
 // Skärmbilder av startskärmen och alla rutor: shots/sk-<namn>.png. node tools/skarmar.mjs [lang] [w] [h]
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import { startServer } from './serve.mjs';
 import fs from 'fs';
 const lang = process.argv[2] || 'sv', W = +(process.argv[3] || 393), H = +(process.argv[4] || 852);

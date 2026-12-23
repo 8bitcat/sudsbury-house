@@ -4,7 +4,7 @@
 //   node tools/storebilder.mjs iap  → app/store/iap/granskning.jpg (butiken, 1242×2208)
 // Bilderna: 1 före och efter (Husboken, p6 i 1.1), 2 plocka (en sak dras till korgen), 3 skrubba (halva rummet rent), 4 inred,
 // 5 huset med fem glänsande rum, 6 biblioteket klart med tre stjärnor.
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

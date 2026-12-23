@@ -1,6 +1,6 @@
 // Stegprov: lägger varje sak på bänken (alla verktyg ägs) och tar en bild av varje steg med handen som visar
 // handgreppet. Bilder i shots/steg-<sak>-<n>-<steg>.png.   node tools/stegprov.mjs [sak,sak] [lang]
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import { startServer } from './serve.mjs';
 import fs from 'fs';
 const bara = (process.argv[2] || '').split(',').filter(Boolean), lang = process.argv[3] || 'sv', riktigt = process.argv.includes('--drag');

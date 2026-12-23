@@ -2,7 +2,7 @@
 // Sparar shots/rum-<rum>-<variant>.png. Varianter: smutsig (oinrett + trasigt + stökigt), fin (inrett, helt),
 // bred (264 px bred, inrett), stilar (rosa/hamnrand/damast). Standard: smutsig,fin.
 // Exempel: node tools/rumprov.mjs hall    ·   node tools/rumprov.mjs sheet [a|b]  (a/b = bara sprites-a.js/-b.js)
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import { startServer } from './serve.mjs';
 import fs from 'node:fs';
 const id = process.argv[2] || 'hall', vars = (process.argv[3] || 'smutsig,fin').split(',');

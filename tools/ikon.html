@@ -1,80 +1,76 @@
 <!doctype html><html><body style="margin:0;background:#000"><canvas id="game"></canvas><canvas id="ut"></canvas>
 <script type="module">
 // Appikonen och startbilden målas med spelets egen kit (Cafe Tycoon-stil, per pixel). tools/ikon.mjs sparar dem.
-// 56 × 56 logiska pixlar, allt i skala 1:1 (även Pip), förstorat till 1024.
-// Motiv: rosentapet och trägolv i ett nystädat rum, en hink med lödder och Pip som sitter glad bredvid.
-import { Pix, mix, mul, jit, hash, bayer } from '../js/pix.js';
-import * as K from '../js/rooms/kit.js';
-import { drawPip } from '../js/pip.js';
+// 64 × 64 logiska pixlar, allt i skala 1:1 (även Pip), förstorat exakt 16 gånger till 1024.
+// Motiv: Pip stort framifrån i en hink full av lödder, mot havsblått kakel.
+import { Pix, mix, mul } from '../js/pix.js';
 const ut = document.getElementById('ut');
-const S = 56, OX = 80, OY = 98;           // fönstret mot rummets koordinater: vägg y 98–117, golv 118–153
+const S = 64;
 
+const FUR = [0xffd796, 0xffb65c, 0xf39440, 0xd4702e, 0x9c4a24], CRE = [0xfffdf2, 0xfff3dc, 0xf0d9b8, 0xd2ae88], SEA = [0xdff5f2, 0xa9dedd, 0x6bbcc5, 0x3f93a4, 0x286c80];
+const ton = (R, v) => R[v > 0.62 ? 0 : v > 0.3 ? 1 : v > -0.12 ? 2 : v > -0.5 ? 3 : Math.min(4, R.length - 1)];
+// klot i rena band, ljus uppifrån vänster
+const klot = (P, x, y, a, b, R, k = 0) => P.oval(x, y, a, b, (X, Y, t) => ton(R, -((X + 0.5 - x) / a) * 0.55 - ((Y + 0.5 - y) / b) * 0.75 - t * t * 0.25 + 0.2 + k));
 function bakgrund() {
-  const P = new Pix(S, S, OX, OY);
-  K.wall(P, 'rose', 7);
-  K.floor(P, 'planks');
-  K.skirting(P);
-  P.ell(OX + 28, OY + 2, 34, 26, 0xfff0b8, 0.3, 6);   // varmt ljus uppifrån
-  K.lightPool(P, OX + 28, OY + 42, 30, 9, 0.14);
-  K.rug(P, 'rag', OX + 30, OY + 47, 25, 6);
+  const P = new Pix(S, S);
+  P.area(0, 0, S, S, (X, Y) => { const u = X % 16, v = Y % 16, d = Math.hypot(X - 32, Y - 26); const b = d < 24 ? 0xbfeae6 : d < 31 ? 0x9cdcd9 : d < 39 ? 0x7accce : 0x5cb8c1;
+    return u === 15 || v === 15 ? mul(b, 0.84) : u === 0 || v === 0 ? mix(b, 0xfff8ec, 0.38) : u === 14 || v === 14 ? mul(b, 0.94) : b; });
   return P.flush();
 }
-
-// hinken: blå plåt, avsmalnande, med kant, handtag, lödder och bubblor
+function pipStor() {
+  const P = new Pix(S, S);
+  // öronen
+  for (const s of [-1, 1]) for (let j = 0; j < 16; j++) { const w = 1.5 + Math.min(j, 11) * 0.56, cx = 32 + s * (15.5 - j * 0.38), y = 5 + j; for (let X = Math.round(cx - w); X <= Math.round(cx + w); X++) { const e = (X - cx) / w, inre = j > 4 && Math.abs(e) < 0.5; P.px(X, y, inre ? (e * s > 0.1 ? 0xf7b3a6 : 0xe58d88) : e < -0.35 ? FUR[0] : e < 0.45 ? FUR[2] : FUR[3]); } }
+  // huvudet med kinder
+  klot(P, 32, 29, 20, 15.5, FUR, 0.04);
+  for (const s of [-1, 1]) for (const [y, w] of [[32, 4], [36, 3]]) for (let k = 0; k < w; k++) P.rect(32 + s * (19 - k) - (s < 0 ? 0 : 0), y + (k > 1 ? 1 : 0), 1, 2, FUR[3]);
+  // ränder i pannan
+  for (const [x, h] of [[32, 9], [26, 7], [38, 7]]) for (let j = 0; j < h; j++) P.rect(x - (j < h - 2 ? 1 : 0), 14 + j + (x === 32 ? 0 : 1), j < h - 2 ? 3 : 1, 1, j < 2 ? FUR[3] : 0xc5622a);
+  // nosparti
+  P.oval(27.5, 36.5, 6.5, 5, (X, Y) => (Y < 34 ? CRE[0] : X < 24 || Y < 38 ? CRE[1] : CRE[2])); P.oval(36.5, 36.5, 6.5, 5, (X, Y) => (Y < 34 ? CRE[0] : X > 40 || Y > 38 ? CRE[2] : CRE[1])); P.rect(30, 26, 4, 8, CRE[0]);
+  P.oval(32, 41, 5, 2.6, CRE[2]);
+  // ögonen: stora, gröna, med glans
+  for (const x of [23, 41]) {
+    P.oval(x, 28, 4.6, 5.4, 0x2a1c1e); P.oval(x, 28.6, 3.6, 4.3, (X, Y) => (Y > 30 ? 0x9fe08a : Y > 27 ? 0x55b56e : 0x2f7f5c)); P.oval(x, 28, 2, 3.4, 0x2a1c1e);
+    P.rect(x - 3, 24, 3, 3, 0xfff8ec); P.px(x + 2, 31, 0xfff8ec);
+  }
+  // nos och mun
+  P.hl(30, 33, 4, 0xf58f8c); P.hl(30, 34, 4, 0xe0696e); P.hl(31, 35, 2, 0xb84a56); P.vl(31, 36, 2, 0x7a3a34); P.vl(32, 36, 2, 0x7a3a34);
+  P.hl(27, 39, 4, 0x7a3a34); P.hl(33, 39, 4, 0x7a3a34); P.px(26, 38, 0x7a3a34); P.px(37, 38, 0x7a3a34); P.rect(30, 40, 4, 2, 0xd9606a); P.hl(31, 42, 2, 0xf58f8c);
+  // morrhår
+  P.outline();
+  for (const [x0, y0, x1, y1] of [[20, 36, 9, 34], [20, 39, 9, 40], [44, 36, 55, 34], [44, 39, 55, 40]]) P.line(x0, y0, x1, y1, 0xfff8ec);
+  return P.flush();
+}
+const SKUM = [0xfffdf6, 0xfff8ec, 0xe2f3f3, 0xb9dde4, 0x8fc3d0];
+function skum(L, bubblor = []) { const P = new Pix(S, S); for (const [x, y, r] of L) klot(P, x, y, r, r * 0.9, SKUM, 0.3); for (const [x, y] of bubblor) { P.px(x, y, 0x8fc3d0); P.px(x - 1, y - 1, 0xfffdf6); } P.outline(); return P.flush(); }
 function hink() {
   const P = new Pix(S, S);
-  const cx = 14, top = 27, bot = 47, rt = 9, rb = 7;
-  P.ell(cx + 1, bot + 1, 10, 2, 0x1d1b2a, 0.35, 3);
-  P.area(cx - rt - 1, top, rt * 2 + 3, bot - top, (X, Y, i, j) => {
-    const f = j / (bot - top), r = rt + (rb - rt) * f, d = (X + 0.5 - cx) / r;
-    if (Math.abs(d) > 1) return null;
-    const lightv = 0.55 - d * 0.6 + (bayer(X, Y) - 0.5) * 0.18;
-    const ramp = [0xc8ecea, 0x8fd0d3, 0x4fa6b3, 0x2f7a8c, 0x22556a];
-    let c = ramp[lightv > 0.9 ? 0 : lightv > 0.62 ? 1 : lightv > 0.3 ? 2 : lightv > 0.05 ? 3 : 4];
-    if (j === 6 || j === 7) c = j === 6 ? mix(c, 0xffffff, 0.35) : mul(c, 0.72);   // pressad rand
-    if (j >= bot - top - 2) c = mul(c, 0.8);
-    return jit(c, X, Y, 3, 0.04);
-  });
-  P.area(cx - rt - 1, top - 2, rt * 2 + 3, 3, (X, Y, i, j) => { const d = (X + 0.5 - cx) / (rt + 1); return Math.abs(d) > 1 ? null : j === 0 ? 0xeafaf8 : j === 1 ? 0xb8e2e0 : 0x5d93a0; });
-  for (let a = 0; a <= 24; a++) { const t = Math.PI * a / 24, x = cx - Math.cos(t) * (rt + 1), y = top - 1 - Math.sin(t) * 8; P.px(Math.round(x), Math.round(y), a < 12 ? 0x9a968e : 0x76746f); }
-  P.rect(cx - rt - 2, top - 1, 2, 3, 0x5d5a7d); P.rect(cx + rt + 1, top - 1, 2, 3, 0x5d5a7d);
-  // lödder ovanpå
-  for (const [x, y, r] of [[cx - 5, top - 1, 3], [cx - 1, top - 3, 3.6], [cx + 4, top - 2, 3.2], [cx + 7, top - 1, 2.4], [cx + 1, top - 5, 2.6]]) {
-    P.oval(x, y, r, r * 0.85, (X, Y, t) => { const v = 0.5 - ((X - x) / r) * 0.4 - ((Y - y) / r) * 0.6 - t * t * 0.4 + (bayer(X, Y) - 0.5) * 0.15; return v > 0.55 ? 0xffffff : v > 0.25 ? 0xeefaff : v > 0.0 ? 0xc8e6f0 : 0x9cc6d8; });
-  }
-  P.outline(0.4);
-  return P.flush();
+  P.area(0, 50, S, 14, (X, Y, i, j) => { const h = 27 - j * 0.25, u = (X + 0.5 - 32) / h; if (Math.abs(u) > 1) return null;
+    const c = SEA[u < -0.82 ? 2 : u < -0.6 ? 0 : u < -0.15 ? 1 : u < 0.4 ? 2 : u < 0.78 ? 3 : 4]; return j === 0 ? 0xf2fbf6 : j === 1 ? mix(c, 0xfff8ec, 0.55) : j === 2 ? mul(c, 0.72) : j === 9 ? mix(c, 0xfff8ec, 0.3) : j === 10 ? mul(c, 0.82) : c; });
+  P.outline(); return P.flush();
 }
-
-// bubblor och glimtar ovanpå allt
+function tassar() { const P = new Pix(S, S); for (const x of [20, 44]) { klot(P, x, 50, 5.4, 4.6, CRE, 0.25); P.vl(x - 2, 51, 3, 0xb98a68); P.vl(x + 1, 51, 3, 0xb98a68); } P.outline(); return P.flush(); }
 function glans() {
   const P = new Pix(S, S);
-  for (const [x, y, r] of [[6, 16, 2.4], [15, 11, 1.8], [25, 15, 1.5], [6, 6, 1.6], [22, 4, 1.3]]) {
-    P.oval(x, y, r, r, (X, Y, t) => (t > 0.72 ? mix(0x8fd0d3, 0xffffff, 0.2) : t < 0.35 && X < x && Y < y ? 0xffffff : null));
-    P.px(Math.round(x - r * 0.45), Math.round(y - r * 0.45), 0xffffff);
-  }
-  for (const [x, y, s] of [[47, 8, 2], [36, 3, 1], [53, 18, 1]]) {
-    P.px(x, y, 0xffffff); for (let k = 1; k <= s; k++) { const a = k === s ? 0.55 : 0.9; P.px(x - k, y, 0xfff4c9, a); P.px(x + k, y, 0xfff4c9, a); P.px(x, y - k, 0xfff4c9, a); P.px(x, y + k, 0xfff4c9, a); }
+  for (const [x, y, r] of [[7.5, 14.5, 4.5], [57.5, 20.5, 3.5], [55, 6, 3], [6, 28, 3]]) {
+    P.oval(x, y, r, r, (X, Y, t) => (t > (r > 4 ? 0.74 : r > 3 ? 0.66 : 0.5) ? 0xf2fbf6 : 0xb5e6ea)); P.rect(Math.round(x - r * 0.5), Math.round(y - r * 0.5), r > 4 ? 2 : 1, r > 4 ? 2 : 1, 0xfffdf6); if (r > 3) P.px(Math.round(x + r * 0.4), Math.round(y + r * 0.35), 0x8fd0d3);
   }
   return P.flush();
 }
-
 function bild() {
   const k = document.createElement('canvas'); k.width = k.height = S; const c = k.getContext('2d'); c.imageSmoothingEnabled = false;
-  c.drawImage(bakgrund(), 0, 0);
-  c.drawImage(hink(), 0, 0);
-  drawPip(c, 39, 51, { sit: true, face: -1, pose: { kind: 'sit', i: 1, eyes: 'open' } });
-  c.drawImage(glans(), 0, 0);
+  for (const b of [bakgrund(), glans(), skum([[10, 48, 6], [54, 48, 6]]), pipStor(), skum([[25, 11, 4.4], [39, 11, 4], [32, 8, 6]]), skum([[7, 49, 4.5], [13, 47, 4], [28, 49, 4.4], [35, 49, 4.4], [51, 47, 4], [57, 49, 4.5], [32, 47, 3.6]]), hink(), tassar()]) c.drawImage(b, 0, 0);
   return k;
 }
 function ikon() {
-  ut.width = ut.height = 1024; const g = ut.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(bild(), 0, 0, 1024, 1024);  // 56 → 1024 (×18,3, närmaste granne)
+  ut.width = ut.height = 1024; const g = ut.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(bild(), 0, 0, 1024, 1024);  // 64 → 1024, exakt ×16
   return ut.toDataURL('image/png');
 }
 function splash() {
   const SP = 2732; ut.width = ut.height = SP; const g = ut.getContext('2d'); g.imageSmoothingEnabled = false;
   g.fillStyle = '#183a4a'; g.fillRect(0, 0, SP, SP);
-  g.drawImage(bild(), SP / 2 - 280, SP / 2 - 280, 560, 560);  // ×10
+  g.drawImage(bild(), SP / 2 - 320, SP / 2 - 320, 640, 640);  // ×10
   return ut.toDataURL('image/png');
 }
 window.__ut = { ikon, splash };

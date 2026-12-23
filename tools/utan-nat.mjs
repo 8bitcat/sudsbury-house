@@ -1,5 +1,5 @@
 // Prov utan nät (Apple 2.1a): alla anrop utanför den egna servern bryts. Spelet ska ändå starta och gå att spela.
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import { startServer } from './serve.mjs';
 const PORT = 9600 + Math.floor(Math.random() * 300);
 const srv = await startServer(PORT);

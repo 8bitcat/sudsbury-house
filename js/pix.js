@@ -4,11 +4,14 @@
 import { PAL } from './gfx.js';
 
 export const C = Object.fromEntries(Object.entries(PAL).map(([k, v]) => [k, parseInt(v.slice(1), 16)]));
-export const WHITE = 0xffffff, BLACK = 0x000000;
+// Ljuset är varmt: gräddvitt i stället för vitt, varmbrunt bläck i stället för svart (omritningen dec 2026).
+export const WHITE = 0xfff8ec, BLACK = 0x24161a, INK = 0x2a1c1e;
 export const css = (c) => '#' + (c & 0xffffff).toString(16).padStart(6, '0');
+// skuggning med färgskift: det röda dröjer kvar och det gröna faller först, så att skuggor blir varma och lite vinröda
 export function mul(c, f) {
-  const r = Math.min(255, ((c >> 16) & 255) * f) | 0, g = Math.min(255, ((c >> 8) & 255) * f) | 0, b = Math.min(255, (c & 255) * f) | 0;
-  return (r << 16) | (g << 8) | b;
+  let r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+  if (f < 1) { const d = 1 - f; r *= f + d * 0.10; g *= f - d * 0.03; b *= f + d * 0.05; } else { r *= f; g *= f; b *= f; }
+  return (Math.min(255, r) << 16) | (Math.min(255, Math.max(0, g)) << 8) | Math.min(255, b);
 }
 export function mix(a, b, t) {
   t = Math.max(0, Math.min(1, t));
@@ -23,16 +26,13 @@ export function hash(x, y, s = 0) {
 const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export const bayer = (x, y) => (BAY[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-// färg med lätt brus → levande ytor utan platta fält
+// materialets liv: ytan är ren, med enstaka korta strån en ton ljusare eller mörkare (inget brus i varje bildpunkt)
 export function jit(c, x, y, s = 0, amt = 0.08) {
-  const n = (hash(x, y, s) - 0.5) * amt + (bayer(x, y) - 0.5) * amt * 0.4;
-  return n >= 0 ? mix(c, WHITE, n) : mix(c, BLACK, -n);
+  const h = hash(x >> 1, y, s + 17);
+  return h > 1 - amt * 0.42 ? mix(c, WHITE, 0.07) : h < amt * 0.42 ? mul(c, 0.95) : c;
 }
-// kvantiserad gradient med bayer-dither (några toner i stället för mjuk övergång)
-export function qmix(a, b, f, x, y, steps = 4) {
-  const q = Math.floor(clamp(f, 0, 1) * steps + bayer(x, y)) / steps;
-  return mix(a, b, clamp(q, 0, 1));
-}
+// gradient i rena toner (steps band), utan raster
+export function qmix(a, b, f, x, y, steps = 4) { return mix(a, b, clamp(Math.round(clamp(f, 0, 1) * steps) / steps, 0, 1)); }
 
 export class Pix {
   constructor(w, h, ox = 0, oy = 0) {
@@ -73,11 +73,11 @@ export class Pix {
     }
   }
   dith(x, y, w, h, c, level, a = 1) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (bayer(x + i, y + j) < level) this.px(x + i, y + j, c, a); }
-  // mjuk ellips (ljus eller skugga) med kvantiserad, dithrad avtoning
+  // mjuk ellips (ljus eller skugga) i rena band
   ell(cx, cy, rx, ry, c, amax, steps = 5) {
     for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
       const t = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry); if (t >= 1) continue;
-      const q = Math.max(0, Math.min(steps, Math.round((1 - t) * steps + bayer(x, y) - 0.5))) / steps;
+      const q = Math.min(steps, Math.ceil((1 - t) * steps)) / steps;
       if (q > 0) this.px(x, y, c, amax * q);
     }
   }
@@ -98,15 +98,15 @@ export class Pix {
   rows(x, y, w, cols) { cols.forEach((c, i) => { if (c != null) this.hl(x, y + i, w, c); }); }
   // liten pixelkarta: rader med tecken, pal: { tecken: färg }
   map(x, y, rows, pal) { rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = pal[r[i]]; if (c != null) this.px(x + i, y + j, c); } }); }
-  // sel-out-kontur: tomma pixlar intill något målat blir en mörk ton av grannen
-  outline(f = 0.38) {
+  // sel-out-kontur: en mörkare, varm ton av grannfärgen. Ljusare på ljussidan (uppe och till vänster), mörkast under.
+  outline() {
     const { w, h, d } = this, src = new Uint8Array(w * h);
     for (let i = 0; i < w * h; i++) src[i] = d[i * 4 + 3] > 0 ? 1 : 0;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       if (src[y * w + x]) continue;
-      for (const [dx, dy] of [[0, 1], [0, -1], [-1, 0], [1, 0]]) {
+      for (const [dx, dy, f, t] of [[0, -1, 0.34, 0.5], [-1, 0, 0.4, 0.42], [0, 1, 0.56, 0.26], [1, 0, 0.52, 0.3]]) {
         const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h || !src[yy * w + xx]) continue;
-        const k = (yy * w + xx) * 4, c = mix(mul((d[k] << 16) | (d[k + 1] << 8) | d[k + 2], f), 0x1d1b2a, 0.45), o = (y * w + x) * 4;
+        const k = (yy * w + xx) * 4, c = mix(mul((d[k] << 16) | (d[k + 1] << 8) | d[k + 2], f), INK, t), o = (y * w + x) * 4;
         d[o] = (c >> 16) & 255; d[o + 1] = (c >> 8) & 255; d[o + 2] = c & 255; d[o + 3] = 255; break;
       }
     }
@@ -115,17 +115,21 @@ export class Pix {
 }
 
 // ---------- material ----------
-// trä med ådring (vågiga linjer) och plankskarvar; dir 'h' = liggande ådring
+// trä: långa fibrer i tre toner och en kvist här och var; o.h = liggande ådring
 export function woodPx(X, Y, base, seed = 1, o = {}) {
-  const gr = o.h ? Math.sin((X * 0.08 + Math.sin(Y * 0.5 + seed) * 1.4) * 2 + Y * 0.9) : Math.sin((Y * 0.08 + Math.sin(X * 0.5 + seed) * 1.4) * 2 + X * 0.9);
-  let c = base;
-  if (gr > 0.86) c = mul(c, 0.88); else if (gr < -0.9) c = mix(c, WHITE, 0.06);
-  return jit(c, X, Y, seed, o.amt ?? 0.07);
+  const u = o.h ? X : Y, v = o.h ? Y : X, len = 9 + (hash(v, 3, seed) * 15 | 0), seg = Math.floor((u + 400 + hash(v, 5, seed) * 40) / len), h = hash(seg, v, seed);
+  // kvisten: ett mörkt öga med en ring
+  const ku = Math.floor((u + 400) / 34), kv = Math.floor((v + 400) / 11);
+  if (hash(ku, kv, seed + 8) > 0.86) {
+    const cu = ku * 34 - 400 + 6 + hash(ku, kv, seed + 9) * 22, cv = kv * 11 - 400 + 5, d = Math.hypot((u - cu) / 2.4, (v - cv) / 1.25);
+    if (d < 0.6) return mul(base, 0.66); if (d < 1.25) return mul(base, 0.86);
+  }
+  return h > 0.8 ? mix(base, 0xffe0b0, 0.13) : h < 0.24 ? mul(base, 0.86) : h < 0.34 ? mul(base, 0.93) : base;
 }
-// tyg: fin väv
-export function fabricPx(X, Y, base, seed = 2) { let c = base; if ((X + Y) % 2 === 0) c = mul(c, 0.96); if (hash(X >> 1, Y >> 1, seed) > 0.93) c = mix(c, WHITE, 0.08); return jit(c, X, Y, seed, 0.05); }
+// tyg: lugn yta med glesa stygn
+export function fabricPx(X, Y, base, seed = 2) { return (X + Y * 2) % 5 === 0 && (Y & 1) ? mul(base, 0.93) : hash(X >> 1, Y, seed) > 0.96 ? mix(base, WHITE, 0.1) : base; }
 // metall/porslin: vertikal glans
-const CHROME = [0x4a525c, 0x6a747e, 0x98a2ae, 0xc4ccd4, 0xeef3f6, 0xffffff, 0xdce4ea, 0xb4bec8, 0x98a2ae, 0x8e98a4, 0x7a848e, 0x5a646e];
+const CHROME = [0x5a525c, 0x7a747e, 0xa8a4ac, 0xd0ccd0, 0xf4f0ec, 0xfffaf0, 0xe6e0de, 0xc2bcc0, 0xa49ea6, 0x968f9a, 0x827a86, 0x625a66];
 export const chrome = (i, w) => CHROME[clamp(Math.floor((i / w) * CHROME.length), 0, CHROME.length - 1)];
 export const BRASS = [0xfff0a8, 0xf0d27a, 0xd4b050, 0xb08a34, 0x7a5c1e];
 export function brickPx(X, Y, base, seed, o = {}) {
@@ -137,12 +141,14 @@ export function brickPx(X, Y, base, seed, o = {}) {
   if (ry === 0) c = mix(c, WHITE, 0.12); if (rx === bw - 2) c = mul(c, 0.86);
   return jit(c, X, Y, seed, 0.08);
 }
-// lövklump: ljus uppe till vänster, taggig kant
+// lövklump: små blad (3 × 2 bildpunkter) i förskjutna rader, ljusa uppe till vänster och djup skugga nere till höger
 export function leaves(P, cx, cy, rx, ry, seed, dark, mid, light, dens = 0.55) {
-  for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
-    const d = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry); if (d > 1) continue;
-    const h = hash(x, y, seed); if (d > 0.72 && h > dens) continue;
-    const l = ((cx - x) / rx + (cy - y) / ry) * 0.45 + (h - 0.5) * 0.9;
-    P.px(x, y, l > 0.35 ? light : l > -0.25 ? mid : dark);
+  for (let r = Math.floor((cy - ry) / 2) - 1; r <= (cy + ry) / 2 + 1; r++) for (let q = Math.floor((cx - rx) / 3) - 1; q <= (cx + rx) / 3 + 1; q++) {
+    const bx = q * 3 + (r & 1 ? 1 : 0), by = r * 2, nx = (bx + 1.5 - cx) / rx, ny = (by + 1 - cy) / ry, d = Math.hypot(nx, ny), h = hash(q, r, seed);
+    if (d > 1.02 || (d > 0.78 && h > dens + 0.12)) continue;
+    const l = -(nx * 0.6 + ny * 0.8) + (h - 0.5) * 0.75;
+    const c = l > 0.55 ? mix(light, 0xfff0a0, 0.28) : l > 0.16 ? light : l > -0.34 ? mid : dark;
+    P.px(bx, by, mix(c, 0xfff0a0, 0.12)); P.px(bx + 1, by, c); P.px(bx + 1, by + 1, c); P.px(bx + 2, by + 1, mul(c, 0.8));
+    if (h > 0.5) P.px(bx + 2, by, c); if (h < 0.7) P.px(bx, by + 1, mul(c, 0.88));
   }
 }

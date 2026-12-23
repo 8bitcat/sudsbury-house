@@ -1,7 +1,7 @@
 // Skärmarna och rutorna: överraden, flikraden (Städa, Huset, Butik, Mer), butiken, «Mer» och rutorna
 // (dagens gåva, svit, belöning, rummet klart, startpaketet, notisfrågan, guiden, kompisar, fler spel, rummets kort).
 // Allt ritas som kakel och tvättlappar på klädnypor.
-import { V, PAL as P, rect, disc, icon, panel, sparkle, bubble } from './gfx.js';
+import { V, PAL as P, waves, rect, disc, icon, panel, sparkle, bubble } from './gfx.js';
 import { text, para, wrap, textW, LINE } from './font.js';
 import { button, iconButton, hit, modal, scroll, endScroll, scrollTo } from './ui.js';
 import { G, say1, flyCoins, holdCoins, shownCoins } from './app.js';
@@ -13,10 +13,10 @@ import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { VERSION, WEB, APP_STORE_ID } from './config.js';
-import { drawClean, roomBox, tipRect, W, beforeShot, heart, beforeImage } from './room.js';
+import { drawClean, swatch, roomBox, tipRect, W, beforeShot, heart, beforeImage } from './room.js';
 import { lage as handelseLage } from './handelse.js';
 import { drawHouse } from './house.js';
-import { drawRoom, cat, RW, RH } from './scene.js';
+import { drawRoom, cat, small, RW, RH } from './scene.js';
 import { gcState, gcShow } from './gamecenter.js';
 
 const openUrl = (u) => { try { const B = window.Capacitor?.Plugins?.Browser; if (B?.open) B.open({ url: u }); else window.open(u, '_blank'); } catch { window.open(u, '_blank'); } };
@@ -32,7 +32,7 @@ const productAbout = (k) => L({
 // ---------- överraden ----------
 export function drawHud(c) {
   const y = V.top, x = V.cx, w = V.cw;
-  rect(c, 0, 0, V.W, y + 25, P.sea1); rect(c, 0, y + 24, V.W, 1, P.ink0); rect(c, 0, y + 23, V.W, 1, P.sea2);
+  rect(c, 0, 0, V.W, y + 25, P.sea1); waves(c, 0, 2, V.W, y - 2, '#285f74'); rect(c, 0, y + 24, V.W, 1, P.ink0); rect(c, 0, y + 23, V.W, 1, P.sea2);
   let cx = x + 5;
   const sc = String(shownCoins(S.coins));
   icon(c, 'coin', cx, y + 4); text(c, sc, cx + 17, y + 8, { color: P.butter1 }); cx += 22 + textW(sc) + 4;
@@ -46,16 +46,16 @@ export function drawHud(c) {
 }
 // ---------- flikraden ----------
 const TABS = [['clean', 'broom', ['Clean', 'Städa']], ['house', 'house', ['House', 'Huset']], ['shop', 'shop', ['Shop', 'Butik']], ['more', 'menu', ['More', 'Mer']]];
-export const tabRect = (i) => { const y = V.H - V.bot - 32, tw = V.cw / 4; return { x: Math.round(V.cx + i * tw + 2), y: y + 3, w: Math.round(tw) - 4, h: 26 }; };
+export const tabRect = (i) => { const y = V.H - V.bot - 32, tw = V.cw / 4; return { x: Math.round(V.cx + i * tw + 2), y: y + 3, w: Math.round(tw) - 4, h: 28 }; };
 export function drawTabs(c) {
   const y = V.H - V.bot - 32, tw = V.cw / 4;
-  rect(c, 0, y - 1, V.W, V.H - y + 1, P.sea1); rect(c, 0, y - 1, V.W, 1, P.ink0);
+  rect(c, 0, y - 1, V.W, V.H - y + 1, P.sea1); waves(c, 0, y + 34, V.W, V.H - y - 34, '#285f74'); rect(c, 0, y - 1, V.W, 1, P.ink0);
   TABS.forEach(([id, ic, name], i) => {
     const r = tabRect(i), on = G.screen === id;
     const d = id === 'house' ? (rentDue() > 0 || ROOMS.some((rm) => S.rooms[rm.id].mess) || (!!ROOMS.find((rm) => !S.rooms[rm.id].open) && S.coins >= (ROOMS.find((rm) => !S.rooms[rm.id].open)?.cost ?? 1e9))) : false;
     button(c, r.x, r.y, r.w, r.h, '', () => { if (G.screen !== id) G.go(id); }, { kind: on ? 'coral' : 'sea', dot: d, noShine: true });
-    icon(c, ic, r.x + Math.round(tw / 2) - 10, y + 5);
-    text(c, L(name), r.x + Math.round(tw / 2) - 2, y + 19, { align: 'c', color: on ? P.ink0 : P.sea5 });
+    icon(c, ic, r.x + Math.round(tw / 2) - 10, y + 3);
+    text(c, L(name), r.x + Math.round(tw / 2) - 2, y + 20, { align: 'c', color: on ? P.ink0 : P.sea5 });
   });
 }
 
@@ -83,9 +83,9 @@ export function drawShop(c) {
   for (const { slot, st } of coinStyles) {
     const own = styleOwned(slot, st.id);
     panel(c, x, y, w, rowH - 4, own ? 'mint' : 'card');
-    icon(c, 'palette', x + 6, y + 10);
-    text(c, L(st.name), x + 28, y + 6, { color: P.ink1 });
-    text(c, L(SLOTS.find((s) => s.id === slot).name), x + 28, y + 18, { color: P.ink3 });
+    swatch(c, slot, st.id, x + 5, y + 5, 32, 30);
+    text(c, L(st.name), x + 42, y + 8, { color: P.ink1 });
+    text(c, L(SLOTS.find((s) => s.id === slot).name), x + 42, y + 21, { color: P.ink3 });
     if (own) text(c, '✓ ' + L(['Owned', 'Ägs']), x + w - 8, y + 14, { align: 'r', color: P.mint4 });
     else button(c, x + w - 74, y + 8, 68, 22, String(st.cost), () => { if (buyStyle(slot, st.id)) { play('kop'); G.st8('stil_kopt'); say1(L(['New style! Use it when you style a room.', 'Ny stil! Använd den när du inreder ett rum.'])); } else { play('fel'); say1(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), 'bad'); } }, { kind: S.coins >= st.cost ? 'coral' : 'dark', icon: 'coin' });
     y += rowH;
@@ -195,7 +195,7 @@ function drawFlip(c, x, y, w, h, g, k) {
   if (k > 0.5) for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, d = (k - 0.5) * 50; sparkle(c, x + w / 2 + Math.cos(a) * d, y + h / 2 + Math.sin(a) * d * 0.7, 1, P.butter0); }
 }
 M.gift = (c) => {
-  const r = modal(c, 236, 262, L(['Daily gift', 'Dagens gåva']), G.close);
+  const r = modal(c, 236, 226, L(['Daily gift', 'Dagens gåva']), G.close);
   para(c, L(['A gift for every day you come to the house. A missed day takes nothing away.', 'En gåva för varje dag du kommer till huset. En missad dag tar inte bort något.']), r.x + 2, r.y, r.w - 4, { color: P.ink3, align: 'c' });
   const cw = Math.floor((r.w - 12) / 4), ch = 52, cur = S.gift.i % 7, ready = giftReady();
   const fl = flip && G.t - flip.t < 1.1 ? flip : null;
@@ -215,16 +215,19 @@ M.gift = (c) => {
   if (ready && !fl) button(c, r.x + 20, r.y + r.h - 32, r.w - 40, 26, L(['Open today\'s gift', 'Öppna dagens gåva']), () => openGift(), { kind: 'coral', icon: 'gift' });
   else if (!fl) text(c, L(['Come back tomorrow for the next card.', 'Kom tillbaka i morgon för nästa kort.']), r.x + r.w / 2, r.y + r.h - 24, { align: 'c', color: P.ink3 });
 };
+// höjden följer texten, så att rutan inte får tom yta på korta språk och får plats på långa
+const rad = (t, w) => wrap(t, w).length * LINE;
 M.streak = (c) => {
-  const r = modal(c, 220, 170, L(['Your streak', 'Din svit']), G.close);
+  const om = L(['Clean at least one room a day to keep the streak. Miss a day and Pip naps on it for you once a week. From day 3 your daily gift gives 20 % more coins.', 'Städa minst ett rum om dagen så håller sviten. Missar du en dag sover Pip på den åt dig en gång i veckan. Från dag 3 ger dagens gåva 20 % mer mynt.']);
+  const r = modal(c, 220, 78 + rad(om, Math.min(220, V.cw - 8) - 20), L(['Your streak', 'Din svit']), G.close);
   icon(c, 'flame', r.x + r.w / 2 - 8, r.y + 2);
   text(c, L(['{0} days in a row', '{0} dagar i rad'], streakNow()), r.x + r.w / 2, r.y + 22, { align: 'c', color: P.coral3 });
-  para(c, L(['Clean at least one room a day to keep the streak. Miss a day and Pip naps on it for you once a week. From day 3 your daily gift gives 20 % more coins.', 'Städa minst ett rum om dagen så håller sviten. Missar du en dag sover Pip på den åt dig en gång i veckan. Från dag 3 ger dagens gåva 20 % mer mynt.']), r.x + 2, r.y + 36, r.w - 4, { color: P.ink1 });
-  text(c, freezeLeft() ? L(["Pip's nap: ready", 'Pips tupplur: redo']) : L(["Pip's nap: used this week", 'Pips tupplur: använd i veckan']), r.x + r.w / 2, r.y + r.h - 18, { align: 'c', color: freezeLeft() ? P.mint3 : P.ink4 });
+  para(c, om, r.x + 2, r.y + 36, r.w - 4, { color: P.ink1 });
+  text(c, freezeLeft() ? L(["Pip's nap: ready", 'Pips tupplur: redo']) : L(["Pip's nap: used this week", 'Pips tupplur: använd i veckan']), r.x + r.w / 2, r.y + r.h - 13, { align: 'c', color: freezeLeft() ? P.mint3 : P.ink4 });
 };
 // belöningsruta: ikon, rubrik, text, ett tryck stänger
 M.reward = (c, d) => {
-  const r = modal(c, 220, 170, d.title || '', G.close);
+  const r = modal(c, 220, 100 + rad(d.body || '', Math.min(220, V.cw - 8) - 24), d.title || '', G.close);
   const k = Math.min(1, (G.t - (d.t0 ??= G.t)) * 3);
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + G.t; bubble(c, r.x + r.w / 2 + Math.cos(a) * 34 * k, r.y + 20 + Math.sin(a) * 14 * k, 2); }
   icon(c, d.icon || 'star', r.x + r.w / 2 - 8, r.y + 12);
@@ -245,8 +248,8 @@ M.roomdone = (c, d) => {
   const ix = r.x + r.w / 2 - iw / 2, age = G.t - d.t0, sweep = d.before ? Math.max(0, Math.min(1, (age - 0.3) / 1)) : 1;
   rect(c, ix - 1, r.y - 1, iw + 2, ih + 2, P.ink0);
   c.save(); c.imageSmoothingEnabled = false;
-  if (sweep < 1) { c.drawImage(d.before, ix, r.y, iw, ih); c.beginPath(); c.rect(ix, r.y, Math.round(iw * sweep), ih); c.clip(); }
-  c.drawImage(im, ix, r.y, iw, ih); c.restore();
+  if (sweep < 1) { c.drawImage(small(d.before, iw, ih), Math.round(ix), r.y); c.beginPath(); c.rect(ix, r.y, Math.round(iw * sweep), ih); c.clip(); }
+  c.drawImage(small(im, iw, ih), Math.round(ix), r.y); c.restore();
   if (sweep > 0 && sweep < 1) { const sx = Math.round(ix + iw * sweep); rect(c, sx - 1, r.y, 2, ih, P.white); rect(c, sx - 3, r.y, 1, ih, P.butter0); for (let i = 0; i < 4; i++) sparkle(c, sx, r.y + ((i * 37 + Math.floor(G.t * 20) * 13) % ih), 2, P.white); if (!d.swoosh) { d.swoosh = 1; play('glans'); } }
   if (sweep >= 1) for (let i = 0; i < 6; i++) { const kk = (G.t * 0.8 + i / 6) % 1; sparkle(c, ix + ((i * 47) % iw), r.y + ((i * 31) % ih), kk < 0.5 ? 2 : 1, P.white); }
   const after = d.before ? 1.35 : 0.1;   // stjärnorna och mynten kommer när svepet är klart
@@ -264,14 +267,14 @@ M.book = (c, d) => {
   const list = doneRooms(); if (!list.length) { G.close(); return; }
   const i = ((d.i | 0) % list.length + list.length) % list.length, room = list[i];
   const mw = Math.min(240, V.cw - 8), iw = Math.min(mw - 16, 200), ih = Math.round(iw * RH / RW);
-  const r = modal(c, 240, 20 + 14 + ih + 14 + 30 + 30, L(['House book', 'Husboken']), G.close);
+  const r = modal(c, 240, 20 + 12 + ih + 8 + 22 + 8 + 14, L(['House book', 'Husboken']), G.close);
   text(c, L(room.name), r.x + r.w / 2, r.y, { align: 'c', color: P.coral3 });
   text(c, `${i + 1}/${list.length}`, r.x + r.w, r.y, { align: 'r', color: P.ink4 });
   const key = room.id + JSON.stringify(decorOf(room.id));
   if (d.key !== key) { d.key = key; d.after = afterImg(room.id); d.before = beforeImage(room.id); d.t0 = G.t; }
   const ix = Math.round(r.x + r.w / 2 - iw / 2), iy = r.y + 12, k = 0.5 - 0.5 * Math.cos(Math.max(0, G.t - d.t0 - 0.5) * 1.6), sx = Math.round(iw * k);
   rect(c, ix - 1, iy - 1, iw + 2, ih + 2, P.ink0);
-  c.save(); c.imageSmoothingEnabled = false; c.drawImage(d.before, ix, iy, iw, ih); c.beginPath(); c.rect(ix, iy, sx, ih); c.clip(); c.drawImage(d.after, ix, iy, iw, ih); c.restore();
+  c.save(); c.imageSmoothingEnabled = false; c.drawImage(small(d.before, iw, ih), ix, iy); c.beginPath(); c.rect(ix, iy, sx, ih); c.clip(); c.drawImage(small(d.after, iw, ih), ix, iy); c.restore();
   if (sx > 1 && sx < iw - 1) { rect(c, ix + sx - 1, iy, 2, ih, P.white); sparkle(c, ix + sx, iy + ((Math.floor(G.t * 12) * 17) % ih), 2, P.white); }
   text(c, L(['Before', 'Före']), ix + iw - 4, iy + ih - 11, { align: 'r', color: P.paper, outline: P.ink0 });
   text(c, L(['After', 'Efter']), ix + 4, iy + ih - 11, { color: P.paper, outline: P.ink0 });
@@ -341,7 +344,7 @@ M.roominfo = (c, d) => {
   const room = roomOf(d.id), st = S.rooms[d.id], r = modal(c, 230, 278, L(room.name), G.close);
   const im = d.im && d.imKey === JSON.stringify(decorOf(d.id)) ? d.im : (() => { const cv = document.createElement('canvas'); cv.width = RW; cv.height = RH; drawRoom(cv.getContext('2d'), d.id, 0, 0, { decor: decorOf(d.id), t: 1 }); d.imKey = JSON.stringify(decorOf(d.id)); return (d.im = cv); })();
   const iw = Math.min(r.w, 150), ih = Math.round(iw * RH / RW);
-  rect(c, r.x + r.w / 2 - iw / 2 - 1, r.y - 1, iw + 2, ih + 2, P.ink0); c.drawImage(im, r.x + r.w / 2 - iw / 2, r.y, iw, ih);
+  rect(c, r.x + r.w / 2 - iw / 2 - 1, r.y - 1, iw + 2, ih + 2, P.ink0); c.drawImage(small(im, iw, ih), Math.round(r.x + r.w / 2 - iw / 2), r.y);
   let y = r.y + ih + 5;
   for (let s = 0; s < 3; s++) text(c, s < st.stars ? '★' : '☆', r.x + r.w / 2 - 14 + s * 10, y, { color: P.butter2, outline: P.ink0 });
   y += 12;
@@ -354,10 +357,10 @@ M.roominfo = (c, d) => {
 // startpaketet: en hink med presenter på trappan i 72 timmar
 M.offer = (c) => {
   if (owns('startpaket')) { G.close(); return; }
-  const r = modal(c, 226, 206, L(['A parcel on the doorstep', 'Ett paket på trappan']), G.close);
+  const om = L(['Someone left a parcel for the house. Inside: 1500 coins and a steam mop that scrubs twice as fast – enough to open the next rooms sooner.', 'Någon har lämnat ett paket till huset. I det: 1500 mynt och en ångmopp som skrubbar dubbelt så fort – nog för att öppna nästa rum tidigare.']), h1 = rad(om, Math.min(226, V.cw - 8) - 20), r = modal(c, 226, 20 + 22 + h1 + 6 + 18 + (offerLeft() > 0 ? 20 : 6) + 66, L(['A parcel on the doorstep', 'Ett paket på trappan']), G.close);
   icon(c, 'crate', r.x + r.w / 2 - 8, r.y + 2);
-  para(c, L(['Someone left a parcel for the house. Inside: 1500 coins and a steam mop that scrubs twice as fast – enough to open the next rooms sooner.', 'Någon har lämnat ett paket till huset. I det: 1500 mynt och en ångmopp som skrubbar dubbelt så fort – nog för att öppna nästa rum tidigare.']), r.x + 2, r.y + 22, r.w - 4, { color: P.ink1, align: 'c' });
-  const iy = r.y + 70, cx = r.x + r.w / 2; icon(c, 'coin', cx - 40, iy); text(c, '1500', cx - 22, iy + 4, { color: P.butter4 }); icon(c, 'mop', cx + 14, iy); text(c, '×2', cx + 32, iy + 4, { color: P.sea2 });
+  para(c, om, r.x + 2, r.y + 22, r.w - 4, { color: P.ink1, align: 'c' });
+  const iy = r.y + 26 + h1, cx = r.x + r.w / 2; icon(c, 'coin', cx - 40, iy); text(c, '1500', cx - 22, iy + 4, { color: P.butter4 }); icon(c, 'mop', cx + 14, iy); text(c, '×2', cx + 32, iy + 4, { color: P.sea2 });
   const left = offerLeft();
   if (left > 0) { const h = Math.floor(left / 3600e3), m = Math.floor((left % 3600e3) / 60e3); text(c, L(['Here for {0} h {1} min', 'Står kvar i {0} h {1} min'], h, m), r.x + r.w / 2, r.y + r.h - 82, { align: 'c', color: P.coral3 }); }
   button(c, r.x + 10, r.y + r.h - 64, r.w - 20, 26, productName('startpaket') + ' · ' + priceText('startpaket'), () => { G.close(); doBuy('startpaket'); }, { kind: 'coral', icon: 'crate' });
@@ -365,10 +368,11 @@ M.offer = (c) => {
 };
 // spelets egen ruta före Apples fråga om notiser (efter första rummet)
 M.notis = (c) => {
-  const r = modal(c, 222, 200, L(['A note from Pip', 'En lapp från Pip']), null);
-  cat(c, r.x + 16, r.y + 40, { t: G.t, sit: true, happy: true });
-  para(c, L(['What a first room! Guests check out every day and leave a little mess behind. Shall I tell you when a room needs you?', 'Vilket första rum! Gäster checkar ut varje dag och lämnar lite stök efter sig. Ska jag säga till när ett rum behöver dig?']), r.x + 34, r.y + 2, r.w - 36, { color: P.ink1 });
-  para(c, L(['At most one reminder a day. Turn it off in More.', 'Högst en påminnelse om dagen. Stäng av under Mer.']), r.x + 2, r.y + 100, r.w - 4, { color: P.ink3, align: 'c' });
+  const mw = Math.min(222, V.cw - 8) - 16, t1 = L(['What a first room! Guests check out every day and leave a little mess behind. Shall I tell you when a room needs you?', 'Vilket första rum! Gäster checkar ut varje dag och lämnar lite stök efter sig. Ska jag säga till när ett rum behöver dig?']), t2 = L(['At most one reminder a day. Turn it off in More.', 'Högst en påminnelse om dagen. Stäng av under Mer.']);
+  const h1 = Math.max(42, 2 + rad(t1, mw - 36)), h2 = rad(t2, mw - 4), r = modal(c, 222, 20 + h1 + 6 + h2 + 8 + 56, L(['A note from Pip', 'En lapp från Pip']), null);
+  cat(c, r.x + 16, r.y + 34, { t: G.t, sit: true, happy: true });
+  para(c, t1, r.x + 34, r.y + 2, r.w - 36, { color: P.ink1 });
+  para(c, t2, r.x + 2, r.y + h1 + 6, r.w - 4, { color: P.ink3, align: 'c' });
   button(c, r.x, r.y + r.h - 54, r.w, 24, L(['Yes, remind me', 'Ja, påminn mig']), () => { G.close(); askOnce(); }, { kind: 'coral', icon: 'bell' });
   button(c, r.x + 30, r.y + r.h - 24, r.w - 60, 20, L(['Not now', 'Inte nu']), () => { declineAsk(); G.close(); }, { kind: 'card' });
 };
@@ -383,7 +387,7 @@ export const GUIDE = [
 ];
 M.guide = (c) => {
   const n = GUIDE.length, i = Math.max(0, Math.min(n - 1, G.guideStep | 0)), [ic, t, body] = GUIDE[i];
-  const r = modal(c, 222, 214, L(['How to play', 'Så spelar du']), G.close);
+  const r = modal(c, 222, 124 + Math.max(...GUIDE.map((g) => rad(L(g[2]), Math.min(222, V.cw - 8) - 24))), L(['How to play', 'Så spelar du']), G.close);
   panel(c, r.x + r.w / 2 - 20, r.y + 2, 40, 30, 'tile');
   icon(c, ic, r.x + r.w / 2 - 8, r.y + 9);
   text(c, L(t), r.x + r.w / 2, r.y + 40, { align: 'c', color: P.coral3 });

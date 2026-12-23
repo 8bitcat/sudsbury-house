@@ -7,7 +7,7 @@
 // Spelet körs i webbläsaren med samma kod som ligger i appen. Inga köp görs i filmen (i appen går de via StoreKit).
 // Servrarna (statistik, vänner) är låtsade, så inget skickas någonstans.
 // Ladda upp: node asc/asc-app.mjs film
-import { chromium } from 'playwright';
+import { chromium } from './webb.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

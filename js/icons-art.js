@@ -3,7 +3,7 @@
 // Modulen importerar ingenting (pix.js importerar PAL från gfx.js, och gfx.js importerar den här), så färgerna kommer
 // in som heltal 0xRRGGBB i K. paintIcon(namn, K) ger en canvas 18 × 18 som ritas på (x − 1, y − 1).
 
-const WHITE = 0xffffff, BLACK = 0x000000, INK = 0x1d1b2a, WARM = 0xfff4d8, COOL = 0x2c1d44;
+const WHITE = 0xfff8ec, BLACK = 0x24161a, INK = 0x2a1c1e, WARM = 0xfff4d8, COOL = 0x2c1d44;
 function mul(c, f) {
   const r = Math.min(255, ((c >> 16) & 255) * f) | 0, g = Math.min(255, ((c >> 8) & 255) * f) | 0, b = Math.min(255, (c & 255) * f) | 0;
   return (r << 16) | (g << 8) | b;
@@ -21,7 +21,7 @@ function hash(x, y, s = 0) {
 const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const bayer = (x, y) => (BAY[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const jit = (c, x, y, s = 0, amt = 0.05) => { const n = (hash(x, y, s) - 0.5) * amt + (bayer(x, y) - 0.5) * amt * 0.4; return n >= 0 ? mix(c, WHITE, n) : mix(c, BLACK, -n); };
+const jit = (c) => c;   // rena toner, inget brus
 // ljuset är varmt, skuggan drar mot lila (som sprites-a.js)
 const lt = (c, t = 0.3) => mix(c, WARM, t);
 const dk = (c, t = 0.25) => mix(mul(c, 1 - t), COOL, t * 0.45);
@@ -35,7 +35,7 @@ const inPoly = (pts, x, y) => {
 };
 const scalePts = (pts, ax, ay, s) => pts.map(([x, y]) => [ax + (x - ax) * s, ay + (y - ay) * s]);
 // rund ton: ljus uppe till vänster, mörk nere till höger
-const roundTone = (b, nx, ny, t, X, Y, dith = 0.14) => {
+const roundTone = (b, nx, ny, t, X, Y, dith = 0) => {
   const v = 0.5 - (nx * 0.55 + ny * 0.75) * 0.5 - t * t * 0.32 + (bayer(X, Y) - 0.5) * dith;
   return v > 0.6 ? lt(b, 0.42) : v > 0.4 ? lt(b, 0.15) : v > 0.18 ? b : v > -0.02 ? dk(b, 0.2) : dk(b, 0.38);
 };

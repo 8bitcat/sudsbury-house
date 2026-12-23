@@ -134,7 +134,7 @@ const BIN_ART = {
     P.area(7, 18, 29, GY - 17, (X, Y, i, j) => { let k = j === 0 ? 0 : i === 0 ? 1 : j > GY - 20 ? 3 : 2; if (i > 25 && k === 2) k = 3; return bJit(bMul(T[k], cor(X)), X, Y, 33, 0.04); });
     P.area(18, 18, 5, 6, (X, Y, i, j) => bJit(i === 0 ? 0xf6e2b8 : j === 5 ? 0xc8a878 : 0xe8cc98, X, Y, 33, 0.03));            // tejpen
     P.area(10, 25, 13, 7, (X, Y, i, j) => (corner2(i, j, 13, 7) ? null : bJit(j === 0 ? 0xfffaf0 : i === 12 || j === 6 ? 0xd8ccb0 : 0xf6ecd8, X, Y, 33, 0.03)));
-    P.hl(12, 27, 8, 0x5d5a7d); P.hl(12, 29, 6, 0x8a87a8); P.px(20, 29, 0xe0645a);
+    P.hl(12, 27, 8, 0x79636c); P.hl(12, 29, 6, 0x8a87a8); P.px(20, 29, 0xe0645a);
     for (const x of [27, 31]) { P.vl(x, 26, 4, 0x6a4a2a); P.px(x - 1, 27, 0x6a4a2a); P.px(x + 1, 27, 0x6a4a2a); }
   },
   // diskbänk med kran, lödder och skåp
@@ -162,7 +162,7 @@ const BIN_ART = {
     const Wd = 0x9a6438, T = TB(Wd);
     P.area(6, 5, 36, 30, (X, Y) => bJit(bHash(X >> 2, 0, 37) > 0.5 ? 0x4a2c18 : 0x553420, X, Y, 37, 0.04));
     const books = (y1, list, seed) => { let x = 8; for (const [w, h, col, lean] of list) { if (col) { const Tc = TB(col); P.area(x, y1 - h + 1, w, h, (X, Y, i, j) => { let k = w === 1 ? 2 : i === 0 ? 1 : i === w - 1 ? 3 : 2; if (j === 0) k = Math.max(0, k - 1); let c = Tc[k]; if (h > 7 && (j === 2 || j === h - 3)) c = i === w - 1 ? 0xb08a34 : 0xf2c14e; return bJit(c, X, Y, seed, 0.04); }); if (lean) P.px(x + w, y1 - h + 2, Tc[3]); } x += w; } };
-    books(18, [[3, 11, 0xc0443c], [3, 12, 0x2f7a8c], [2, 9, 0xf2c14e], [3, 11, 0x3f8f6e], [1, 0], [3, 10, 0x9580c4], [3, 12, 0xe0645a], [2, 8, 0x4fa6b3], [4, 0], [3, 10, 0xb5835a], [3, 11, 0x5d5a7d]], 38);
+    books(18, [[3, 11, 0xc0443c], [3, 12, 0x2f7a8c], [2, 9, 0xf2c14e], [3, 11, 0x3f8f6e], [1, 0], [3, 10, 0x9580c4], [3, 12, 0xe0645a], [2, 8, 0x4fa6b3], [4, 0], [3, 10, 0xb5835a], [3, 11, 0x79636c]], 38);
     books(32, [[2, 0], [3, 10, 0x6dbf98], [3, 11, 0xd9706a], [3, 9, 0x3f6fb0], [2, 10, 0xf2c14e], [9, 0], [3, 11, 0x8a5d3b], [3, 10, 0xc0443c], [3, 9, 0x2f7a8c]], 39);
     P.oval(27, 29.5, 3, 2.6, (X, Y) => TB(0x4fa6b3)[bLight(X, Y, 26.5, 29, 3.4, 3)]); P.hl(25, 27, 5, 0xfff4ea);                                     // en liten burk
     const board = (y, h) => P.area(4, y, 40, h, (X, Y, i, j) => (j === 0 ? T[1] : j === h - 1 ? T[4] : woodPx(X, Y, Wd, 6, { h: true })));
@@ -237,7 +237,7 @@ export function bin(c, id, x, y, w, h, o = {}) {
     c.fillStyle = 'rgba(255,224,138,0.8)'; c.fillRect(gx + 1, gy, gw - 2, gh); c.fillRect(gx, gy + 1, gw, gh - 2);
     c.fillStyle = P.butter2; c.fillRect(gx + 2, gy, gw - 4, 1); c.fillRect(gx + 2, gy + gh - 1, gw - 4, 1); c.fillRect(gx, gy + 2, 1, gh - 4); c.fillRect(gx + gw - 1, gy + 2, 1, gh - 4);
   }
-  c.fillStyle = 'rgba(29,27,42,0.18)'; c.fillRect(cx - 20, by - 2, 40, 2); c.fillRect(cx - 17, by - 3, 34, 1);
+  c.fillStyle = 'rgba(42,28,30,0.18)'; c.fillRect(cx - 20, by - 2, 40, 2); c.fillRect(cx - 17, by - 3, 34, 1);
   c.drawImage(binArt(id), cx - BW / 2, by - BH - (o.hot ? 1 : 0));
   if (o.ok) {
     const a = Math.max(0, 1 - o.ok / 1.2); c.globalAlpha = a;

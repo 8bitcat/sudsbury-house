@@ -58,7 +58,7 @@ function grandfatherClock(P, x, deco) {
 function cushion(P, cx, cy, w, h, a, b, seed) {
   P.area(cx - (w >> 1), cy - (h >> 1), w, h, (X, Y, i, j) => {
     const corner = (i === 0 || i === w - 1) && (j === 0 || j === h - 1); if (corner) return null;
-    if (i === 0 || j === 0 || i === w - 1 || j === h - 1) return mix(mul(a, 0.5), 0x1d1b2a, 0.3);
+    if (i === 0 || j === 0 || i === w - 1 || j === h - 1) return mix(mul(a, 0.5), 0x2a1c1e, 0.3);
     let c = ((i + j) % 4 < 2) !== ((i - j + 40) % 4 < 2) ? a : b;
     if (j === 1 || i === 1) c = mix(c, WHITE, 0.25); else if (j === h - 2 || i === w - 2) c = mul(c, 0.72);
     return jit(c, X, Y, seed, 0.05);
@@ -145,7 +145,7 @@ export function paint(P, k) {
     P.area(lx, ly, lw, 3, (X, Y, i, j) => (i === 0 || i === lw - 1 ? 0xd9ab79 : j === 0 ? 0x8a5d3b : j === 2 ? 0x3a2414 : 0x5e3d25));
     if (deco) { P.px(lx + 2, ly + 2, 0xffb060); P.px(lx + lw - 3, ly + 1, 0xf2c14e); }
   }
-  for (let i = 0; i < 6; i++) P.vl(fx - 10 + i * 4, 111, 5, 0x2b2a3f); P.hl(fx - 11, 112, 23, 0x3f3d5a); P.hl(fx - 11, 115, 23, 0x2b2a3f);
+  for (let i = 0; i < 6; i++) P.vl(fx - 10 + i * 4, 111, 5, 0x412d36); P.hl(fx - 11, 112, 23, 0x3f3d5a); P.hl(fx - 11, 115, 23, 0x412d36);
   // spiselkransen
   const my = 62;
   P.area(fx - 27, my, 54, 5, (X, Y, i, j) => (j === 0 ? 0xd9ab79 : j === 4 ? 0x2a1a10 : i === 0 || i === 53 ? 0x5e3d25 : woodPx(X, Y, j === 3 ? 0x6a3a22 : 0x8a5d3b, 78, { h: true })));
@@ -164,7 +164,7 @@ export function paint(P, k) {
 
   // ---- ratten från en gammal skuta på väggen ----
   const rwx = 167, rwy = 32;
-  P.ell(rwx + 2, rwy + 2, 13, 13, 0x1d1b2a, 0.22, 4);
+  P.ell(rwx + 2, rwy + 2, 13, 13, 0x2a1c1e, 0.22, 4);
   for (let s = 0; s < 8; s++) {
     const a = (s / 8) * Math.PI * 2 + 0.2, ex = rwx + Math.cos(a) * 13, ey = rwy + Math.sin(a) * 13;
     P.line(rwx, rwy, ex, ey, 0x6a3a22, 1, 2);
@@ -176,7 +176,7 @@ export function paint(P, k) {
 
   // ---- vedkorgen med eldgaffel ----
   const bkx = 145;
-  P.line(bkx + 10, 92, bkx + 4, 116, 0x2b2a3f); P.oval(bkx + 10, 91, 1.5, 1.5, 0xd4b050);
+  P.line(bkx + 10, 92, bkx + 4, 116, 0x412d36); P.oval(bkx + 10, 91, 1.5, 1.5, 0xd4b050);
   for (let i = 0; i < 4; i++) P.oval(bkx + 3 + i * 3, 105 - (i & 1), 2, 2, (X, Y, t) => (t > 0.7 ? 0x5e3d25 : t < 0.35 ? 0xd9ab79 : 0xb5835a));
   P.area(bkx, 106, 15, 13, (X, Y, i, j) => {
     if (j === 0) return 0xd9a040; if (i === 0 && j > 0) return 0xc48d2b;
@@ -194,7 +194,7 @@ export function paint(P, k) {
     if (j === 9 && i > 2 && i < 12) return 0xfff0c0;
     return woodPx(X, Y, 0x8a5d3b, 83);
   });
-  P.px(157, 61, 0x2b2a3f); P.px(165, 61, 0x2b2a3f); P.px(161, 62, 0xe0645a);
+  P.px(157, 61, 0x412d36); P.px(165, 61, 0x412d36); P.px(161, 62, 0xe0645a);
   K.books(P, 171, 180, 66, 84, 11);
 
   // ---- golvlampan bakom fåtöljen ----
@@ -223,7 +223,7 @@ export function paint(P, k) {
     const gx = 218;
     K.cabinet(P, gx, 100, 20, 18, 0x8a5d3b, { top: true }); K.panelIn(P, gx + 3, 103, 14, 12, 0x8a5d3b); K.knob(P, gx + 14, 108);
     K.shadow(P, gx + 10, 118, 12, 2);
-    P.rect(gx + 4, 92, 12, 5, 0x5e3d25); P.hl(gx + 4, 92, 12, 0xb5835a); P.oval(gx + 10, 91, 5, 1.2, 0x2b2a3f);
+    P.rect(gx + 4, 92, 12, 5, 0x5e3d25); P.hl(gx + 4, 92, 12, 0xb5835a); P.oval(gx + 10, 91, 5, 1.2, 0x412d36);
     P.line(gx + 13, 91, gx + 14, 82, 0xb08a34);
     P.oval(gx + 15, 76, 6, 7, (X, Y, t) => (t > 0.85 ? 0x7a5c1e : t < 0.4 ? 0x5a4214 : X < gx + 14 ? 0xf0d27a : 0xd4b050));
   }

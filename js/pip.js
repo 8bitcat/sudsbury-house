@@ -18,7 +18,7 @@ const RAMP = {
   [STRIPE]: [0xe48a46, 0xd27338, STRIPE, 0xa64c22, 0x7e3a1e],
   [CREAM]: [0xfffaf0, 0xfff2de, CREAM, 0xf0cc9c, 0xd4a679],
 };
-function shade(b, nx, ny, t, X, Y, dith = 0.14) {
+function shade(b, nx, ny, t, X, Y, dith = 0) {
   const v = 0.5 - (nx * 0.55 + ny * 0.75) * 0.5 - t * t * 0.3 + (bayer(X, Y) - 0.5) * dith;
   const k = v > 0.62 ? 0 : v > 0.4 ? 1 : v > 0.16 ? 2 : v > -0.04 ? 3 : 4, r = RAMP[b];
   if (r) return r[k];
@@ -59,7 +59,7 @@ function tube(P, pts, r, base, o = {}) {
     const q = near(pts, X + 0.5, Y + 0.5), rr = R(q.s); if (q.d > rr) continue;
     const b = base(q.s, X, Y); if (b == null) continue;
     const nx = (X + 0.5 - q.x) / rr, ny = (Y + 0.5 - q.y) / rr;
-    P.px(X, Y, fur(shade(b, nx, ny, q.d / rr * 0.6, X, Y, 0.1), X, Y, o.seed ?? 3));
+    P.px(X, Y, fur(shade(b, nx, ny, q.d / rr * 0.6, X, Y, 0), X, Y, o.seed ?? 3));
   }
 }
 const inPoly = (pts, x, y) => {

@@ -174,7 +174,7 @@ function desk(P, k) {
     K.panelIn(P, 100, 97, 16, 4, wc); P.rect(106, 98, 4, 1, BRASS[2]); P.px(106, 98, BRASS[0]);
   } else {
     // dragen halvvägs ut och snett: insidan med papper som sticker upp, fronten lägre
-    P.area(97, 96, 22, 8, (X, Y, i, j) => (j === 0 ? 0x1d1b2a : jit(qmix(0x1d120a, 0x3a2414, j / 7, X, Y, 3), X, Y, 49, 0.05)));
+    P.area(97, 96, 22, 8, (X, Y, i, j) => (j === 0 ? 0x2a1c1e : jit(qmix(0x1d120a, 0x3a2414, j / 7, X, Y, 3), X, Y, 49, 0.05)));
     for (const [x, y, h, c] of [[99, 95, 6, 0xfffaf0], [103, 94, 8, 0xf3e6cd], [108, 96, 5, 0xfffaf0], [112, 95, 7, 0xe8dcc4]]) {
       P.area(x, y, 5, h, (X, Y, i, j) => (i === 4 ? mul(c, 0.8) : j === 0 ? WHITE : j % 3 === 2 && i > 0 && i < 4 ? 0xa9a6a1 : c));
     }
@@ -199,7 +199,7 @@ function desk(P, k) {
   P.hl(80, 80, 18, BRASS[2]); P.hl(81, 81, 16, on ? 0xfff4c9 : 0x5d5a52);
   P.vl(95, 82, 3, BRASS[3]); P.px(95, 85, BRASS[1]);   // dragkedjan
   // bläckhorn och gåspenna
-  P.rect(100, 85, 5, 4, 0x2b2a3f); P.px(100, 85, 0x8a87a8); P.rect(101, 84, 3, 1, BRASS[2]); P.hl(99, 89, 7, mul(0x2b2a3f, 0.7));
+  P.rect(100, 85, 5, 4, 0x412d36); P.px(100, 85, 0x8a87a8); P.rect(101, 84, 3, 1, BRASS[2]); P.hl(99, 89, 7, mul(0x412d36, 0.7));
   P.line(103, 84, 109, 73, 0xfffaf0); P.line(104, 83, 110, 74, 0xe6d6b8); P.line(105, 80, 108, 76, 0xc9bda4);
   // papper och ett brev på underlägget
   P.area(108, 89, 12, 4, (X, Y, i, j) => (i < j ? null : j === 3 ? 0xc9bda4 : (i + j) % 4 === 0 ? 0xd9d0bf : 0xfaf6ec));
@@ -257,14 +257,14 @@ function sideTable(P) {
 
 // ---------- rullstegen ----------
 function ladder(P) {
-  P.rect(P.x0, 12, 66 - P.x0, 2, BRASS[2]); P.hl(P.x0, 12, 66 - P.x0, BRASS[0]); P.hl(P.x0, 14, 66 - P.x0, 0x1d1b2a, 0.5);
+  P.rect(P.x0, 12, 66 - P.x0, 2, BRASS[2]); P.hl(P.x0, 12, 66 - P.x0, BRASS[0]); P.hl(P.x0, 14, 66 - P.x0, 0x2a1c1e, 0.5);
   for (const bx of [-18, 14, 46]) { P.rect(bx, 11, 3, 4, BRASS[3]); P.px(bx, 11, BRASS[0]); }
   const sx = (y, o) => 36 + o + ((y - 12) / 114) * 12;
   for (let y = 115; y > 20; y -= 11) { const a = Math.round(sx(y, 0)) + 1, b = Math.round(sx(y, 10)); P.hl(a, y, b - a, L); P.hl(a, y + 1, b - a, D); P.darken(a, y + 2, b - a, 1, 0.75); }
   for (const o of [0, 10]) for (let y = 14; y < 125; y++) { const x = Math.round(sx(y, o)); P.px(x - 1, y, mix(L, WHITE, 0.15)); P.px(x, y, woodPx(x, y, M, 59)); P.px(x + 1, y, DK); }
   P.rect(35, 11, 3, 4, BRASS[2]); P.rect(45, 11, 3, 4, BRASS[2]);
   K.shadow(P, 53, 127, 9, 2);
-  for (const x of [48, 58]) P.oval(x + 0.5, 125.5, 2, 2, (X, Y, t) => (t > 0.6 ? 0x2b2a3f : 0x76746f));
+  for (const x of [48, 58]) P.oval(x + 0.5, 125.5, 2, 2, (X, Y, t) => (t > 0.6 ? 0x412d36 : 0x76746f));
 }
 
 // papperskorg i flätad vide
