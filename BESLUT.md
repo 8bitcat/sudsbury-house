@@ -67,8 +67,11 @@
   - Game Center-bilderna väntar till ett eget inskick efter godkännandet, eftersom Apples timkvot delas av alla spel: 218 av 240 är bytta. Se HANDOVER.md.
 - 2026-12-23 Balansrundan (grenen balans, planerad som självuppdatering 1.1.2). Mätt med balansagenten, adaptrar/sudsbury.mjs:
   - Gäster checkar ut även under dagen (1 min, 10 min, 45 min, 2 h, 6 h), högst fem om dagen och tre stökiga rum samtidigt, med lägre lön (12 + 2 per rum). Förut fanns inget kvar att städa i två av tre pass.
-  - Biblioteket 850 → 1100, Vinden 1150 → 1700, Vinterträdgården 1500 → 2100, Strandboden 2000 → 2500 och Fyren 2600 → 2900, eftersom dagsgästerna ger fler mynt. Rosenträdgård 200 → 120 och Lapptäcke 200 → 160.
-  - Den som redan spelar behåller priset på rummet som står på tur. Med fem klara rum eller ett köp behålls alla gamla priser (state.js gamlaPriser).
+  - Rummen kostar som förut. Stilarna för mynt är billigare (120–320 i stället för 200–400), så att de räcker till varje dag i två veckor.
+  - Rummets standard, 20 nivåer per rum från det fjärde klara rummet: varje nivå ger +10 mynt per snabbstädning och +5 hyra om dagen. Första nivån kostar 60–95 mynt. Köps på rummets kort eller på städskärmen. Nivån syns som en mässingsskylt i huset, med guldlist från nivå 5 och dubbel list från nivå 10.
+  - Städförrådet i butiken, 5 nivåer var: trasan, svampen och dammvippan blir bredare (+1 bildpunkt i radie), lödderbomben tar 4 procentenheter mer (25 → 45 %). 80–520 mynt.
+  - Nivåerna finns även för den som äger Hela huset. Köpet är oförändrat, så målet «köparen högst 2 gånger fortare» gäller inte det.
   - +20 % på dagens gåva gäller från den tredje gåvan och försvinner inte vid en missad dag. Kvällsnotisen om sviten är borttagen.
   - Startpaketets nedräkning och märket «Populärast» är borttagna. Högst ett självvisat köperbjudande per spelpass, Startpaketet före Myntburken. Inga priser i App Store är ändrade.
-  - Missas: tiden mellan köp och att något nytt kommer varje dag. Det kräver fler rum och stilar att köpa.
+  - Mätt, vanlig spelare: nio av tio köp inom 3,9 min (förut 7,2), något nytt 14 av 14 dagar (förut 12), alla rum och stilar dag 25 (förut 22). Mynten räcker inte till allt förrän efter dag 90.
+  - Under Vinterstädningen (+50 % mynt till 10 jan) är allt upplåst dag 16 (förut 15) och något nytt kommer 10 av 14 dagar (förut 12).

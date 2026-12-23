@@ -1,32 +1,23 @@
 // Sparläget (sudsbury.save) och köpen (sudsbury.kop, för sig så att inget i spelet kan ta bort ett köp).
 // Här bor spelets regler: rummen, det pågående städjobbet, gästernas stök, hyran, sviten, dagens gåva och köpen.
-import { ROOMS, ROOM_IDX, STYLES, GIFTS, NICK_A, NICK_B, RENT, SOAP_COST, STAYS, DAY_MAX, GAMLA_PRISER } from './data.js';
+import { ROOMS, ROOM_IDX, STYLES, GIFTS, NICK_A, NICK_B, RENT, SOAP_COST, STAYS, DAY_MAX, LEVELS_FROM, STD_MAX, STD_TIP, STD_RENT, STD_COST, GEAR_MAX, GEAR_COST, SOAP_PART, SOAP_STEP } from './data.js';
 
 const KEY = 'sudsbury.save', KOP_KEY = 'sudsbury.kop';
 const freshRooms = () => Object.fromEntries(ROOMS.map((r, i) => [r.id, { open: i === 0, done: false, stars: 0, decor: null, mess: false, cleans: 0 }]));
 const fresh = () => ({
   v: 1, coins: 40, soap: 1, rooms: freshRooms(), jobs: {}, cur: '', styles: {}, cleans: 0, quick: 0, firstQuick: '', toys: 0, wishes: {},
   rent: '', mistakes: 0, gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, days: [], sessions: 0,
-  lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), messDay: '', sorted: 0, gast: null, pris: {},
+  lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), messDay: '', sorted: 0, gast: null, std: {}, verk: {},
 });
 function read() {
   try {
     const sparat = JSON.parse(localStorage.getItem(KEY) || '{}'), s = { ...fresh(), ...sparat };
-    if (sparat.rooms && !sparat.pris) s.pris = gamlaPriser(sparat);
     const fr = freshRooms();
     for (const id of Object.keys(fr)) s.rooms[id] = { ...fr[id], ...(s.rooms[id] || {}) };
     return s;
   } catch { return fresh(); }
 }
-// Priserna på de senare rummen ändrades i 1.1.2. En sparfil från tiden före behåller priset på rummet som står på tur,
-// och den som har fem klara rum eller har köpt något behåller alla gamla priser. Ingen får ett dyrare rum än det som redan visas.
-function gamlaPriser(s) {
-  const klara = ROOMS.filter((r) => s.rooms[r.id]?.done).length, nasta = ROOMS.find((r) => !s.rooms[r.id]?.open && r.cost);
-  let kopt = false; try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); kopt = Object.keys(k.own || {}).length > 0 || (k.tx || []).length > 0; } catch { /* ok */ }
-  return klara >= 5 || kopt ? { ...GAMLA_PRISER } : nasta && GAMLA_PRISER[nasta.id] ? { [nasta.id]: GAMLA_PRISER[nasta.id] } : {};
-}
 export const S = read();
-for (const r of ROOMS) if (S.pris[r.id] < r.cost) r.cost = S.pris[r.id];
 // Hela huset: rum som kommit till efter köpet öppnas också
 try { if (JSON.parse(localStorage.getItem(KOP_KEY) || '{}')?.own?.allt) for (const r of ROOMS) S.rooms[r.id].open = true; } catch { /* ok */ }
 export const isNew = !localStorage.getItem(KEY);
@@ -155,6 +146,19 @@ export const decorOf = (id) => S.rooms[id].decor || { wall: null, rug: null, lam
 export function setDecor(id, slot, style) { const r = S.rooms[id]; r.decor = { ...decorOf(id), [slot]: style }; persist(); }
 export function buySoap() { if (S.coins < SOAP_COST) return false; S.coins -= SOAP_COST; S.soap++; persist(); return true; }
 
+// ---------- rummets standard och städförrådet (data.js STD_*, GEAR_*). Går att köpa från det fjärde klara rummet, även för den som äger Hela huset ----------
+export const levelsOpen = () => doneRooms().length >= LEVELS_FROM;
+export const stdOf = (id) => Math.min(STD_MAX, S.std?.[id] | 0);
+export const stdCost = (id) => (stdOf(id) < STD_MAX && S.rooms[id].done && levelsOpen() ? STD_COST(ROOM_IDX[id], stdOf(id)) : 0);
+export const stdTip = (id) => STD_TIP * stdOf(id);
+export function buyStd(id) { const c = stdCost(id); if (!c || S.coins < c) return false; S.coins -= c; S.std = { ...S.std, [id]: stdOf(id) + 1 }; persist(); return true; }
+export const gearOf = (k) => Math.min(GEAR_MAX, S.verk?.[k] | 0);
+export const gearCost = (k) => (gearOf(k) < GEAR_MAX && levelsOpen() ? GEAR_COST(gearOf(k)) : 0);
+export function buyGear(k) { const c = gearCost(k); if (!c || S.coins < c) return false; S.coins -= c; S.verk = { ...S.verk, [k]: gearOf(k) + 1 }; persist(); return true; }
+export const soapPart = () => SOAP_PART + SOAP_STEP * gearOf('soap');
+// rummet vars nästa nivå är billigast (visas på städskärmen när allt är rent), eller null
+export const nextStd = () => doneRooms().filter((r) => stdCost(r.id)).sort((a, b) => stdCost(a.id) - stdCost(b.id))[0] || null;
+
 // ---------- gästernas önskemål (s4): varje ny gäst vill ha en viss stil i rummet. Uppfyllt = ett hjärta och en dags extra hyra ----------
 export function newWish(id) {
   const d = decorOf(id), slots = ['wall', 'rug', 'lamp', 'plant'];
@@ -173,11 +177,12 @@ export function checkWish(id) {
 }
 
 // ---------- hyran: gästerna betalar per klart rum och dag, högst tre dagar sparas ----------
+export const rentPerDay = () => doneRooms().reduce((a, r) => a + RENT + STD_RENT * stdOf(r.id), 0);
 export function rentDue() {
   const n = doneRooms().length; if (!n) return 0;
   if (!S.rent) return 0;
   const days = Math.min(3, Math.max(0, dayNum(today()) - dayNum(S.rent)));
-  return days * n * RENT;
+  return days * rentPerDay();
 }
 export function collectRent() { const due = rentDue(); if (!S.rent && doneRooms().length) S.rent = today(); if (!due) { persist(); return 0; } S.coins += due; S.rent = today(); persist(); return due; }
 export const startRent = () => { if (!S.rent) { S.rent = today(); persist(); } };

@@ -38,7 +38,7 @@ G.onRoomDone = (room, res) => {
   if (first) { G.st8('intro_klar'); G.st8('forsta_vinst'); }
   G.st8(res.restyle ? 'inred_klar' : res.quick ? 'snabb_klar' : 'rum_' + room.id);
   if (res.pay) holdCoins(res.pay);
-  G.show('roomdone', { id: room.id, quick: res.quick, restyle: res.restyle, stars: res.stars, pay: res.pay, double: res.double, ev: res.ev, wish: res.wish });
+  G.show('roomdone', { id: room.id, quick: res.quick, restyle: res.restyle, stars: res.stars, pay: res.pay, double: res.double, std: res.std, ev: res.ev, wish: res.wish });
   if (res.wish) G.st8('onskan_uppfylld');
   if (st.milestone) { play('streak'); G.show('reward', { icon: 'flame', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['Sudsbury House has never been this clean. Keep it up!', 'Sudsbury House har aldrig varit så rent. Fortsätt så!']) }); }
   if (cleanedToday.d !== today()) cleanedToday = { d: today(), n: 0 };

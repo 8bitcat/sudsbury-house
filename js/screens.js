@@ -7,8 +7,8 @@ import { button, iconButton, hit, modal, scroll, endScroll, scrollTo } from './u
 import { G, say1, flyCoins, holdCoins, shownCoins } from './app.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, setMusic, setSfx, musicOn, soundOn } from './sound.js';
-import { ROOMS, STYLES, SLOTS, GIFTS, MORE, SOAP_COST } from './data.js';
-import { S, persist, streakNow, giftReady, takeGift, gavoBonus, nastaGast, owns, PRODUCTS, ORDER, nick, rollNick, today, buySoap, styleOwned, buyStyle, roomOf, decorOf, curJob, rentDue, collectRent, messy, doneRooms, nextRoom, wishOf } from './state.js';
+import { ROOMS, STYLES, SLOTS, GIFTS, MORE, SOAP_COST, TOOLS, GEAR, SOAP_STEP, STD_MAX, STD_TIP, STD_RENT } from './data.js';
+import { S, persist, streakNow, giftReady, takeGift, gavoBonus, nastaGast, owns, PRODUCTS, ORDER, nick, rollNick, today, buySoap, styleOwned, buyStyle, roomOf, decorOf, curJob, rentDue, collectRent, messy, doneRooms, nextRoom, wishOf, levelsOpen, stdOf, stdCost, buyStd, gearOf, gearCost, buyGear, soapPart, hasPro } from './state.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
@@ -68,7 +68,7 @@ export function drawShop(c) {
   const coinStyles = SLOTS.flatMap((s) => STYLES[s.id].filter((st) => st.cost).map((st) => ({ slot: s.id, st })));
   // köpens rader växer med beskrivningen (långa språk får fler rader)
   const iapH = (k) => Math.max(k === 'allt' ? 76 : 62, 19 + wrap(productAbout(k), w - 112).length * 9 + 10);
-  const rowH = 44, contentH = 18 + rowH + 18 + coinStyles.length * rowH + 22 + ORDER.reduce((a, k) => a + iapH(k) + 4, 0) + 80;
+  const rowH = 44, gear = levelsOpen() ? GEAR : [], supH = rowH * (1 + gear.length), contentH = 18 + supH + 18 + coinStyles.length * rowH + 22 + ORDER.reduce((a, k) => a + iapH(k) + 4, 0) + 80;
   const off = scroll(c, 'shop', 0, top, V.W, bot - top, contentH);
   let y = top + 4 - off;
   heading(c, L(['Cleaning supplies', 'Städförråd']), x, y); y += 16;
@@ -76,9 +76,21 @@ export function drawShop(c) {
   panel(c, x, y, w, rowH - 4, mark === 'soap' && Math.sin(G.t * 6) > 0 ? 'butter' : 'card');
   icon(c, 'soap', x + 7, y + 6);
   text(c, L(['Soap bomb', 'Lödderbomb']) + `  (${S.soap})`, x + 28, y + 6, { color: P.ink1 });
-  para(c, L(['Clears a quarter of the grime at once.', 'Tar en fjärdedel av smutsen på en gång.']), x + 28, y + 17, w - 110, { color: P.ink3, lh: 9 });
+  para(c, gearOf('soap') ? L(['Clears {0} % of the grime at once.', 'Tar {0} % av smutsen på en gång.'], Math.round(soapPart() * 100)) : L(['Clears a quarter of the grime at once.', 'Tar en fjärdedel av smutsen på en gång.']), x + 28, y + 17, w - 110, { color: P.ink3, lh: 9 });
   button(c, x + w - 74, y + 8, 68, 22, String(SOAP_COST), () => { if (buySoap()) { play('kop'); G.st8('lodder_kopt'); } else { play('fel'); say1(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), 'bad'); } }, { kind: S.coins >= SOAP_COST ? 'coral' : 'dark', icon: 'coin' });
-  y += rowH + 4;
+  y += rowH;
+  // städförrådets nivåer (state.js gearOf): bredare verktyg och starkare lödder
+  for (const k of gear) {
+    const n = gearOf(k), cost = gearCost(k), base = k === 'sponge' && hasPro() ? 9 : 6, bred = (q) => Math.round(q / base * 100), del = (q) => Math.round((soapPart() + (q - n) * SOAP_STEP) * 100);
+    panel(c, x, y, w, rowH - 4, cost ? 'card' : 'mint');
+    icon(c, k, x + 7, y + 6);
+    text(c, (k === 'soap' ? L(['Soap bomb', 'Lödderbomb']) : L(TOOLS.find((q) => q.id === k).name)) + ' · ' + L(['Level {0}', 'Nivå {0}'], n), x + 28, y + 6, { color: P.ink1 });
+    para(c, !cost ? L(['Highest level', 'Högsta nivån']) : k === 'soap' ? L(['Clears {0} % → {1} % of the grime', 'Tar {0} % → {1} % av smutsen'], del(n), del(n + 1)) : L(['Scrubs {0} % → {1} % wider', 'Gnuggar {0} % → {1} % bredare'], bred(n), bred(n + 1)), x + 28, y + 17, w - 110, { color: P.ink3, lh: 9 });
+    if (cost) button(c, x + w - 74, y + 8, 68, 22, String(cost), () => { if (buyGear(k)) { play('kop'); G.st8('forrad_' + k); say1(L(['Better supplies! You will notice in the next room.', 'Bättre städförråd! Det märks i nästa rum.'])); } else { play('fel'); say1(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), 'bad'); } }, { kind: S.coins >= cost ? 'coral' : 'dark', icon: 'coin' });
+    else icon(c, 'check', x + w - 24, y + 11);
+    y += rowH;
+  }
+  y += 4;
   heading(c, L(['Styles for coins', 'Stilar för mynt']), x, y); y += 16;
   for (const { slot, st } of coinStyles) {
     const own = styleOwned(slot, st.id);
@@ -107,7 +119,7 @@ export function drawShop(c) {
   button(c, x + 30, y + 2, w - 60, 22, L(['Restore purchases', 'Återställ köp']), doRestore, { kind: 'card', icon: 'restore' });
   para(c, L(['One-time purchases and a coin jar – no subscriptions. Purchases follow your Apple account. Every room can be opened without paying.', 'Engångsköp och en myntburk – inga prenumerationer. Köpen följer ditt Apple-konto. Alla rum går att öppna utan att betala.']), x + 6, y + 30, w - 12, { color: P.sea4, align: 'c' });
   endScroll(c);
-  if (mark && !G.data.scrolled) { G.data.scrolled = 1; const i = ORDER.indexOf(mark); if (i >= 0) scrollTo('shop', 18 + rowH + 18 + coinStyles.length * rowH + 22 + ORDER.slice(0, i).reduce((a, k) => a + iapH(k) + 4, 0) - 30); }
+  if (mark && !G.data.scrolled) { G.data.scrolled = 1; const i = ORDER.indexOf(mark); if (i >= 0) scrollTo('shop', 18 + supH + 18 + coinStyles.length * rowH + 22 + ORDER.slice(0, i).reduce((a, k) => a + iapH(k) + 4, 0) - 30); }
 }
 function heading(c, s, x, y) { text(c, s, x + 2, y + 3, { color: P.sea5, shadow: P.ink0 }); rect(c, x + textW(s) + 8, y + 7, V.cw - textW(s) - 20, 1, P.sea3); }
 export async function doBuy(k) {
@@ -238,7 +250,7 @@ M.roomdone = (c, d) => {
   const room = roomOf(d.id), title = d.restyle ? L(['New look!', 'Ny stil!']) : d.quick ? L(['Spick and span!', 'Skinande rent!']) : L(['{0} sparkles!', '{0} glänser!'], L(room.name));
   const body = d.restyle ? L(['The guests will love it.', 'Gästerna kommer att älska det.']) : d.quick ? (d.double ? L(["First quick clean today – double tips!", 'Dagens första snabbstädning – dubbel dricks!']) : L(['Fresh for the next guests.', 'Fräscht för nästa gäster.'])) : L(['Guests can stay here now and pay rent every day. Open the next room in the house!', 'Nu kan gäster bo här och betala hyra varje dag. Öppna nästa rum i huset!']);
   const mw = Math.min(236, V.cw - 8), iw = Math.min(mw - 16, 160), ih = Math.round(iw * RH / RW), lines = wrap(body, mw - 24).length;
-  const starsH = !d.quick && !d.restyle ? 22 : 0, payH = d.pay ? 12 : 0, evH = (d.ev ? 12 : 0) + (d.wish ? 12 : 0);
+  const starsH = !d.quick && !d.restyle ? 22 : 0, payH = d.pay ? 12 : 0, evH = (d.ev ? 12 : 0) + (d.wish ? 12 : 0) + (d.std ? 12 : 0);
   const r = modal(c, 236, 20 + ih + 6 + starsH + payH + evH + lines * LINE + 8 + 30, title, G.close);
   const im = d.im || (d.im = (() => { const cv = document.createElement('canvas'); cv.width = RW; cv.height = RH; drawRoom(cv.getContext('2d'), d.id, 0, 0, { decor: decorOf(d.id), t: 1, sparkle: true }); return cv; })());
   if (d.before === undefined) d.before = G.lastBefore?.id === d.id ? G.lastBefore.cv : null;
@@ -254,6 +266,7 @@ M.roomdone = (c, d) => {
   let y = r.y + ih + 6;
   if (starsH) { for (let s2 = 0; s2 < 3; s2++) { const on = s2 < d.stars, a = Math.min(1, (age - after) * 2 - s2 * 0.4); if (a > 0) text(c, on ? '★' : '☆', r.x + r.w / 2 - 22 + s2 * 18, y, { scale: 2, color: on ? P.butter2 : P.cream3, outline: P.ink0 }); } y += 22; }
   if (d.pay) { icon(c, 'coin', r.x + r.w / 2 - textW('+' + d.pay) / 2 - 10, y - 4); text(c, '+' + d.pay, r.x + r.w / 2 + 8, y, { align: 'c', color: P.butter4 }); if (!d.flown && age > after + 1.1) { d.flown = 1; flyCoins(r.x + r.w / 2, y, d.pay); } y += 12; }
+  if (d.std) { text(c, L(['Room standard +{0}', 'Rummets standard +{0}'], d.std), r.x + r.w / 2, y, { align: 'c', color: P.mint4 }); y += 12; }
   if (d.wish) { const tw2 = textW(L(['Wish granted! +{0}', 'Önskan uppfylld! +{0}'], d.wish)); heart(c, r.x + r.w / 2 - tw2 / 2 - 10, y); text(c, L(['Wish granted! +{0}', 'Önskan uppfylld! +{0}'], d.wish), r.x + r.w / 2, y, { align: 'c', color: P.coral3 }); y += 12; }
   if (d.ev) { text(c, L(['Winter Tidy-Up bonus +{0}', 'Vinterstädningen: +{0} extra'], d.ev), r.x + r.w / 2, y, { align: 'c', color: P.sea3 }); y += 12; }
   para(c, body, r.x + 4, y, r.w - 8, { color: P.ink1, align: 'c' });
@@ -339,9 +352,15 @@ M.short = (c, d) => {
   if (kit) y += 32;
   button(c, r.x, y, r.w, 26, productName('mynt') + ' · ' + priceText('mynt'), () => { G.close(); G.st8('brist_myntburk'); doBuy('mynt'); }, { kind: kit ? 'butter' : 'coral', icon: 'jar' });
 };
+// höj ett rums standard (kortet i husvyn och knappen på städskärmen)
+export function raiseStd(id) {
+  if (!buyStd(id)) { play('fel'); say1(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), 'bad'); return; }
+  play('kop'); G.st8('standard_' + stdOf(id)); say1(L(['Standard {0}! The guests pay more now.', 'Standard {0}! Nu betalar gästerna mer.'], stdOf(id)));
+}
+G.raiseStd = raiseStd;
 // rummets kort i husvyn
 M.roominfo = (c, d) => {
-  const room = roomOf(d.id), st = S.rooms[d.id], r = modal(c, 230, 278, L(room.name), G.close);
+  const room = roomOf(d.id), st = S.rooms[d.id], lv = levelsOpen() && st.done, n = stdOf(d.id), cost = stdCost(d.id), full = L(['+{0} coins per quick clean, +{1} rent a day', '+{0} mynt per snabbstädning, +{1} hyra om dagen'], STD_TIP * Math.max(1, n), STD_RENT * Math.max(1, n)), fh = rad(full, Math.min(230, V.cw - 8) - 20) - LINE, r = modal(c, 230, 278 + (lv ? 58 + fh : 0), L(room.name), G.close);
   const im = d.im && d.imKey === JSON.stringify(decorOf(d.id)) ? d.im : (() => { const cv = document.createElement('canvas'); cv.width = RW; cv.height = RH; drawRoom(cv.getContext('2d'), d.id, 0, 0, { decor: decorOf(d.id), t: 1 }); d.imKey = JSON.stringify(decorOf(d.id)); return (d.im = cv); })();
   const iw = Math.min(r.w, 150), ih = Math.round(iw * RH / RW);
   rect(c, r.x + r.w / 2 - iw / 2 - 1, r.y - 1, iw + 2, ih + 2, P.ink0); c.drawImage(small(im, iw, ih), Math.round(r.x + r.w / 2 - iw / 2), r.y);
@@ -351,6 +370,15 @@ M.roominfo = (c, d) => {
   const w = wishOf(d.id);
   if (w) { const st2 = STYLES[w.slot].find((x) => x.id === w.style); panel(c, r.x, y, r.w, 20, w.ok ? 'mint' : 'butter'); heart(c, r.x + 5, y + 7, w.ok ? P.coral1 : P.coral2); text(c, w.ok ? L(['The guest is happy!', 'Gästen är nöjd!']) : L(['Guest wish: {0}', 'Gästen önskar: {0}'], L(st2.name)), r.x + 16, y + 6, { color: P.ink0 }); y += 24; }
   else para(c, L(room.about), r.x + 2, y, r.w - 4, { color: P.ink3, align: 'c' });
+  // rummets standard: en ruta per nivå, vad nivån ger och nästa nivå för mynt
+  if (lv) {
+    const y0 = r.y + r.h - 116 - fh;
+    text(c, L(['Room standard {0}/{1}', 'Rummets standard {0}/{1}'], n, STD_MAX), r.x + r.w / 2, y0, { align: 'c', color: P.coral3 });
+    for (let k = 0; k < STD_MAX; k++) { const bx = Math.round(r.x + r.w / 2 - STD_MAX * 4.5 + k * 9); rect(c, bx, y0 + 11, 8, 5, P.ink0); rect(c, bx + 1, y0 + 12, 6, 3, k < n ? P.butter1 : P.cream3); }
+    para(c, full, r.x + 2, y0 + 19, r.w - 4, { color: P.ink3, align: 'c' });
+    if (cost) button(c, r.x + 14, y0 + 31 + fh, r.w - 28, 22, L(['Raise the standard: {0}', 'Höj standarden: {0}'], cost), () => raiseStd(d.id), { kind: S.coins >= cost ? 'butter' : 'dark', icon: 'coin' });
+    else text(c, L(['Highest level', 'Högsta nivån']), r.x + r.w / 2, y0 + 37 + fh, { align: 'c', color: P.mint4 });
+  }
   if (doneRooms().length) button(c, r.x + 14, r.y + r.h - 56, r.w - 28, 22, L(['House book: before & after', 'Husboken: före och efter']), () => { G.close(); G.show('book', { i: doneRooms().findIndex((x) => x.id === d.id) }); }, { kind: 'card', icon: 'info' });
   button(c, r.x + 14, r.y + r.h - 28, r.w - 28, 22, L(['Restyle the room', 'Inred om rummet']), () => { G.close(); G.startClean?.(d.id, false, { restyle: true }); }, { kind: 'coral', icon: 'palette' });
 };
@@ -381,6 +409,7 @@ export const GUIDE = [
   ['hand', ['Fix', 'Laga'], ['Tap the red bubbles to fix what is broken: a crooked painting, a dead bulb, a thirsty plant.', 'Tryck på de röda bubblorna och laga det trasiga: en sned tavla, en trasig glödlampa, en törstig växt.']],
   ['palette', ['Make it pretty', 'Gör fint'], ['Choose a wallpaper, a rug and a lamp. New styles are in the Shop.', 'Välj tapet, matta och lampa. Nya stilar finns i Butiken.']],
   ['house', ['The house', 'Huset'], ['Guests move into every finished room and pay rent. Open the next room under House. When guests check out, give the room a quick clean.', 'Gäster flyttar in i varje färdigt rum och betalar hyra. Öppna nästa rum under Huset. När gäster checkar ut, snabbstäda rummet.']],
+  ['star', ['Raise the standard', 'Höj standarden'], ['After four rooms you can raise the standard of each room under House: the guests pay more. Better tools are in the Shop.', 'Efter fyra rum kan du höja standarden i varje rum under Huset: då betalar gästerna mer. Bättre verktyg finns i Butiken.']],
   ['gift', ['Every day', 'Varje dag'], ['Open the daily gift and keep your streak. The first quick clean of the day pays double tips.', 'Öppna dagens gåva och håll sviten. Dagens första snabbstädning ger dubbel dricks.']],
 ];
 M.guide = (c) => {

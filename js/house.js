@@ -7,7 +7,7 @@ import { G, say1, flyCoins, coinTarget } from './app.js';
 import { L } from './i18n.js';
 import { play } from './sound.js';
 import { ROOMS } from './data.js';
-import { S, farErbjuda, harErbjudit, nextRoom, canOpen, openRoom, decorOf, rentDue, collectRent, curJob, today, wishOf } from './state.js';
+import { S, farErbjuda, harErbjudit, nextRoom, canOpen, openRoom, decorOf, rentDue, rentPerDay, stdOf, collectRent, curJob, today, wishOf } from './state.js';
 import { heart } from './room.js';
 import { drawRoom, cat, smallLive, RW, RH } from './scene.js';
 import { houseArt, boatSprite, SKY_TOP, SEA_DEEP } from './house-art.js';
@@ -74,7 +74,7 @@ export function drawHouse(c) {
   icon(c, 'guest', x0 + 6, y + 5);
   const guests = ROOMS.filter((r) => S.rooms[r.id].done).length;
   text(c, guests ? L(['{0} rooms with guests', '{0} rum med gäster'], guests) : L(['No guests yet', 'Inga gäster än'], guests), x0 + 26, y + 4, { color: P.ink1 });
-  text(c, guests ? L(['Rent: {0} coins a day', 'Hyra: {0} mynt om dagen'], guests * 8) : L(['Finish the hall to let guests in.', 'Gör klart hallen så kommer gäster.']), x0 + 26, y + 14, { color: P.ink3 });
+  text(c, guests ? L(['Rent: {0} coins a day', 'Hyra: {0} mynt om dagen'], rentPerDay()) : L(['Finish the hall to let guests in.', 'Gör klart hallen så kommer gäster.']), x0 + 26, y + 14, { color: P.ink3 });
   if (due) button(c, x0 + w - 70, y + 3, 66, 20, '+' + due, () => { const n = collectRent(); if (n) { flyCoins(x0 + w - 37, y + 13, n, false); G.st8('hyra'); say1(L(['The guests paid {0} coins in rent.', 'Gästerna betalade {0} mynt i hyra.'], n)); } }, { kind: 'coral', icon: 'coin', dot: true });
   // händelsen (js/handelse.js): snö över huset och en skylt under hyran med målet
   const hl = handelseLage();
@@ -119,6 +119,10 @@ export function drawHouse(c) {
     if (state !== 'next') text(c, L(r.name), rx + cw / 2, ry + ch + 5, { align: 'c', color: state === 'locked' ? P.ink3 : P.ink0 });
     if (state === 'done') for (let s = 0; s < 3; s++) text(c, s < st.stars ? '★' : '☆', rx + 4 + s * 8, ry + 3, { color: P.butter1, outline: P.ink0 });
     if (state === 'done') { const w = wishOf(r.id); if (w) { const bob = w.ok ? 0 : Math.round(Math.sin(t * 4 + r.cost) * 1.5); panel(c, rx + cw - 17, ry + 3 + bob, 14, 12, w.ok ? 'mint' : 'card'); heart(c, rx + cw - 14, ry + 6 + bob, w.ok ? P.coral1 : P.coral2); } }
+    // rummets standard: mässingsskylt med nivån, guldlist från nivå 5 och dubbel list från nivå 10
+    const std = st.done ? stdOf(r.id) : 0;
+    if (std >= 5) for (let k = 0; k < (std >= 10 ? 2 : 1); k++) { const q = k * 2; rect(c, rx + q, ry + q, cw - 2 * q, 1, P.butter0); rect(c, rx + q, ry + ch - 1 - q, cw - 2 * q, 1, P.butter3); rect(c, rx + q, ry + q, 1, ch - 2 * q, P.butter1); rect(c, rx + cw - 1 - q, ry + q, 1, ch - 2 * q, P.butter3); }
+    if (std) { const sw = textW(String(std)) + 6; rect(c, rx + 4, ry + ch - 15, sw + 2, 12, P.ink0); rect(c, rx + 5, ry + ch - 14, sw, 10, P.butter2); rect(c, rx + 5, ry + ch - 14, sw, 1, P.butter0); text(c, String(std), rx + 5 + sw / 2, ry + ch - 13, { align: 'c', color: P.ink0 }); }
     if (state === 'mess') { const bob = Math.round(Math.sin(t * 5) * 2); panel(c, rx + 4, ry + 4 + bob, cw - 8, 16, 'coral'); icon(c, 'broom', rx + 6, ry + 4 + bob); text(c, L(['Guests left!', 'Gäster åkte!']), rx + 24, ry + 8 + bob, { color: P.ink0 }); }
     if (state === 'open') { panel(c, rx + 4, ry + ch - 22, cw - 8, 18, 'mint'); text(c, curJob()?.room === r.id ? L(['Continue', 'Fortsätt']) : L(['Clean it!', 'Städa!']), rx + cw / 2, ry + ch - 17, { align: 'c', color: P.ink0 }); }
     if (state === 'next') button(c, rx + 6, ry + ch - 26, cw - 12, 22, String(r.cost), () => doOpen(rx + cw / 2, ry + Math.max(3, ch - 56) + 8), { kind: canOpen() ? 'coral' : 'dark', icon: 'coin', disabled: !canOpen(), onDisabled: () => { window.balans8?.valutaSlut(); if (shortOffer(r)) return; play('fel'); say1(L(['{0} more coins needed. Guests pay rent every day, and quick cleans pay too.', '{0} mynt till behövs. Gästerna betalar hyra varje dag, och snabbstädningar ger också.'], r.cost - S.coins), 'bad'); } });

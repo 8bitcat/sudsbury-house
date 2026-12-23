@@ -9,7 +9,7 @@ import { G, say1, say, drawBubble, flyCoins } from './app.js';
 import { L } from './i18n.js';
 import { play, loopOn, loopOff } from './sound.js';
 import { ROOMS, ROOM_IDX, BINS, ITEMS, FIXES, TOOLS, DIRT_NAME, SLOTS, STYLES, ROOM_PAY, QUICK_PAY, DAY_PAY } from './data.js';
-import { stylesFor, checkWish, wishOf, nastaGast } from './state.js';
+import { stylesFor, checkWish, wishOf, nastaGast, gearOf, soapPart, stdTip, stdOf, stdCost, nextStd } from './state.js';
 import { S, persist, startJob, finishJob, curJob, stars, roomOf, decorOf, setDecor, styleOwned, buyStyle, hasPro, hasSteam, hasStyles, unfinished, messy, nextRoom, doneRooms } from './state.js';
 import { item, bin } from './items.js';
 import { drawRoom, cat, fixSpot, RW, RH } from './scene.js';
@@ -204,7 +204,7 @@ function nextStage() {
 }
 function complete() {
   const j = W.job, i = ROOM_IDX[j.room], st = stars(j.mistakes);
-  const pay = j.restyle ? 0 : j.quick ? (S.rooms[j.room].dagsgast ? DAY_PAY(i) : QUICK_PAY(i)) : ROOM_PAY(i, st);
+  const pay = j.restyle ? 0 : j.quick ? (S.rooms[j.room].dagsgast ? DAY_PAY(i) : QUICK_PAY(i)) + stdTip(j.room) : ROOM_PAY(i, st);
   const res = finishJob(pay);
   const wish = j.restyle ? checkWish(j.room) : 0;
   const extra = res?.double ? pay : 0;
@@ -214,7 +214,7 @@ function complete() {
   if (evExtra) { S.coins += evExtra; persist(); }
   G.lastBefore = W.before; W.job = null; W.dirtType = null; loopOff();
   play('rum_klart');
-  G.onRoomDone?.(roomOf(j.room), { quick: j.quick, restyle: !!j.restyle, stars: res.stars, pay: pay + extra + evExtra + wish, double: !!extra, ev: evExtra, wish });
+  G.onRoomDone?.(roomOf(j.room), { quick: j.quick, restyle: !!j.restyle, stars: res.stars, pay: pay + extra + evExtra + wish, double: !!extra, ev: evExtra, wish, std: j.quick ? stdTip(j.room) : 0 });
   if (gava) setTimeout(() => { play('mynt'); G.st8('handelse_klar'); say1(L(['Event complete! You got {0} coins and {1} soap bombs.', 'Händelsen klar! Du fick {0} mynt och {1} lödderbomber.'], gava.coins || 0, gava.soap || 0)); }, 1600);
 }
 
@@ -316,7 +316,10 @@ function drawIdle(c, b) {
   y += para(c, vt ? L(['The next guest checks out in {0}.', 'Nästa gäst checkar ut om {0}.'], tidKort(vt)) : L(['Guests check out tomorrow morning – then there is more to tidy.', 'Gästerna checkar ut i morgon bitti – då finns det mer att städa.']), tb.x + 8, y, tb.w - 16, { color: P.ink1, align: 'c' }) * LINE + 6;
   const bh = 22, gap = 6, by = Math.max(y, tb.y + tb.h - bh * 2 - gap - 8);
   button(c, tb.x + 14, by, tb.w - 28, bh, nr && S.coins >= nr.cost ? L(['Open the next room', 'Öppna nästa rum']) : L(['To the house', 'Till huset']), () => G.go('house'), { kind: 'coral', icon: 'house' });
-  if (done.length) button(c, tb.x + 14, by + bh + gap, tb.w - 28, bh, L(['Restyle the room', 'Inred om rummet']), () => G.startClean?.(show, false, { restyle: true }), { kind: 'card', icon: 'palette' });
+  // har man råd med nästa standardnivå i något rum visas den här, annars «Inred om rummet» (som också finns på rummets kort)
+  const lv = nextStd(), lc = lv ? stdCost(lv.id) : 0;
+  if (lv && S.coins >= lc) button(c, tb.x + 14, by + bh + gap, tb.w - 28, bh, L(['{0}: level {1} for {2}', '{0}: nivå {1} för {2}'], L(lv.name), stdOf(lv.id) + 1, lc), () => G.raiseStd(lv.id), { kind: 'butter', icon: 'coin' });
+  else if (done.length) button(c, tb.x + 14, by + bh + gap, tb.w - 28, bh, L(['Restyle the room', 'Inred om rummet']), () => G.startClean?.(show, false, { restyle: true }), { kind: 'card', icon: 'palette' });
 }
 // banderollen när ett nytt steg börjar (a5): glider in från vänster, står kvar en stund och glider ut åt höger
 function drawBanner(c, b, j) {
@@ -417,7 +420,7 @@ function dirtLeft(type) { let n = 0; for (let i = 0; i < W.dirtHp.length; i++) i
 function useSoap() {
   if (S.soap <= 0) { play('fel'); G.go('shop', { mark: 'soap' }); say1(L(['Out of soap bombs. Get more in the shop.', 'Lödderbomberna är slut. Köp fler i butiken.'])); return; }
   S.soap--; persist(); play('lodder'); G.st8('lodder');
-  const target = W.total * 0.25; let removed = 0;
+  const target = W.total * soapPart(); let removed = 0;
   const cells = []; for (let i = 0; i < W.dirtHp.length; i++) if (W.dirtHp[i]) cells.push(i);
   cells.sort((a, b) => W.dirtHp[b] - W.dirtHp[a]);
   for (const i of cells) { if (removed >= target) break; removed += W.dirtHp[i]; W.left -= W.dirtHp[i]; W.dirtHp[i] = 0; W.dirtType[i] = 0; paintCell(i); if (Math.random() < 0.08) fx((i % GW) * CELL, Math.floor(i / GW) * CELL, 'bubble', { life: 1 }); }
@@ -571,7 +574,7 @@ function input(j, b, tb, dt) {
   }
 }
 function scrubLine(a, b2) {
-  const tool = TOOLS.find((t) => t.id === W.tool), R0 = (W.tool === 'sponge' && hasPro() ? 9 : 6), pw = hasSteam() ? 2 : 1;
+  const tool = TOOLS.find((t) => t.id === W.tool), R0 = (W.tool === 'sponge' && hasPro() ? 9 : 6) + gearOf(W.tool), pw = hasSteam() ? 2 : 1;
   const dist = Math.hypot(b2.x - a.x, b2.y - a.y), steps = Math.max(1, Math.ceil(dist / 2));
   let changed = false, wrong = 0;
   for (let s = 0; s <= steps; s++) {
