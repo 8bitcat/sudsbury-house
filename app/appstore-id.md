@@ -53,7 +53,7 @@ rapikan,rumah,desain,santai,asmr,kucing,hotel,penginapan,renovasi,menata,interio
 
 **What's New** (only used from the first update on)
 ```
-Dua kamar baru di tepi laut: Pondok Pantai dan Mercusuar. Kamar pertama yang lebih singkat, panduan yang lebih jelas, foto sebelum dan sesudah di Buku Rumah untuk dibagikan, keinginan tamu, gaya baru dan tanaman pot, mainan Pip, kombo, hiasan musim dingin, dan Game Center.
+Seluruh rumah digambar ulang. Setiap kamar, wallpaper, karpet, dan lampu punya garis yang lebih bersih dan cahaya yang lebih hangat, dan Pondok Pantai serta Mercusuar kini berdiri di dermaga sendiri. Sarang laba-laba, debu, dan rak baru, toko yang lebih jelas dengan contoh setiap gaya, ikon baru, dan medali Game Center baru.
 ```
 
 **Support URL**

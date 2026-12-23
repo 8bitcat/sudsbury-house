@@ -51,7 +51,7 @@ aufräumen,dekorieren,wohnen,entspannen,asmr,ordnung,sauber,hotel,pension,katze,
 
 **What's New** (only used from the first update on)
 ```
-Zwei neue Räume am Meer: die Strandhütte und der Leuchtturm. Ein kürzeres erstes Zimmer, eine klarere Anleitung, Vorher-nachher-Bilder im Hausbuch zum Teilen, Gästewünsche, neue Stile und Topfpflanzen, Pips Spielzeug, Kombos, Winterdeko und Game Center.
+Das ganze Haus ist neu gezeichnet. Jedes Zimmer, jede Tapete, jeder Teppich und jede Lampe hat klarere Linien und wärmeres Licht, und Strandhütte und Leuchtturm stehen jetzt auf einem eigenen Steg. Neue Spinnweben, neuer Staub und Regale, ein übersichtlicherer Laden, der jeden Stil zeigt, ein neues Symbol und neue Game-Center-Medaillen.
 ```
 
 **Support URL**

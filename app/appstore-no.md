@@ -51,7 +51,7 @@ vask,rengjøring,interiør,hjem,avslappende,asmr,hotell,pensjonat,katt,sortere,o
 
 **What's New** (only used from the first update on)
 ```
-To nye rom ved havet: strandboden og fyret. Kortere første rom, tydeligere guide, før og etter-bilder i Husboka som du kan dele, gjestenes ønsker, nye stiler og potteplanter, Pips leker, kombinasjoner, julepynt og Game Center.
+Hele huset er tegnet på nytt. Hvert rom, tapet, teppe og hver lampe har renere linjer og varmere lys, og strandboden og fyret står nå på sin egen brygge. Nye spindelvev, støv og hyller, en tydeligere butikk som viser hver stil, et nytt ikon og nye Game Center-medaljer.
 ```
 
 **Support URL**

@@ -53,7 +53,7 @@ siivota,järjestää,kissa,rentouttava,asmr,hotelli,majatalo,remontti,koti,lajit
 
 **What's New**
 ```
-Kaksi uutta huonetta meren rannalla: rantamaja ja majakka. Lyhyempi ensimmäinen huone, selkeämpi opastus, ennen ja jälkeen -kuvat Talokirjassa jaettavaksi, vieraiden toiveet, uusia tyylejä ja ruukkukasveja, Pipin lelut, kombot, talvikoristeet ja Game Center.
+Koko talo on piirretty uudelleen. Jokaisessa huoneessa, tapetissa, matossa ja lampussa on selkeämmät linjat ja lämpimämpi valo, ja rantamaja ja majakka seisovat nyt omalla laiturillaan. Uudet hämähäkinseitit, pölyt ja hyllyt, selkeämpi kauppa, joka näyttää jokaisen tyylin, uusi kuvake ja uudet Game Center -mitalit.
 ```
 
 **Support URL**

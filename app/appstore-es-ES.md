@@ -53,7 +53,7 @@ limpieza,ordenar,decoración,hogar,casa,reforma,relajante,asmr,gato,hotel,pensi�
 
 **What's New** (only used from the first update on)
 ```
-Dos habitaciones nuevas junto al mar: la caseta de playa y el faro. Una primera habitación más corta, una guía más clara, fotos de antes y después en el Libro de la casa para compartir, deseos de los huéspedes, estilos nuevos y plantas, los juguetes de Pip, combos, adornos de invierno y Game Center.
+Toda la casa está dibujada de nuevo. Cada habitación, papel pintado, alfombra y lámpara tiene líneas más limpias y una luz más cálida, y la caseta de playa y el faro tienen ahora su propio muelle. Nuevas telarañas, polvo y estantes, una tienda más clara que muestra cada estilo, un icono nuevo y nuevas medallas de Game Center.
 ```
 
 **Support URL**

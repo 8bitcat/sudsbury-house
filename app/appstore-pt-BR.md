@@ -53,7 +53,7 @@ limpeza,arrumar,casa,decoração,reforma,relaxante,asmr,gato,hotel,pousada,organ
 
 **What's New** (only used from the first update on)
 ```
-Dois cômodos novos à beira-mar: a cabana de praia e o farol. Um primeiro cômodo mais curto, um guia mais claro, fotos de antes e depois no Livro da Casa para compartilhar, desejos dos hóspedes, novos estilos e plantas, os brinquedos do Pip, combos, enfeites de inverno e Game Center.
+A casa inteira foi redesenhada. Cada cômodo, papel de parede, tapete e luminária tem linhas mais limpas e luz mais quente, e a cabana de praia e o farol agora ficam em um píer só deles. Novas teias, poeira e prateleiras, uma loja mais clara que mostra cada estilo, um novo ícone e novas medalhas do Game Center.
 ```
 
 **Support URL**

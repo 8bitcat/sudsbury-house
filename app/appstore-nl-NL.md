@@ -51,7 +51,7 @@ opruimen,schoonmaken,decoreren,interieur,ontspannen,asmr,huis,hotel,pension,kat,
 
 **What's New** (only used from the first update on)
 ```
-Twee nieuwe kamers aan zee: het strandhuisje en de vuurtoren. Een kortere eerste kamer, een duidelijkere uitleg, voor-en-na-foto’s in het Huisboek om te delen, wensen van gasten, nieuwe stijlen en potplanten, Pips speelgoed, combo’s, winterversiering en Game Center.
+Het hele huis is opnieuw getekend. Elke kamer, elk behang, elk kleed en elke lamp heeft strakkere lijnen en warmer licht, en het strandhuisje en de vuurtoren staan nu op hun eigen steiger. Nieuwe spinnenwebben, stof en planken, een duidelijkere winkel die elke stijl laat zien, een nieuw icoon en nieuwe Game Center-medailles.
 ```
 
 **Support URL**

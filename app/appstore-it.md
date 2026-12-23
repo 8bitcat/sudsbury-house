@@ -53,7 +53,7 @@ pulizia,riordinare,casa,arredamento,decorare,ristrutturare,rilassante,asmr,gatto
 
 **What's New** (only used from the first update on)
 ```
-Due nuove stanze al mare: il capanno e il faro. Una prima stanza più breve, una guida più chiara, foto prima e dopo nel Libro della casa da condividere, i desideri degli ospiti, nuovi stili e piante, i giocattoli di Pip, combo, decorazioni invernali e Game Center.
+Tutta la casa è stata ridisegnata. Ogni stanza, carta da parati, tappeto e lampada ha linee più pulite e una luce più calda, e il capanno e il faro ora stanno su un loro pontile. Nuove ragnatele, polvere e mensole, un negozio più chiaro che mostra ogni stile, una nuova icona e nuove medaglie di Game Center.
 ```
 
 **Support URL**

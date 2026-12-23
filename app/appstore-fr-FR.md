@@ -53,7 +53,7 @@ nettoyage,ranger,maison,décoration,rénovation,relaxant,asmr,chat,hôtel,pensio
 
 **What's New** (only used from the first update on)
 ```
-Deux nouvelles salles au bord de la mer : la cabane de plage et le phare. Une première salle plus courte, un guide plus clair, des photos avant/après à partager dans le Livre de la maison, les souhaits des clients, de nouveaux styles et des plantes, les jouets de Pip, des combos, des décorations d'hiver et Game Center.
+Toute la maison a été redessinée. Chaque pièce, papier peint, tapis et lampe a des lignes plus nettes et une lumière plus chaude, et la cabane de plage et le phare ont maintenant leur propre ponton. Nouvelles toiles d'araignée, poussière et étagères, une boutique plus claire qui montre chaque style, une nouvelle icône et de nouvelles médailles Game Center.
 ```
 
 **Support URL**

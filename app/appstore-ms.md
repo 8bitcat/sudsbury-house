@@ -53,7 +53,7 @@ bersih,dekorasi,reka bentuk,santai,asmr,kucing,hotel,inap,ubah suai,susun,interi
 
 **What's New** (only used from the first update on)
 ```
-Dua bilik baharu di tepi laut: Pondok Pantai dan Rumah Api. Bilik pertama yang lebih pendek, panduan yang lebih jelas, foto sebelum dan selepas dalam Buku Rumah untuk dikongsi, hajat tetamu, gaya baharu dan pokok pasu, mainan Pip, kombo, hiasan musim sejuk dan Game Center.
+Seluruh rumah telah dilukis semula. Setiap bilik, kertas dinding, permaidani dan lampu mempunyai garisan yang lebih kemas dan cahaya yang lebih hangat, dan Pondok Pantai serta Rumah Api kini berdiri di jeti sendiri. Sarang labah-labah, habuk dan rak baharu, kedai yang lebih jelas dengan contoh setiap gaya, ikon baharu dan pingat Game Center baharu.
 ```
 
 **Support URL**

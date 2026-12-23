@@ -55,7 +55,7 @@ clean up,decorate,home design,organize,relaxing,asmr,satisfying,scrub,inn,hotel,
 
 **What's New** (only used from the first update on)
 ```
-Two new rooms by the sea: the Beach Hut and the Lighthouse. A shorter first room, a clearer guide, before-and-after photos in the House Book to share, guest wishes, new styles and potted plants, Pip's toys, combos, winter decorations and Game Center.
+The whole house has been redrawn. Every room, wallpaper, rug and lamp has cleaner lines and warmer light, and the beach hut and the lighthouse now stand on their own pier. New cobwebs, dust and shelves, a clearer shop that shows each style, a new icon and new Game Center medals.
 ```
 
 **Support URL**

@@ -53,7 +53,7 @@ porządki,dekorowanie,dom,kot,relaks,asmr,hotel,pensjonat,remont,sortowanie,pok�
 
 **What's New**
 ```
-Dwa nowe pokoje nad morzem: domek na plaży i latarnia morska. Krótszy pierwszy pokój, jaśniejszy samouczek, zdjęcia przed i po w Księdze domu do udostępnienia, życzenia gości, nowe style i rośliny doniczkowe, zabawki Pipa, kombosy, zimowe ozdoby i Game Center.
+Cały dom został narysowany od nowa. Każdy pokój, tapeta, dywan i lampa mają czystsze linie i cieplejsze światło, a domek na plaży i latarnia morska stoją teraz na własnym pomoście. Nowe pajęczyny, kurz i półki, czytelniejszy sklep pokazujący każdy styl, nowa ikona i nowe medale Game Center.
 ```
 
 **Support URL**

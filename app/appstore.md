@@ -54,7 +54,7 @@ städa,städspel,inreda,renovera,dekorera,sortera,avkopplande,asmr,skönt,hus,pe
 
 **What's New** (används först från första uppdateringen)
 ```
-Två nya rum vid havet: Strandboden och Fyren. Kortare första rum, tydligare guide, före och efter-bilder i Husboken att dela, gästernas önskemål, nya stilar och krukväxter, Pips leksaker, kombos, julpynt och Game Center.
+Hela huset är omritat. Varje rum, tapet, matta och lampa har renare linjer och varmare ljus, och Strandboden och Fyren står nu på en egen brygga. Nya spindelnät, damm och hyllor, en tydligare butik som visar varje stil, en ny ikon och nya Game Center-medaljer.
 ```
 
 **Support URL**

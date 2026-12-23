@@ -51,7 +51,7 @@ rengøring,oprydning,indretning,hjem,hygge,afslappende,asmr,hotel,pensionat,kat,
 
 **What's New** (only used from the first update on)
 ```
-To nye rum ved havet: strandhytten og fyrtårnet. Kortere første rum, tydeligere guide, før og efter-billeder i Husbogen, som du kan dele, gæsternes ønsker, nye stilarter og potteplanter, Pips legetøj, kombinationer, julepynt og Game Center.
+Hele huset er tegnet om. Hvert rum, tapet, tæppe og hver lampe har renere linjer og varmere lys, og strandhytten og fyrtårnet står nu på deres egen mole. Nye spindelvæv, støv og hylder, en tydeligere butik, der viser hver stil, et nyt ikon og nye Game Center-medaljer.
 ```
 
 **Support URL**

@@ -53,7 +53,7 @@ temizleme,ev,dekor,kedi,rahatlatıcı,asmr,otel,pansiyon,tadilat,düzen,oda,piks
 
 **What's New**
 ```
-Deniz kenarında iki yeni oda: Plaj Kulübesi ve Deniz Feneri. Daha kısa bir ilk oda, daha anlaşılır bir rehber, Ev Kitabı'nda paylaşılabilir önce ve sonra fotoğrafları, misafir dilekleri, yeni stiller ve saksı bitkileri, Pip'in oyuncakları, kombolar, kış süsleri ve Game Center.
+Evin tamamı yeniden çizildi. Her oda, duvar kağıdı, halı ve lamba daha temiz çizgilere ve daha sıcak bir ışığa sahip; Plaj Kulübesi ve Deniz Feneri artık kendi iskelesinde duruyor. Yeni örümcek ağları, tozlar ve raflar, her stili gösteren daha anlaşılır bir mağaza, yeni bir simge ve yeni Game Center madalyaları.
 ```
 
 **Support URL**
