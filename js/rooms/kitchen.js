@@ -115,7 +115,7 @@ export function paint(P, k) {
     if (t > 0.74) return BRASS[2];
     return jit(dec ? 0xfffaf0 : 0xe6dcc4, X, Y, 9, 0.03);
   });
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; P.px(73 + Math.round(Math.cos(a) * 5.6), 24 + Math.round(Math.sin(a) * 5.6), i % 3 ? 0x8a87a8 : 0x2b2a3f); }
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; P.px(73 + Math.round(Math.cos(a) * 5.6), 24 + Math.round(Math.sin(a) * 5.6), i % 3 ? 0x8a87a8 : 0x412d36); }
   P.darken(75, 34, 8, 1, 0.82);
   if (k.broken.has('clock')) { P.line(68, 19, 77, 29, WHITE, 0.8); P.line(77, 29, 79, 25, WHITE, 0.6); P.line(72, 23, 67, 27, 0xdff4f2, 0.7); }
   P.hl(63, 38, 21, BRASS[2]); P.hl(63, 39, 21, BRASS[4]);
@@ -175,30 +175,30 @@ export function paint(P, k) {
   const en = dec ? 0xc0473c : 0x9a6058;
   K.shadow(P, 32, 118, 30, 2.5, 0.35);
   K.cabinet(P, 6, 80, 52, 38, en, { paint: true });
-  P.area(4, 75, 56, 5, (X, Y, i, j) => (j === 0 ? 0xc4ccd4 : j === 4 ? 0x1d1b2a : i === 0 ? 0x98a2ae : jit(0x34343c, X, Y, 15, 0.1)));
+  P.area(4, 75, 56, 5, (X, Y, i, j) => (j === 0 ? 0xc4ccd4 : j === 4 ? 0x2a1c1e : i === 0 ? 0x98a2ae : jit(0x34343c, X, Y, 15, 0.1)));
   P.area(8, 81, 48, 5, (X, Y, i, j) => (j === 0 ? 0xfffaf0 : j === 4 ? 0x8a7a60 : jit(0xf3e6cd, X, Y, 16, 0.03)));
-  for (let i = 0; i < 5; i++) { const kx = 12 + i * 9; P.rect(kx, 82, 3, 3, 0x2b2a3f); P.px(kx, 82, 0x5d5a7d); P.px(kx + 1, 82, WHITE); }
+  for (let i = 0; i < 5; i++) { const kx = 12 + i * 9; P.rect(kx, 82, 3, 3, 0x412d36); P.px(kx, 82, 0x79636c); P.px(kx + 1, 82, WHITE); }
   for (const dx of [9, 33]) {
     P.area(dx, 88, 22, 24, (X, Y, i, j) => (i === 0 || j === 0 ? mix(en, WHITE, 0.3) : i === 21 || j === 23 ? mul(en, 0.55) : jit(mix(en, WHITE, 0.05), X, Y, 17, 0.04)));
     P.area(dx + 2, 90, 18, 2, (X, Y, i, j) => chrome(i, 18)); P.rect(dx + 2, 92, 1, 1, 0x4a525c); P.rect(dx + 19, 92, 1, 1, 0x4a525c);
   }
-  P.area(13, 95, 14, 11, (X, Y, i, j) => (i === 0 || j === 0 ? 0x1d1b2a : i === 13 || j === 10 ? mix(en, WHITE, 0.2) : qmix(0x3a3a48, 0x1d1b2a, j / 10, X, Y, 3)));
+  P.area(13, 95, 14, 11, (X, Y, i, j) => (i === 0 || j === 0 ? 0x2a1c1e : i === 13 || j === 10 ? mix(en, WHITE, 0.2) : qmix(0x3a3a48, 0x2a1c1e, j / 10, X, Y, 3)));
   P.line(15, 104, 20, 97, WHITE, 0.25); if (k.on && dec) P.rect(16, 103, 8, 1, 0xe0645a, 0.6);
   P.oval(44, 101, 3, 3, (X, Y, t) => (t > 0.7 ? BRASS[3] : X < 44 ? BRASS[0] : BRASS[1]));
-  P.area(6, 113, 52, 5, (X, Y, i, j) => (j === 0 ? 0x5d5a7d : jit(0x2b2a3f, X, Y, 18, 0.06)));
+  P.area(6, 113, 52, 5, (X, Y, i, j) => (j === 0 ? 0x79636c : jit(0x412d36, X, Y, 18, 0.06)));
   // kökshandduk över ugnshandtaget
   P.area(38, 90, 9, 14, (X, Y, i, j) => (j === 13 ? (i % 2 ? null : 0xfffaf0) : j < 2 ? 0xfffaf0 : dec ? ging(X, Y, 0x2f6f9c, 1) : jit(0xc9c2b0, X, Y, 19, 0.08)));
   P.darken(47, 92, 1, 11, 0.75);
   // stor kastrull och tekittel på hällen
   P.area(8, 63, 17, 12, (X, Y, i, j) => (j === 11 ? 0x4a525c : chrome(i, 17)));
-  P.area(7, 61, 19, 2, (X, Y, i, j) => (j === 0 ? 0xeef3f6 : 0x7a848e)); P.rect(15, 59, 3, 2, 0x2b2a3f);
+  P.area(7, 61, 19, 2, (X, Y, i, j) => (j === 0 ? 0xeef3f6 : 0x7a848e)); P.rect(15, 59, 3, 2, 0x412d36);
   P.rect(5, 65, 3, 2, 0x4a525c); P.rect(25, 65, 3, 2, 0x4a525c);
   const ket = dec ? 0x4fa6b3 : 0x6e8a8a;
   P.oval(47, 70.5, 7, 5.5, (X, Y, t) => (t > 0.86 ? mul(ket, 0.5) : ((X - 47) + (Y - 70)) < -4 ? mix(ket, WHITE, 0.45) : (X - 47) > 3 ? mul(ket, 0.78) : jit(ket, X, Y, 20, 0.04)));
-  P.hl(41, 75, 13, 0x2b2a3f);
+  P.hl(41, 75, 13, 0x412d36);
   P.line(53, 70, 57, 66, mul(ket, 0.7), 1, 2); P.px(57, 65, mix(ket, WHITE, 0.3));
-  P.line(42, 66, 44, 61, 0x2b2a3f); P.line(44, 61, 50, 61, 0x2b2a3f); P.line(50, 61, 52, 66, 0x2b2a3f);
-  P.rect(46, 64, 3, 1, 0x2b2a3f);
+  P.line(42, 66, 44, 61, 0x412d36); P.line(44, 61, 50, 61, 0x412d36); P.line(50, 61, 52, 66, 0x412d36);
+  P.rect(46, 64, 3, 1, 0x412d36);
 
   // ---- bänken: lådan (kan hänga ute), skåpdörrar, diskhon med förkläde och gardin ----
   const cab = dec ? 0x7fb59a : 0x9aa48c;
@@ -211,7 +211,7 @@ export function paint(P, k) {
   P.area(58, 113, 80, 5, (X, Y, i, j) => (j === 0 ? mul(cab, 0.5) : jit(mul(cab, 0.42), X, Y, 21, 0.05)));
   if (k.broken.has('drawer')) {
     // lådan hänger ute, sned, med sleven och en handduk som sticker upp
-    P.rect(60, 82, 21, 8, 0x2b2a3f);
+    P.rect(60, 82, 21, 8, 0x412d36);
     P.area(59, 83, 23, 4, (X, Y, i, j) => (j === 0 ? 0xd9ab79 : woodPx(X, Y, 0xb5835a, 22)));
     P.line(64, 85, 70, 74, 0xd9ab79, 1, 2); P.oval(70.5, 73, 2, 2.5, 0xd9ab79);
     P.area(73, 79, 6, 8, (X, Y, i, j) => (j < 1 && i > 3 ? null : ging(X, Y, 0xe0645a, 1)));
@@ -244,7 +244,7 @@ export function paint(P, k) {
   P.rect(85, 72, 6, 3, 0xf2c14e); P.hl(85, 72, 6, 0xffe08a); P.hl(85, 74, 6, 0x3f8f6e); // disksvamp
   // brödburken och slevkrukan
   P.area(59, 65, 13, 10, (X, Y, i, j) => { if (j === 0 && (i < 2 || i > 10)) return null; const c = dec ? 0xf3e6cd : 0xd8cfbc; return i === 0 || j === 0 ? WHITE : i === 12 ? mul(c, 0.7) : j === 9 ? mul(c, 0.75) : j >= 4 && j <= 5 ? 0x2f6f9c : jit(c, X, Y, 26, 0.03); });
-  P.rect(64, 66, 3, 1, 0x2b2a3f);
+  P.rect(64, 66, 3, 1, 0x412d36);
   P.line(75, 68, 73, 60, 0xd9ab79); P.line(77, 68, 78, 58, 0xb5835a); P.oval(78.5, 58, 1.5, 2, 0xb5835a);
   P.area(73, 67, 7, 8, (X, Y, i, j) => (j === 0 ? 0xe8a070 : i === 0 ? 0xd88a5c : i === 6 ? 0x7a3a22 : jit(0xb86a44, X, Y, 27, 0.06)));
 

@@ -61,7 +61,7 @@ export function paint(P, k) {
   // ---- hinken och spaden ----
   K.shadow(P, 36, 150, 9, 2, 0.32);
   P.area(29, 136, 15, 13, (X, Y, i, j) => { const inset = Math.floor(j / 5); if (i < inset || i > 14 - inset) return null; return j === 0 ? mix(BLUE, WHITE, 0.4) : i < 4 ? mix(BLUE, WHITE, 0.2) : i > 10 ? mul(BLUE, 0.65) : BLUE; });
-  P.line(29, 136, 36, 130, 0x5d5a7d); P.line(36, 130, 43, 136, 0x5d5a7d);
+  P.line(29, 136, 36, 130, 0x79636c); P.line(36, 130, 43, 136, 0x79636c);
   P.line(50, 148, 58, 126, 0x8a5d3b, 1, 2); P.area(46, 145, 7, 6, (X, Y, i, j) => (j > 3 && (i === 0 || i === 6) ? null : j === 0 ? 0xf2c14e : 0xd4a020));
 }
 export function anim(c, t, k) { void c; void t; void k; }

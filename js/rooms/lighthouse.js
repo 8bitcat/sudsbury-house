@@ -50,9 +50,9 @@ export function paint(P, k) {
   // ---- väggklockan ----
   const ccx = 156, ccy = 40;
   P.oval(ccx + 0.5, ccy, 9, 9, (X, Y, t) => (t > 0.86 ? BRASS[3] : t > 0.74 ? BRASS[1] : X < ccx - 2 && Y < ccy - 2 ? WHITE : 0xfffaf0));
-  for (let h = 0; h < 12; h++) { const a = h / 12 * Math.PI * 2; P.px(ccx + Math.round(Math.cos(a) * 6), ccy + Math.round(Math.sin(a) * 6), 0x5d5a7d); }
-  if (k.broken.has('clock')) { P.line(ccx, ccy, ccx - 3, ccy + 4, 0x2b2a3f); P.line(ccx, ccy, ccx + 1, ccy - 5, 0x2b2a3f); P.line(ccx - 6, ccy - 5, ccx + 4, ccy + 6, WHITE, 0.8); }
-  else { P.line(ccx, ccy, ccx + 4, ccy - 2, 0x2b2a3f); P.line(ccx, ccy, ccx, ccy - 6, 0x2b2a3f); }
+  for (let h = 0; h < 12; h++) { const a = h / 12 * Math.PI * 2; P.px(ccx + Math.round(Math.cos(a) * 6), ccy + Math.round(Math.sin(a) * 6), 0x79636c); }
+  if (k.broken.has('clock')) { P.line(ccx, ccy, ccx - 3, ccy + 4, 0x412d36); P.line(ccx, ccy, ccx + 1, ccy - 5, 0x412d36); P.line(ccx - 6, ccy - 5, ccx + 4, ccy + 6, WHITE, 0.8); }
+  else { P.line(ccx, ccy, ccx + 4, ccy - 2, 0x412d36); P.line(ccx, ccy, ccx, ccy - 6, 0x412d36); }
 
   // ---- sjökortet ----
   P.area(130, 58, 30, 20, (X, Y, i, j) => { if (i === 0 || j === 0 || i === 29 || j === 19) return 0x8a7350; let c = i < 10 ? 0x8fd0d3 : 0xf3e6cd; if (i >= 12 && i <= 18 && j >= 6 && j <= 12) c = 0x7cc49a; if ((i + j * 2) % 11 === 0 && i > 10) c = 0xd9c29a; return c; });
@@ -62,11 +62,11 @@ export function paint(P, k) {
   const px = 196;
   for (let i = 0; i < 9; i++) {
     const y = 140 - i * 15, left = i % 2 === 0, sx = left ? px - 26 : px, w = 26;
-    P.area(sx, y, w, 4, (X, Y, ii, j) => (j === 0 ? 0x8a8aa0 : j === 3 ? 0x2b2a3f : 0x5d5a7d));
+    P.area(sx, y, w, 4, (X, Y, ii, j) => (j === 0 ? 0x8a8aa0 : j === 3 ? 0x412d36 : 0x79636c));
     P.darken(sx + 1, y + 4, w - 1, 2, 0.8);
   }
-  P.area(px - 2, 0, 4, 150, (X, Y, i) => (i === 0 ? 0x8a8aa0 : i === 3 ? 0x2b2a3f : 0x5d5a7d));
-  for (let y = 4; y < 146; y += 2) { const a = (y / 30) * Math.PI; P.px(px + Math.round(Math.cos(a) * 22), y, 0x2b2a3f); }
+  P.area(px - 2, 0, 4, 150, (X, Y, i) => (i === 0 ? 0x8a8aa0 : i === 3 ? 0x412d36 : 0x79636c));
+  for (let y = 4; y < 146; y += 2) { const a = (y / 30) * Math.PI; P.px(px + Math.round(Math.cos(a) * 22), y, 0x412d36); }
 
   // ---- kistan med loggboken ----
   K.shadow(P, 118, 132, 26, 3, 0.3);

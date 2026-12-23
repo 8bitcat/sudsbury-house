@@ -263,7 +263,7 @@ function birdCage(P, cx, nice) {
   if (nice) {
     // kanariefågeln
     P.map(cx - 3, 37, ['.yy.', 'yyyo', 'Yyy.', '.YY.'], { y: 0xffe08a, Y: 0xf2c14e, o: 0xf79a86 });
-    P.px(cx - 1, 38, 0x1d1b2a); P.px(cx - 4, 40, 0xc48d2b);
+    P.px(cx - 1, 38, 0x2a1c1e); P.px(cx - 4, 40, 0xc48d2b);
     P.rect(cx + 3, 44, 3, 2, 0x8fd0d3);
   } else {
     // luckan står öppen, en fjäder kvar
@@ -304,7 +304,7 @@ function pottingBench(P, nice) {
   if (!nice) { P.px(44, 91, 0x9a5a2a); P.px(45, 91, 0xa86a3a); P.px(47, 88, 0x9a5a2a); }
   K.shadow(P, 46, 94, 6, 1, 0.25);
   // såbrickan med plantor
-  P.area(61, 90, 18, 4, (X, Y, i, j) => (j === 0 ? (i % 3 === 0 ? 0x3f3d5a : 0x5d5a7d) : j === 3 ? 0x1d1b2a : i === 0 ? 0x5d5a7d : i === 17 ? 0x2b2a3f : j === 1 ? jit(0x5e3d25, X, Y, 48, 0.1) : 0x2b2a3f));
+  P.area(61, 90, 18, 4, (X, Y, i, j) => (j === 0 ? (i % 3 === 0 ? 0x3f3d5a : 0x79636c) : j === 3 ? 0x2a1c1e : i === 0 ? 0x79636c : i === 17 ? 0x412d36 : j === 1 ? jit(0x5e3d25, X, Y, 48, 0.1) : 0x412d36));
   for (let x = 62; x < 78; x += 2) {
     const h = hash(x, 1, 49);
     if (nice || h > 0.5) { P.px(x, 89, 0x3f8f6e); P.px(x, 88, 0x6dbf98); P.px(x + (h > 0.5 ? 1 : -1), 87, 0x8ad07a); }
@@ -481,7 +481,7 @@ function hoseReel(P, cx, by, nice) {
     let c = ring ? hose : mix(hose, WHITE, 0.25);
     return X + Y < cx + cy ? mix(c, WHITE, 0.12) : mul(c, 0.85);
   });
-  P.line(cx, cy, cx + 6, cy - 5, 0xd4b050); P.rect(cx + 6, cy - 7, 2, 4, 0x2b2a3f);
+  P.line(cx, cy, cx + 6, cy - 5, 0xd4b050); P.rect(cx + 6, cy - 7, 2, 4, 0x412d36);
   P.line(cx - 6, cy - 12, cx + 6, cy - 12, fr, 1, 2); P.hl(cx - 6, cy - 13, 13, mix(fr, WHITE, 0.3));
 }
 

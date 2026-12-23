@@ -17,7 +17,7 @@ export const lampX = 118;
 // ytor där saker kan ligga: byrån, fönsterbrädan, nattduksbordet, täcket, kuddarna
 export const spots = [[62, 85], [91, 85], [72, 66], [124, 86], [150, 106], [190, 106], [170, 115], [146, 116], [196, 117]];
 
-const OUT = 0x1d1b2a;
+const OUT = 0x2a1c1e;
 // liten ram med bild (foto, broderi)
 function photo(P, x, y, w, h, fcol, pic, seed) {
   P.darken(x + 1, y + h, w, 1, 0.8); P.darken(x + w, y + 1, 1, h, 0.82);
@@ -231,7 +231,7 @@ export function paint(P, k) {
   K.painting(P, 170, 36, 30, 20, 'boat', broken.has('frame') ? 7 : 0);
   // livboj på väggen
   P.line(202, 24, 202, 28, 0x8a7a60); P.px(202, 23, 0xd4b050);
-  P.ell(204, 39, 8, 8, 0x1d1b2a, 0.3, 4);
+  P.ell(204, 39, 8, 8, 0x2a1c1e, 0.3, 4);
   P.oval(202, 37, 7.5, 7.5, (X, Y, t) => {
     if (t < 0.45) return null; const a = Math.atan2(Y + 0.5 - 37, X + 0.5 - 202), q = Math.floor(((a + Math.PI) / (Math.PI * 2)) * 8) & 1;
     let c = q ? 0xe0645a : 0xfffaf0; if (t > 0.9 || t < 0.52) c = mul(c, 0.7); else if (X < 201 && Y < 36) c = mix(c, WHITE, 0.3);
@@ -287,7 +287,7 @@ export function paint(P, k) {
         c = fabricPx(X, Y, c, 49);
         if (Y >= 114 && Y <= 119 && u > 0.08 && u < 0.92) { c = jit((X + Y) % 3 ? 0xf2c14e : 0xd9a040, X, Y, 50, 0.05); if (Y === 114) c = 0xffe08a; if (Y === 119) c = 0xa07020; }   // virkad filt
       }
-      c = mix(c, 0x1d1b2a, clamp((X - b + 6) / 6, 0, 1) * 0.15 + v * 0.04);
+      c = mix(c, 0x2a1c1e, clamp((X - b + 6) / 6, 0, 1) * 0.15 + v * 0.04);
       if (X <= a + 0.6) c = mix(c, WHITE, 0.15);
       P.px(X, Y, c);
     }
@@ -301,7 +301,7 @@ export function paint(P, k) {
     if (j >= bot - 2 && j < bot) c = mix(c, WHITE, 0.55);   // spetskanten
     return fabricPx(X, Y, mul(c, 0.94), 51);
   });
-  P.ell(170, 140, 46, 4, 0x1d1b2a, 0.35, 4);
+  P.ell(170, 140, 46, 4, 0x2a1c1e, 0.35, 4);
   for (const px of [130, 208]) { P.rect(px, 134, 4, 5, mul(bwd, 0.55)); P.vl(px, 134, 5, bwd); }
 
   // ---- höger utanför: en hög växt ----

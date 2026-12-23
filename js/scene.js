@@ -4,7 +4,7 @@
 import { PAL as P, rect, px, ellipse, line, ball, sparkle } from './gfx.js';
 import { ROOMS, ROOM_IDX } from './data.js';
 import { ART } from './rooms/index.js';
-import { ceilingLamp, potPlant } from './rooms/kit.js';
+import { ceilingLamp, potPlant, roomLight } from './rooms/kit.js';
 import { Pix } from './pix.js';
 import { drawPip } from './pip.js';
 
@@ -26,6 +26,7 @@ function drawPainted(c, art, id, ox, oy, o) {
     art.paint(Px, k);
     if (art.lamp !== false) ceilingLamp(Px, decor.lamp, art.lampX ?? 108, on);
     if (decor.plant) potPlant(Px, decor.plant, art.plantX ?? RW - 16, art.plantY ?? RH - 8);
+    roomLight(Px, art.sun, !!decor.wall);
     cv = Px.flush();
     if (CACHE.size > 30) CACHE.delete(CACHE.keys().next().value);
     CACHE.set(key, cv);

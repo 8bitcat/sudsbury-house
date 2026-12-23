@@ -41,10 +41,10 @@ function roof(P) {
       if (hash((X + Math.round(Y / SL)) >> 4, b, 65) > 0.9) c = mul(c, 0.8);
       c = mul(c, 0.86);
     }
-    return mix(c, 0x1d1b2a, clamp((40 - Y) / 60, 0, 0.35));
+    return mix(c, 0x2a1c1e, clamp((40 - Y) / 60, 0, 0.35));
   });
   // takets skugga på väggen under kanten
-  for (let X = x0; X < P.x1; X++) { const e = Math.ceil(roofY(X)); if (e > 0 && e < WL) { P.px(X, e, 0x1d1b2a, 0.35); P.px(X, e + 1, 0x1d1b2a, 0.2); P.px(X, e + 2, 0x1d1b2a, 0.1); } }
+  for (let X = x0; X < P.x1; X++) { const e = Math.ceil(roofY(X)); if (e > 0 && e < WL) { P.px(X, e, 0x2a1c1e, 0.35); P.px(X, e + 1, 0x2a1c1e, 0.2); P.px(X, e + 2, 0x2a1c1e, 0.1); } }
   // hanbjälken tvärs över, stolparna och snedstöden
   const cy = 30;
   P.area(44, cy, 129, 6, (X, Y, i, j) => (j === 0 ? mix(M, WHITE, 0.3) : j === 5 ? 0x2a1a10 : j === 4 ? mul(M, 0.6) : woodPx(X, Y, M, 66, { h: true })));
@@ -87,8 +87,8 @@ function roundWindow(P, crack) {
     return c;
   });
   // spröjsar i kors
-  P.rect(WX - WR, WY, WR * 2 + 1, 2, 0xa06c42); P.hl(WX - WR, WY, WR * 2 + 1, 0xd9ab79); P.hl(WX - WR, WY + 2, WR * 2 + 1, 0x1d1b2a, 0.3);
-  P.rect(WX, WY - WR, 2, WR * 2 + 1, 0xa06c42); P.vl(WX, WY - WR, WR * 2 + 1, 0xd9ab79); P.vl(WX + 2, WY - WR, WR * 2 + 1, 0x1d1b2a, 0.3);
+  P.rect(WX - WR, WY, WR * 2 + 1, 2, 0xa06c42); P.hl(WX - WR, WY, WR * 2 + 1, 0xd9ab79); P.hl(WX - WR, WY + 2, WR * 2 + 1, 0x2a1c1e, 0.3);
+  P.rect(WX, WY - WR, 2, WR * 2 + 1, 0xa06c42); P.vl(WX, WY - WR, WR * 2 + 1, 0xd9ab79); P.vl(WX + 2, WY - WR, WR * 2 + 1, 0x2a1c1e, 0.3);
   if (crack) {   // spräckt: fler sprickor och en bit som fattas
     P.line(WX - 11, WY - 7, WX - 5, WY - 3, WHITE); P.line(WX - 5, WY - 3, WX - 8, WY + 4, 0xdff4f2); P.line(WX + 5, WY + 5, WX + 11, WY + 9, WHITE); P.line(WX + 5, WY + 5, WX + 8, WY + 12, 0xdff4f2);
     P.area(WX + 4, WY - 9, 5, 5, (X, Y, i, j) => (i + j > 5 ? null : i + j === 5 ? WHITE : 0x183a4a));
@@ -99,7 +99,7 @@ function roundWindow(P, crack) {
 function carton(P, x, y, w, h, seed, o = {}) {
   const base = o.col ?? 0xc8955a, lo = mul(base, 0.62), hi = mix(base, WHITE, 0.25);
   P.area(x, y, w, h, (X, Y, i, j) => {
-    if (i === 0 || j === 0 || i === w - 1 || j === h - 1) return mix(lo, 0x1d1b2a, 0.3);
+    if (i === 0 || j === 0 || i === w - 1 || j === h - 1) return mix(lo, 0x2a1c1e, 0.3);
     if (j <= 3) return j === 1 ? hi : jit(mix(base, WHITE, 0.12), X, Y, seed, 0.05);   // locket med flikar
     if (j === 4) return lo;
     let c = jit(base, X, Y, seed, 0.06); if (i === 1) c = hi; if (i >= w - 3) c = mul(c, 0.8);
@@ -108,7 +108,7 @@ function carton(P, x, y, w, h, seed, o = {}) {
   });
   const tx = x + (w >> 1) - 2;   // tejpen
   P.area(tx, y + 1, 4, Math.min(h - 2, 9), (X, Y, i, j) => (i === 0 ? 0xf3e0b0 : i === 3 ? 0xb88a50 : 0xe6c890));
-  if (!o.noLabel) { P.rect(x + 3, y + 7, Math.min(10, w - 8), 6, 0xf6f0e0); P.hl(x + 4, y + 9, Math.min(7, w - 10), 0x5d5a7d); P.hl(x + 4, y + 11, Math.min(5, w - 10), 0x8a87a8); }
+  if (!o.noLabel) { P.rect(x + 3, y + 7, Math.min(10, w - 8), 6, 0xf6f0e0); P.hl(x + 4, y + 9, Math.min(7, w - 10), 0x79636c); P.hl(x + 4, y + 11, Math.min(5, w - 10), 0x8a87a8); }
   if (o.arrow) { const ax = x + w - 8, ay = y + 8; P.vl(ax, ay, 6, 0xa83f44); P.px(ax - 1, ay + 1, 0xa83f44); P.px(ax + 1, ay + 1, 0xa83f44); }
   if (o.open) { P.line(x + 1, y, x - 3, y - 5, mix(base, WHITE, 0.2), 1, 2); P.line(x + w - 2, y, x + w + 2, y - 4, mul(base, 0.85), 1, 2); }
 }
@@ -123,7 +123,7 @@ function trunk(P, x, y, w, h) {   // koffert med välvt lock, läderremmar och m
     return c;
   });
   for (const sx of [x + 6, x + w - 10]) { P.area(sx, y + 1, 4, h - 2, (X, Y, i) => (i === 0 ? 0xb5835a : i === 3 ? 0x3a2414 : jit(0x8a5d3b, X, Y, 73, 0.05))); P.rect(sx, y + lid + 3, 4, 2, BRASS[2]); P.px(sx + 1, y + lid + 3, BRASS[0]); }
-  P.rect(x + (w >> 1) - 2, y + lid - 1, 5, 5, BRASS[2]); P.hl(x + (w >> 1) - 2, y + lid - 1, 5, BRASS[0]); P.px(x + (w >> 1), y + lid + 1, 0x1d1b2a);
+  P.rect(x + (w >> 1) - 2, y + lid - 1, 5, 5, BRASS[2]); P.hl(x + (w >> 1) - 2, y + lid - 1, 5, BRASS[0]); P.px(x + (w >> 1), y + lid + 1, 0x2a1c1e);
   for (const [cx, cy] of [[x, y + 3], [x + w - 3, y + 3], [x, y + h - 3], [x + w - 3, y + h - 3]]) { P.rect(cx, cy, 3, 3, BRASS[3]); P.px(cx, cy, BRASS[1]); }
 }
 function suitcase(P, x, y, w, h, col) {
@@ -172,8 +172,8 @@ function seaChest(P) {
   P.area(x, y, w, h, (X, Y, i, j) => {
     const top = Math.round(Math.pow((i - w / 2 + 0.5) / (w / 2), 2) * 4); if (j < top) return null;
     if (j === top) return mix(col, WHITE, 0.35); if (j === top + 1) return mix(col, WHITE, 0.15);
-    if (i === 0 || i === w - 1 || j === h - 1) return mix(mul(col, 0.45), 0x1d1b2a, 0.3);
-    if (j === lid) return 0x1d1b2a; if (j === lid + 1) return mul(col, 0.55);
+    if (i === 0 || i === w - 1 || j === h - 1) return mix(mul(col, 0.45), 0x2a1c1e, 0.3);
+    if (j === lid) return 0x2a1c1e; if (j === lid + 1) return mul(col, 0.55);
     let c = woodPx(X, Y, col, 77, { h: true, amt: 0.08 });
     if (hash(X >> 2, Y >> 1, 78) > 0.9) c = mix(c, 0x8a7a60, 0.35);   // flagnad färg
     if (i === 1) c = mix(c, WHITE, 0.15); if (i >= w - 3) c = mul(c, 0.78);
@@ -186,7 +186,7 @@ function seaChest(P) {
   P.rect(x + 1, y + h - 4, w - 2, 2, BRASS[3]); P.hl(x + 1, y + h - 4, w - 2, BRASS[1]);
   // låset
   P.area(x + (w >> 1) - 3, y + lid - 2, 7, 8, (X, Y, i, j) => (i === 0 || j === 0 ? BRASS[0] : i === 6 || j === 7 ? BRASS[4] : BRASS[2]));
-  P.rect(x + (w >> 1), y + lid + 2, 1, 3, 0x1d1b2a); P.px(x + (w >> 1), y + lid + 1, 0x1d1b2a);
+  P.rect(x + (w >> 1), y + lid + 2, 1, 3, 0x2a1c1e); P.px(x + (w >> 1), y + lid + 1, 0x2a1c1e);
   // ankare målat på fronten
   const ax = x + (w >> 1), ay = y + lid + 8;
   P.vl(ax, ay, 8, 0xf3e6cd); P.hl(ax - 2, ay + 1, 5, 0xf3e6cd); P.px(ax, ay - 1, 0xf3e6cd);
@@ -256,7 +256,7 @@ function rockingHorse(P) {
     let c = body; if (X > rx - 2) c = mul(c, 0.78); if (hash(X >> 1, Y >> 1, 82) > 0.8) c = 0xc9c0b2; return c;
   });
   P.oval(166, 85.5, 7, 4.2, (X, Y, t) => { let c = body; if (t > 0.85) c = mul(c, 0.72); if (Y < 84 && X < 166) c = mix(c, WHITE, 0.4); if (X < 161 && Y > 85) c = 0x76746f; return c; });
-  P.px(160, 85, 0x2b2a3f); P.px(165, 83, 0x1d1b2a); P.px(165, 82, WHITE);
+  P.px(160, 85, 0x412d36); P.px(165, 83, 0x2a1c1e); P.px(165, 82, WHITE);
   P.rect(168, 78, 2, 3, body); P.px(168, 78, 0xc9c0b2); P.rect(171, 79, 2, 3, mul(body, 0.8));   // öronen
   for (let j = 0; j < 20; j++) { const x = 173 + Math.round(j * 0.3), y = 80 + j; P.rect(x, y, 3, 1, j % 3 ? 0x8a5d3b : 0x5e3d25); if (j % 4 === 0) P.px(x + 3, y, 0x5e3d25); }   // manen
   P.line(160, 86, 168, 88, 0xa83f44); P.line(168, 88, 172, 84, 0xa83f44); P.px(168, 88, BRASS[1]);   // träns
@@ -317,7 +317,7 @@ export function paint(P, k) {
     const cols = [0xe0645a, 0xf2c14e, 0x6dbf98, 0x4fa6b3, 0xf2a7b8];
     for (const [a, b] of [[50, 90], [90, 126], [126, 166]]) for (let X = a; X <= b; X++) {
       const t = (X - a) / (b - a), y = 37 + Math.round(Math.sin(t * Math.PI) * 6);
-      P.px(X, y, 0x2b2a3f);
+      P.px(X, y, 0x412d36);
       if ((X - a) % 6 === 3) { const c = cols[((X >> 1) + a) % cols.length]; P.px(X, y + 1, k.on ? mix(c, WHITE, 0.35) : mul(c, 0.6)); P.px(X, y + 2, k.on ? c : mul(c, 0.5)); if (k.on) P.ell(X + 0.5, y + 2, 3, 3, c, 0.3, 3); }
     }
   }

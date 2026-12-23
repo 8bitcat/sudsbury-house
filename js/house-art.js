@@ -4,7 +4,7 @@
 // Allt i innehållets koordinater: x = skärmens x, y = 0 vid hyrespanelens överkant.
 import { Pix, WHITE, mul, mix, hash, bayer, jit, qmix, clamp, woodPx, brickPx, leaves } from './pix.js';
 
-const INK = 0x1d1b2a;
+const INK = 0x2a1c1e;
 export const SKY_TOP = '#5aaed8', SEA_DEEP = '#2a6e86';
 const SKY0 = 0x5aaed8, SKY1 = 0xd4f0ee;
 // fasadens panel (havsgrön) och vita knutar
@@ -199,7 +199,7 @@ function opening(P, L, r) {
   P.box(x - 1, y - 1, w + 2, h + 2, INK);
   if (r.st === 'L') { dimRoom(P, x, y, w, h, 200 + r.v * 13, false); if (((r.v & 1) + (r.v >> 1)) & 1) curtains(P, x, y, w, h, [0x3f6a72, 0x7a4a58, 0x5a4a6a, 0x7a6a3c][(r.v >> 1) & 3], 300 + r.v); else boards(P, x, y, w, h, 400 + r.v); }
   else if (r.st === 'N') invitingRoom(P, x, y, w, h, 500 + r.v);
-  else P.rect(x, y, w, h, 0x2b2a3f);
+  else P.rect(x, y, w, h, 0x412d36);
 }
 
 // namnskylt under rummet (texten ritas ovanpå av house.js)

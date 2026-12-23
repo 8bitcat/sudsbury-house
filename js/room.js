@@ -303,7 +303,7 @@ function drawBanner(c, b, j) {
   const msg = stageLabel(j, j.stage) + '!', w = textW(msg) + 24, cx = b.x + RW / 2;
   const x = k < 0.25 ? cx - w / 2 - (1 - k / 0.25) * (RW / 2 + w) : k > 1.2 ? cx - w / 2 + ((k - 1.2) / 0.3) * (RW / 2 + w) : cx - w / 2;
   const y = b.y + 70;
-  rect(c, b.x, y - 2, RW, 20, 'rgba(29,27,42,0.35)');
+  rect(c, b.x, y - 2, RW, 20, 'rgba(42,28,30,0.35)');
   panel(c, Math.round(x), y, w, 16, 'coral');
   text(c, msg, Math.round(x + w / 2), y + 4, { align: 'c', color: P.ink0 });
 }
@@ -456,7 +456,7 @@ function trayDecor(c, tb, j) {
     swatch(c, W.slot, st.id, x + 4, y + 4, sw - 8, sh - 18);
     hit(x, y, sw, sh, () => pickStyle(st, own));
     if (wishOpen && wish.slot === W.slot && wish.style === st.id && Math.sin(G.t * 5) > -0.3) heart(c, x + sw - 10, y + 2);
-    if (!own) { rect(c, x + 3, y + 3, sw - 6, sh - 17, 'rgba(29,27,42,0.45)'); icon(c, 'lock', x + sw / 2 - 8, y + (sh - 18) / 2 - 4); }
+    if (!own) { rect(c, x + 3, y + 3, sw - 6, sh - 17, 'rgba(42,28,30,0.45)'); icon(c, 'lock', x + sw / 2 - 8, y + (sh - 18) / 2 - 4); }
     if (own && st.event && !on) { const fx2 = Math.round(x + sw / 2), fy2 = y + sh - 9; for (let k = -3; k <= 3; k++) { px(c, fx2 + k, fy2, P.sea3); px(c, fx2, fy2 + k, P.sea3); if (Math.abs(k) < 3) { px(c, fx2 + k, fy2 + k, P.sea4); px(c, fx2 + k, fy2 - k, P.sea4); } } }
     else text(c, own ? (on ? '✓' : '') : st.premium ? '★' : String(st.cost), x + sw / 2, y + sh - 12, { align: 'c', color: own ? P.mint4 : st.premium ? P.coral3 : P.butter4 });
   });
@@ -480,7 +480,7 @@ function swatch(c, slot, id, x, y, w, h) {
     else if (slot === 'rug') { Px = new Pix(w, h, 0, K.WALL); K.floor(Px, 'planks'); K.rug(Px, id, w / 2, K.WALL + h / 2, Math.max(6, w / 2 - 3), Math.max(4, h / 2 - 4)); }
     else if (slot === 'plant') { Px = new Pix(w, h, 0, K.WALL - h + 10); K.wall(Px, 'cream', 3, K.WALL); K.floor(Px, 'planks'); K.potPlant(Px, id, Math.floor(w / 2), K.WALL + 7); }
     else { Px = new Pix(w, h); K.wall(Px, 'cream', 3, h); K.ceilingLamp(Px, id, Math.floor(w / 2), true); }
-    Px.box(0, slot === 'rug' ? K.WALL : slot === 'plant' ? K.WALL - h + 10 : 0, w, h, 0x1d1b2a);
+    Px.box(0, slot === 'rug' ? K.WALL : slot === 'plant' ? K.WALL - h + 10 : 0, w, h, 0x2a1c1e);
     cv = Px.flush(); SW.set(key, cv);
   }
   c.drawImage(cv, Math.round(x), Math.round(y));

@@ -3,7 +3,7 @@
 // Modulen importerar ingenting (pix.js importerar PAL från gfx.js, och gfx.js importerar den här), så färgerna kommer
 // in som heltal 0xRRGGBB i K. paintIcon(namn, K) ger en canvas 18 × 18 som ritas på (x − 1, y − 1).
 
-const WHITE = 0xffffff, BLACK = 0x000000, INK = 0x1d1b2a, WARM = 0xfff4d8, COOL = 0x2c1d44;
+const WHITE = 0xffffff, BLACK = 0x000000, INK = 0x2a1c1e, WARM = 0xfff4d8, COOL = 0x2c1d44;
 function mul(c, f) {
   const r = Math.min(255, ((c >> 16) & 255) * f) | 0, g = Math.min(255, ((c >> 8) & 255) * f) | 0, b = Math.min(255, (c & 255) * f) | 0;
   return (r << 16) | (g << 8) | b;

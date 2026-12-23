@@ -5,7 +5,7 @@ import { text, textW } from './font.js';
 import { ICON_ART, paintIcon } from './icons-art.js';
 
 export const PAL = {
-  ink0: '#1d1b2a', ink1: '#2b2a3f', ink2: '#3f3d5a', ink3: '#5d5a7d', ink4: '#8a87a8',
+  ink0: '#2a1c1e', ink1: '#412d36', ink2: '#5c4652', ink3: '#79636c', ink4: '#a8979c',
   sea0: '#183a4a', sea1: '#22556a', sea2: '#2f7a8c', sea3: '#4fa6b3', sea4: '#8fd0d3', sea5: '#c8ecea',
   mint0: '#e3f6ea', mint1: '#a8dcc0', mint2: '#6dbf98', mint3: '#3f8f6e', mint4: '#265c47',
   coral0: '#ffd8ca', coral1: '#f79a86', coral2: '#e0645a', coral3: '#a83f44',
@@ -17,7 +17,7 @@ export const PAL = {
   grime0: '#a8987a', grime1: '#857455', grime2: '#5f513a', grime3: '#40362a',
   web: '#eef0f6', web2: '#b9bccb',
   grey0: '#dedbd5', grey1: '#a9a6a1', grey2: '#76746f', grey3: '#4b4a4d',
-  white: '#ffffff', black: '#000000',
+  white: '#fff8ec', black: '#24161a',
 };
 
 export const cv = document.getElementById('game');

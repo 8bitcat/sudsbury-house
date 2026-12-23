@@ -115,8 +115,8 @@ export function drawHouse(c) {
       c.restore();
     }
     // väggens djup: skugga inne i öppningen uppe och till vänster (ljuset från vänster)
-    rect(c, rx, ry, cw, 1, 'rgba(29,27,42,0.45)'); rect(c, rx, ry + 1, cw, 1, 'rgba(29,27,42,0.28)'); rect(c, rx, ry + 2, cw, 1, 'rgba(29,27,42,0.12)');
-    rect(c, rx, ry + 1, 1, ch - 1, 'rgba(29,27,42,0.3)'); rect(c, rx + 1, ry + 1, 1, ch - 1, 'rgba(29,27,42,0.14)');
+    rect(c, rx, ry, cw, 1, 'rgba(42,28,30,0.45)'); rect(c, rx, ry + 1, cw, 1, 'rgba(42,28,30,0.28)'); rect(c, rx, ry + 2, cw, 1, 'rgba(42,28,30,0.12)');
+    rect(c, rx, ry + 1, 1, ch - 1, 'rgba(42,28,30,0.3)'); rect(c, rx + 1, ry + 1, 1, ch - 1, 'rgba(42,28,30,0.14)');
     if (state === 'next') {
       for (let i = 0; i < 4; i++) { const k = (t * 0.25 + i / 4) % 1; rect(c, rx + 12 + ((i * 29) % (cw - 24)) + Math.sin(t + i) * 2, ry + ch - 30 - k * 30, 1, 1, k < 0.85 ? P.butter0 : P.butter1); }
       icon(c, 'lock', rx + cw / 2 - 8, ry + Math.max(3, ch - 56));
