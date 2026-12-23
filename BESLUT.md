@@ -63,3 +63,5 @@
   - Butiksbilderna visar inte längre den tidsbegränsade Vinterstädningen, och sista bilden visar alla tre stjärnorna.
   - Husvyn är snabbare än förut: p99 5,3 ms per bildruta mot 9,7 (mätt på datorn).
   - Prov: prov.mjs sv/en/de/fr, genomspel, utan-nat, gc-prov, kop-prov (skrevs om, testade ett annat spels varor) och i18n-koll gröna. Likhetskollen högst 8 % (Tinker Lane).
+- 2026-12-23 1.2 (bygge 5) inskickad till App Review 07:01, inskick 09070f6e, AFTER_APPROVAL. Ny appikon och nya butiksbilder på 15 språk.
+  - Game Center-bilderna väntar till ett eget inskick efter godkännandet, eftersom Apples timkvot delas av alla spel: 217 av 240 är bytta. Se HANDOVER.md.
