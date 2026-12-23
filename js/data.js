@@ -83,7 +83,7 @@ export const ROOMS = [
     dirt: { dust: 0.65, stains: 5, webs: 3 },
   },
   {
-    id: 'library', name: ['The Library', 'Biblioteket'], cost: 850,
+    id: 'library', name: ['The Library', 'Biblioteket'], cost: 1100,
     about: ['Shelves to the ceiling, a globe and a chair that remembers every story.', 'Hyllor till taket, en jordglob och en fåtölj som minns alla historier.'],
     bins: ['trash', 'box', 'shelf'],
     items: [['wrap', 'trash'], ['paper', 'trash'], ['core', 'trash'], ['book', 'shelf'], ['book', 'shelf'], ['book', 'shelf'], ['map', 'box'], ['candle', 'box'], ['letter', 'box']],
@@ -91,7 +91,7 @@ export const ROOMS = [
     dirt: { dust: 0.75, stains: 4, webs: 4 },
   },
   {
-    id: 'attic', name: ['The Attic', 'Vinden'], cost: 1150,
+    id: 'attic', name: ['The Attic', 'Vinden'], cost: 1700,
     about: ['Under the roof beams: an old sea chest, a rocking horse and a round window.', 'Under takbjälkarna: en gammal sjömanskista, en gunghäst och ett runt fönster.'],
     bins: ['trash', 'chest', 'box'],
     items: [['wrap', 'trash'], ['can', 'trash'], ['paper', 'trash'], ['shirt', 'chest'], ['scarf', 'chest'], ['hat', 'chest'], ['teddy', 'box'], ['boat', 'box'], ['yarn', 'box']],
@@ -99,7 +99,7 @@ export const ROOMS = [
     dirt: { dust: 0.85, stains: 4, webs: 6 },
   },
   {
-    id: 'garden', name: ['The Conservatory', 'Vinterträdgården'], cost: 1500,
+    id: 'garden', name: ['The Conservatory', 'Vinterträdgården'], cost: 2100,
     about: ['Glass walls, lemon trees and the best view of the sea in the house.', 'Väggar av glas, citronträd och husets bästa utsikt mot havet.'],
     bins: ['trash', 'compost', 'shelf'],
     items: [['can', 'trash'], ['wrap', 'trash'], ['bottle', 'trash'], ['leaf', 'compost'], ['leaf', 'compost'], ['core', 'compost'], ['banana', 'compost'], ['pot', 'shelf'], ['shell', 'shelf'], ['hat', 'shelf']],
@@ -108,18 +108,20 @@ export const ROOMS = [
   },
   // två rum utanför huset vid havet (s7), efter de åtta i huset
   {
-    id: 'beach', name: ['The Beach Hut', 'Strandboden'], cost: 2000, outside: true,
+    id: 'beach', name: ['The Beach Hut', 'Strandboden'], cost: 2500, outside: true,
     about: ['A blue hut on the sand with a surfboard, a life ring and sea-smelling towels.', 'En blå bod på stranden med surfbräda, livboj och handdukar som luktar hav.'],
     bins: ['trash', 'laundry', 'box'], items: [], fixes: [],
     dirt: { dust: 0.62, stains: 6, webs: 3 },
   },
   {
-    id: 'lighthouse', name: ['The Lighthouse', 'Fyren'], cost: 2600, outside: true,
+    id: 'lighthouse', name: ['The Lighthouse', 'Fyren'], cost: 2900, outside: true,
     about: ['The round room under the lamp, with a great brass lens and a spiral stair.', 'Det runda rummet under lampan, med en stor lins av mässing och en spiraltrappa.'],
     bins: ['trash', 'chest', 'box'], items: [], fixes: [],
     dirt: { dust: 0.65, stains: 6, webs: 5 },
   },
 ];
+// priserna före 1.1.2 (state.js gamlaPriser låter den som redan spelar behålla dem)
+export const GAMLA_PRISER = { library: 850, attic: 1150, garden: 1500, beach: 2000, lighthouse: 2600 };
 export const ROOM_IDX = Object.fromEntries(ROOMS.map((r, i) => [r.id, i]));
 // rum som har målats om (js/rooms/<id>.js) har sina egna saker, trasiga saker och ytor att lägga saker på
 for (const r of ROOMS) { const a = ART[r.id]; if (a?.paint) { r.items = a.items; r.fixes = a.fixes; r.spots = a.spots || []; } }
@@ -158,7 +160,7 @@ export const STYLES = {
   wall: [
     { id: 'cream', name: ['Seashell cream', 'Snäckvit'], cost: 0 },
     { id: 'stripe', name: ['Harbour stripes', 'Hamnränder'], cost: 0 },
-    { id: 'rose', name: ['Rose garden', 'Rosenträdgård'], cost: 200 },
+    { id: 'rose', name: ['Rose garden', 'Rosenträdgård'], cost: 120 },
     { id: 'damask', name: ['Golden damask', 'Gulddamast'], premium: true },
     { id: 'checks', name: ['Sea gingham', 'Havsrutig'], cost: 300 },
     { id: 'stars', name: ['Starry night', 'Stjärnnatt'], cost: 400 },
@@ -167,7 +169,7 @@ export const STYLES = {
   rug: [
     { id: 'rag', name: ['Rag rug', 'Trasmatta'], cost: 0 },
     { id: 'runner', name: ['Blue runner', 'Blå löpare'], cost: 0 },
-    { id: 'patch', name: ['Patchwork', 'Lapptäcke'], cost: 200 },
+    { id: 'patch', name: ['Patchwork', 'Lapptäcke'], cost: 160 },
     { id: 'shell', name: ['Shell carpet', 'Snäckmatta'], premium: true },
     { id: 'braid', name: ['Braided rug', 'Flätad matta'], cost: 300 },
     { id: 'sea', name: ['Ocean rug', 'Havsmatta'], cost: 400 },
@@ -195,6 +197,11 @@ export const STYLES = {
 // rummet: grundpris + per rum + per stjärna. Snabbstädning: mindre, och dagens första ger dubbelt.
 export const ROOM_PAY = (i, stars) => 100 + 25 * i + 15 * stars;
 export const QUICK_PAY = (i) => 30 + 6 * i;
+// Gäster som checkar ut under dagen: när alla rum är städade kommer nästa efter en minut, sedan tio minuter, 45 minuter, två och
+// sex timmar (högst fem per dag, högst DAY_MAX stökiga rum på en gång). Lite lägre lön än morgonens. Inget går förlorat om man låter bli.
+export const STAYS = [60, 600, 2700, 7200, 21600];
+export const DAY_MAX = 3;
+export const DAY_PAY = (i) => 12 + 2 * i;
 export const RENT = 8;          // mynt per klart rum och dag (hämtas i husvyn, högst 3 dagar sparas)
 export const SOAP_COST = 40;    // en lödderbomb i butiken (tar en fjärdedel av smutsen direkt)
 

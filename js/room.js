@@ -8,8 +8,8 @@ import { button, hit, pointer, iconButton } from './ui.js';
 import { G, say1, say, drawBubble, flyCoins } from './app.js';
 import { L } from './i18n.js';
 import { play, loopOn, loopOff } from './sound.js';
-import { ROOMS, ROOM_IDX, BINS, ITEMS, FIXES, TOOLS, DIRT_NAME, SLOTS, STYLES, ROOM_PAY, QUICK_PAY } from './data.js';
-import { stylesFor, checkWish, wishOf } from './state.js';
+import { ROOMS, ROOM_IDX, BINS, ITEMS, FIXES, TOOLS, DIRT_NAME, SLOTS, STYLES, ROOM_PAY, QUICK_PAY, DAY_PAY } from './data.js';
+import { stylesFor, checkWish, wishOf, nastaGast } from './state.js';
 import { S, persist, startJob, finishJob, curJob, stars, roomOf, decorOf, setDecor, styleOwned, buyStyle, hasPro, hasSteam, hasStyles, unfinished, messy, nextRoom, doneRooms } from './state.js';
 import { item, bin } from './items.js';
 import { drawRoom, cat, fixSpot, RW, RH } from './scene.js';
@@ -204,7 +204,7 @@ function nextStage() {
 }
 function complete() {
   const j = W.job, i = ROOM_IDX[j.room], st = stars(j.mistakes);
-  const pay = j.restyle ? 0 : j.quick ? QUICK_PAY(i) : ROOM_PAY(i, st);
+  const pay = j.restyle ? 0 : j.quick ? (S.rooms[j.room].dagsgast ? DAY_PAY(i) : QUICK_PAY(i)) : ROOM_PAY(i, st);
   const res = finishJob(pay);
   const wish = j.restyle ? checkWish(j.room) : 0;
   const extra = res?.double ? pay : 0;
@@ -294,6 +294,8 @@ export function drawClean(c, dt) {
   saveTimer += dt; if (saveTimer > 4 && j.stage === 'scrub') { saveTimer = 0; saveDirt(); }
 }
 
+// «5 min» eller «1 h 40 min», minst 1 min
+export const tidKort = (sek) => { const m = Math.max(1, Math.ceil(sek / 60)); return m < 60 ? L(['{0} min', '{0} min'], m) : L(['{0} h {1} min', '{0} h {1} min'], Math.floor(m / 60), m % 60); };
 function drawIdle(c, b) {
   // visa senast klara rummet (inte alltid hallen), med Pip som sitter och myser
   const done = doneRooms(), show = done.length ? done[(S.cleans | 0) % done.length].id : 'hall';
@@ -310,7 +312,8 @@ function drawIdle(c, b) {
     text(c, `${Math.min(S.coins, nr.cost)}/${nr.cost}`, tb.x + tb.w - 12, y, { color: k >= 1 ? P.mint4 : P.ink1, align: 'r' });
     y += 12; rect(c, tb.x + 12, y, bw, 9, P.ink0); rect(c, tb.x + 13, y + 1, Math.round((bw - 2) * k), 7, k >= 1 ? P.mint2 : P.butter1); y += 16;
   }
-  y += para(c, L(['Guests check out tomorrow morning – then there is more to tidy.', 'Gästerna checkar ut i morgon bitti – då finns det mer att städa.']), tb.x + 8, y, tb.w - 16, { color: P.ink1, align: 'c' }) * LINE + 6;
+  const vt = nastaGast();
+  y += para(c, vt ? L(['The next guest checks out in {0}.', 'Nästa gäst checkar ut om {0}.'], tidKort(vt)) : L(['Guests check out tomorrow morning – then there is more to tidy.', 'Gästerna checkar ut i morgon bitti – då finns det mer att städa.']), tb.x + 8, y, tb.w - 16, { color: P.ink1, align: 'c' }) * LINE + 6;
   const bh = 22, gap = 6, by = Math.max(y, tb.y + tb.h - bh * 2 - gap - 8);
   button(c, tb.x + 14, by, tb.w - 28, bh, nr && S.coins >= nr.cost ? L(['Open the next room', 'Öppna nästa rum']) : L(['To the house', 'Till huset']), () => G.go('house'), { kind: 'coral', icon: 'house' });
   if (done.length) button(c, tb.x + 14, by + bh + gap, tb.w - 28, bh, L(['Restyle the room', 'Inred om rummet']), () => G.startClean?.(show, false, { restyle: true }), { kind: 'card', icon: 'palette' });

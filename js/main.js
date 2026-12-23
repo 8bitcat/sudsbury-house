@@ -4,7 +4,7 @@ import { cv, ctx, resize, V } from './gfx.js';
 import { initInput, begin, end } from './ui.js';
 import { G, drawToast, say1, drawFly, holdCoins } from './app.js';
 import { L } from './i18n.js';
-import { S, isNew, persist, markDay, markSession, touch, bumpStreak, owns, offerLeft, startRent, curJob, doneRooms, streakNow, today, rentDue, giftReady, messy, setPersistHook } from './state.js';
+import { S, isNew, persist, markDay, markSession, touch, bumpStreak, owns, farErbjuda, harErbjudit, dagensGaster, startRent, curJob, doneRooms, streakNow, today, rentDue, giftReady, messy, setPersistHook } from './state.js';
 import { drawScreen, drawModal, productName } from './screens.js';
 import { W, _w, ensureJob, tipRect, roomBox, _cleanAll, _tidyAll, _fixAll, _decorAll } from './room.js';
 import { unlock, music, play } from './sound.js';
@@ -33,7 +33,7 @@ G.onStage = (st) => { if (st === 'scrub' && !S.seen.firstScrub) { S.seen.firstSc
 // ett rum är klart
 G.onRoomDone = (room, res) => {
   const st = res.restyle ? { n: streakNow() } : bumpStreak();
-  markDay(); startRent(); hamtaHandelser();
+  markDay(); startRent(); hamtaHandelser(); if (!res.quick && !res.restyle) window.balans8?.niva(doneRooms().length);
   const first = !res.quick && !res.restyle && doneRooms().length === 1;
   if (first) { G.st8('intro_klar'); G.st8('forsta_vinst'); }
   G.st8(res.restyle ? 'inred_klar' : res.quick ? 'snabb_klar' : 'rum_' + room.id);
@@ -48,7 +48,7 @@ G.onRoomDone = (room, res) => {
 // efter rummets belöningsruta: guiden, notisfrågan, startpaketet, betygsfrågan
 G.afterRoom = (d) => {
   if (!d.quick && !d.restyle && doneRooms().length === 1) { if ((S.seen.guide | 0) < 4) { S.seen.guide = 4; persist(); } if (canAsk()) { G.show('notis'); return; } }
-  if (doneRooms().length >= 2 && !d.quick && !d.restyle && !owns('startpaket') && !owns('allt') && !S.offer) { S.offer = Date.now(); persist(); G.show('offer'); G.st8('startpaket_visad'); G.st8('erbjudande_visat'); G.st8('erbjudande_visat_efter_rum'); return; }
+  if (doneRooms().length >= 2 && !d.quick && !d.restyle && !owns('startpaket') && !owns('allt') && !S.offer && farErbjuda()) { harErbjudit(); S.offer = Date.now(); persist(); G.show('offer'); G.st8('startpaket_visad'); G.st8('erbjudande_visat'); G.st8('erbjudande_visat_efter_rum'); return; }
   if (!d.quick && !d.restyle && d.stars === 3) happyMoment('rum', S.days.length);
   else if (d.quick && S.quick >= 5) happyMoment('snabb', S.days.length);
 };
@@ -67,11 +67,11 @@ window.addEventListener('pointerdown', firstTouch);
 // en ny dag sedan förra gången (inte första dagen): rutan «Medan du var borta» (u3)
 const newDay = () => S.days.length > 0 && !S.days.includes(today());
 function awayCheck(was) { if (!was || curJob()?.stage === 'scrub') return; if (rentDue() || giftReady() || messy().length) { G.show('away'); G.st8('borta_visad'); } }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { const was = newDay(); markSession(); markDay(); awayCheck(was); } else { touch(); persist(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { const was = newDay(); markSession(); markDay(); dagensGaster(); awayCheck(was); } else { touch(); persist(); } });
 
 function boot() {
   ready = true;
-  const was = newDay(); markSession(); markDay(); awayCheck(was);
+  const was = newDay(); markSession(); markDay(); dagensGaster(); awayCheck(was);
   startShop((k) => { if (k) G.onBought(k); });
   startNotify((djup) => { if (djup === 'huset') G.go('house'); else if (!curJob()) G.go('house'); });
   if (isNew) G.st8('intro_start');
@@ -84,14 +84,17 @@ function boot() {
   // På webben gör båda ingenting.
   setPersistHook((s) => gcSync(s));
   gcLogin().then((r) => { if (r?.authenticated) gcSync(S); }).catch(() => {});
-  void offerLeft;
 }
 boot();
 
+// en gäst checkar ut medan spelet är öppet (kollas en gång i sekunden, aldrig mitt i en städning)
+let gastT = 0;
+function kollaGaster() { if (G.t - gastT < 1) return; gastT = G.t; if (curJob() || G.modal || (S.seen.guide | 0) < 99) return; if (dagensGaster()) { play('dorr'); say1(L(['Guests left!', 'Gäster åkte!'])); } }
 let last = performance.now();
 const FART = (() => { try { const f = Number(new URLSearchParams(location.search).get('fart')); return f > 0 && f <= 10 ? f : 1; } catch { return 1; } })();
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000) * (window.__fart || FART); last = now; G.t += dt;
+  window.balans8?.tick(dt); kollaGaster();
   ctx.imageSmoothingEnabled = false;
   begin();
   drawScreen(ctx, G.modal ? 0 : dt);

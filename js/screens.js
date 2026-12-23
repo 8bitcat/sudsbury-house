@@ -8,12 +8,12 @@ import { G, say1, flyCoins, holdCoins, shownCoins } from './app.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, setMusic, setSfx, musicOn, soundOn } from './sound.js';
 import { ROOMS, STYLES, SLOTS, GIFTS, MORE, SOAP_COST } from './data.js';
-import { S, persist, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, offerLeft, nick, rollNick, today, buySoap, styleOwned, buyStyle, roomOf, decorOf, curJob, rentDue, collectRent, messy, doneRooms, nextRoom, wishOf } from './state.js';
+import { S, persist, streakNow, giftReady, takeGift, gavoBonus, nastaGast, owns, PRODUCTS, ORDER, nick, rollNick, today, buySoap, styleOwned, buyStyle, roomOf, decorOf, curJob, rentDue, collectRent, messy, doneRooms, nextRoom, wishOf } from './state.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { VERSION, WEB, APP_STORE_ID } from './config.js';
-import { drawClean, swatch, roomBox, tipRect, W, beforeShot, heart, beforeImage } from './room.js';
+import { drawClean, swatch, roomBox, tipRect, W, beforeShot, heart, beforeImage, tidKort } from './room.js';
 import { lage as handelseLage } from './handelse.js';
 import { drawHouse } from './house.js';
 import { drawRoom, cat, small, RW, RH } from './scene.js';
@@ -99,7 +99,6 @@ export function drawShop(c) {
     icon(c, PRODUCTS[k].icon, x + 6, y + 6);
     text(c, productName(k), x + 26, y + 7, { color: P.ink1 });
     if (big) { const b = L(['Best value', 'Bäst värde']); rect(c, x + w - textW(b) - 14, y - 4, textW(b) + 10, 12, P.ink0); rect(c, x + w - textW(b) - 13, y - 3, textW(b) + 8, 10, P.coral2); text(c, b, x + w - textW(b) - 9, y - 2, { color: P.paper }); }
-    if (k === 'stilar' && !own) { const b = L(['Most popular', 'Populärast']); rect(c, x + w - textW(b) - 14, y - 4, textW(b) + 10, 12, P.ink0); rect(c, x + w - textW(b) - 13, y - 3, textW(b) + 8, 10, P.sea3); text(c, b, x + w - textW(b) - 9, y - 2, { color: P.ink0 }); }
     para(c, productAbout(k), x + 26, y + 19, w - 112, { color: P.ink3, lh: 9 });
     if (own) text(c, '✓ ' + L(['Unlocked', 'Upplåst']), x + w - 8, y + 20, { align: 'r', color: P.mint4 });
     else button(c, x + w - 80, y + (big ? 20 : 14), 74, 24, priceText(k), () => doBuy(k), { kind: 'coral' });
@@ -182,7 +181,7 @@ export function openGift() {
   play('gava'); G.st8('gava');
   const coins = (got.coins || 0) + (got.bonus || 0); if (coins) holdCoins(coins);
   const parts = [got.coins && `${coins} ` + L(['coins', 'mynt']), got.soap && L(['{0} soap bombs', '{0} lödderbomber'], got.soap)].filter(Boolean);
-  flip = { i, t: G.t, got: { r: { icon: got.soap && !got.coins ? 'bucket' : 'coin', title: L(['Day {0}', 'Dag {0}'], got.day), body: parts.join(', ') + (got.bonus ? L([' (streak bonus +{0})', ' (svitbonus +{0})'], got.bonus) : '') + '.', coins } } };
+  flip = { i, t: G.t, got: { r: { icon: got.soap && !got.coins ? 'bucket' : 'coin', title: L(['Day {0}', 'Dag {0}'], got.day), body: parts.join(', ') + (got.bonus ? L([' (bonus +{0})', ' (bonus +{0})'], got.bonus) : '') + '.', coins } } };
   if (G.modal !== 'gift') { G.close(); G.show('gift'); }
 }
 function drawFlip(c, x, y, w, h, g, k) {
@@ -211,19 +210,18 @@ M.gift = (c) => {
     if (taken) icon(c, 'check', gx + cw - 16, gy + 2);
   });
   const sn = streakNow();
-  text(c, L(['Streak: {0} days', 'Svit: {0} dagar'], sn) + (sn >= 3 ? ' · +20%' : ''), r.x + r.w / 2, r.y + r.h - 46, { align: 'c', color: P.coral3 });
+  text(c, L(['Streak: {0} days', 'Svit: {0} dagar'], sn) + (gavoBonus() ? ' · +20%' : ''), r.x + r.w / 2, r.y + r.h - 46, { align: 'c', color: P.coral3 });
   if (ready && !fl) button(c, r.x + 20, r.y + r.h - 32, r.w - 40, 26, L(['Open today\'s gift', 'Öppna dagens gåva']), () => openGift(), { kind: 'coral', icon: 'gift' });
   else if (!fl) text(c, L(['Come back tomorrow for the next card.', 'Kom tillbaka i morgon för nästa kort.']), r.x + r.w / 2, r.y + r.h - 24, { align: 'c', color: P.ink3 });
 };
 // höjden följer texten, så att rutan inte får tom yta på korta språk och får plats på långa
 const rad = (t, w) => wrap(t, w).length * LINE;
 M.streak = (c) => {
-  const om = L(['Clean at least one room a day to keep the streak. Miss a day and Pip naps on it for you once a week. From day 3 your daily gift gives 20 % more coins.', 'Städa minst ett rum om dagen så håller sviten. Missar du en dag sover Pip på den åt dig en gång i veckan. Från dag 3 ger dagens gåva 20 % mer mynt.']);
-  const r = modal(c, 220, 78 + rad(om, Math.min(220, V.cw - 8) - 20), L(['Your streak', 'Din svit']), G.close);
+  const om = L(['The number shows how many days in a row you have cleaned. A missed day takes nothing away: from your third gift on, every daily gift gives 20 % more coins.', 'Siffran visar hur många dagar i rad du har städat. En missad dag tar inte bort något: från din tredje gåva ger varje dagens gåva 20 % mer mynt.']);
+  const r = modal(c, 220, 64 + rad(om, Math.min(220, V.cw - 8) - 20), L(['Your streak', 'Din svit']), G.close);
   icon(c, 'flame', r.x + r.w / 2 - 8, r.y + 2);
   text(c, L(['{0} days in a row', '{0} dagar i rad'], streakNow()), r.x + r.w / 2, r.y + 22, { align: 'c', color: P.coral3 });
   para(c, om, r.x + 2, r.y + 36, r.w - 4, { color: P.ink1 });
-  text(c, freezeLeft() ? L(["Pip's nap: ready", 'Pips tupplur: redo']) : L(["Pip's nap: used this week", 'Pips tupplur: använd i veckan']), r.x + r.w / 2, r.y + r.h - 13, { align: 'c', color: freezeLeft() ? P.mint3 : P.ink4 });
 };
 // belöningsruta: ikon, rubrik, text, ett tryck stänger
 M.reward = (c, d) => {
@@ -323,21 +321,23 @@ M.away = (c, d) => {
   }, { kind: 'coral', icon: any ? 'coin' : 'house' });
   button(c, r.x + 40, r.y + r.h - 24, r.w - 80, 20, L(['Later', 'Senare']), G.close, { kind: 'card' });
 };
-// för lite mynt till nästa rum (p4): gratisvägen först, sedan Myntburken och Startpaketet. Högst en gång om dagen.
+// för lite mynt till nästa rum (p4): gratisvägen först, sedan Startpaketet och Myntburken (bara om passet inte redan visat ett köp). Högst en gång om dagen.
 M.short = (c, d) => {
-  const rent = rentDue(), mess = messy().length, kit = !owns('startpaket') && !owns('allt');
-  const r = modal(c, 230, 20 + 30 + 74 + 36 + (kit ? 32 : 0) + 2, L(['{0} more coins', '{0} mynt till'], d.need), G.close);
+  const rent = rentDue(), mess = messy().length, kit = d.kop && !owns('startpaket') && !owns('allt'), vt = nastaGast();
+  const r = modal(c, 230, 20 + 14 + 75 + (d.kop ? 6 + 12 + 32 + (kit ? 32 : 0) : 0) + 4, L(['{0} more coins', '{0} mynt till'], d.need), G.close);
   para(c, L(['Free ways to get there:', 'Gratis vägar dit:']), r.x + 2, r.y, r.w - 4, { color: P.ink3 });
   let y = r.y + 14;
   const free = [
     ['guest', rent ? L(['Collect rent: +{0}', 'Hämta hyran: +{0}'], rent) : L(['Rent comes every day', 'Hyran kommer varje dag']), rent ? () => { const n = collectRent(); if (n) flyCoins(r.x + r.w / 2, y, n, false); G.close(); G.st8('brist_hyra'); } : null],
-    ['broom', mess ? L(['Quick clean a room ({0})', 'Snabbstäda ett rum ({0})'], mess) : L(['Guests check out tomorrow', 'Gäster checkar ut i morgon']), mess ? () => { G.close(); G.st8('brist_snabb'); G.startClean?.(messy()[0].id, true); } : null],
+    ['broom', mess ? L(['Quick clean a room ({0})', 'Snabbstäda ett rum ({0})'], mess) : vt ? L(['Next guest leaves in {0}', 'Nästa gäst åker om {0}'], tidKort(vt)) : L(['Guests check out tomorrow', 'Gäster checkar ut i morgon']), mess ? () => { G.close(); G.st8('brist_snabb'); G.startClean?.(messy()[0].id, true); } : null],
     ['gift', giftReady() ? L(["Open today's gift", 'Öppna dagens gåva']) : L(['Next gift tomorrow', 'Nästa gåva i morgon']), giftReady() ? () => { G.close(); openGift(); } : null],
   ];
   free.forEach(([ic, t, fn]) => { panel(c, r.x, y, r.w, 22, fn ? 'mint' : 'tile'); icon(c, ic, r.x + 3, y + 3); text(c, t, r.x + 23, y + 7, { color: fn ? P.ink0 : P.ink4 }); if (fn) hit(r.x, y - 2, r.w, 26, fn); y += 25; });
+  if (!d.kop) return;   // högst ett köperbjudande per spelpass
   y += 6; text(c, L(['Or get there right away:', 'Eller kom dit direkt:']), r.x + 2, y, { color: P.ink3 }); y += 12;
-  button(c, r.x, y, r.w, 26, productName('mynt') + ' · ' + priceText('mynt'), () => { G.close(); G.st8('brist_myntburk'); doBuy('mynt'); }, { kind: 'coral', icon: 'jar' }); y += 32;
-  if (kit) button(c, r.x, y, r.w, 26, productName('startpaket') + ' · ' + priceText('startpaket'), () => { G.close(); G.st8('brist_startpaket'); doBuy('startpaket'); }, { kind: 'butter', icon: 'crate' });
+  if (kit) button(c, r.x, y, r.w, 26, productName('startpaket') + ' · ' + priceText('startpaket'), () => { G.close(); G.st8('brist_startpaket'); doBuy('startpaket'); }, { kind: 'coral', icon: 'crate' });
+  if (kit) y += 32;
+  button(c, r.x, y, r.w, 26, productName('mynt') + ' · ' + priceText('mynt'), () => { G.close(); G.st8('brist_myntburk'); doBuy('mynt'); }, { kind: kit ? 'butter' : 'coral', icon: 'jar' });
 };
 // rummets kort i husvyn
 M.roominfo = (c, d) => {
@@ -354,15 +354,13 @@ M.roominfo = (c, d) => {
   if (doneRooms().length) button(c, r.x + 14, r.y + r.h - 56, r.w - 28, 22, L(['House book: before & after', 'Husboken: före och efter']), () => { G.close(); G.show('book', { i: doneRooms().findIndex((x) => x.id === d.id) }); }, { kind: 'card', icon: 'info' });
   button(c, r.x + 14, r.y + r.h - 28, r.w - 28, 22, L(['Restyle the room', 'Inred om rummet']), () => { G.close(); G.startClean?.(d.id, false, { restyle: true }); }, { kind: 'coral', icon: 'palette' });
 };
-// startpaketet: en hink med presenter på trappan i 72 timmar
+// startpaketet: en hink med presenter på trappan (ingen nedräkning, det finns alltid i butiken)
 M.offer = (c) => {
   if (owns('startpaket')) { G.close(); return; }
-  const om = L(['Someone left a parcel for the house. Inside: 1500 coins and a steam mop that scrubs twice as fast – enough to open the next rooms sooner.', 'Någon har lämnat ett paket till huset. I det: 1500 mynt och en ångmopp som skrubbar dubbelt så fort – nog för att öppna nästa rum tidigare.']), h1 = rad(om, Math.min(226, V.cw - 8) - 20), r = modal(c, 226, 20 + 22 + h1 + 6 + 18 + (offerLeft() > 0 ? 20 : 6) + 66, L(['A parcel on the doorstep', 'Ett paket på trappan']), G.close);
+  const om = L(['Someone left a parcel for the house. Inside: 1500 coins and a steam mop that scrubs twice as fast – enough to open the next rooms sooner.', 'Någon har lämnat ett paket till huset. I det: 1500 mynt och en ångmopp som skrubbar dubbelt så fort – nog för att öppna nästa rum tidigare.']), h1 = rad(om, Math.min(226, V.cw - 8) - 20), r = modal(c, 226, 20 + 22 + h1 + 6 + 18 + 6 + 66, L(['A parcel on the doorstep', 'Ett paket på trappan']), G.close);
   icon(c, 'crate', r.x + r.w / 2 - 8, r.y + 2);
   para(c, om, r.x + 2, r.y + 22, r.w - 4, { color: P.ink1, align: 'c' });
   const iy = r.y + 26 + h1, cx = r.x + r.w / 2; icon(c, 'coin', cx - 40, iy); text(c, '1500', cx - 22, iy + 4, { color: P.butter4 }); icon(c, 'mop', cx + 14, iy); text(c, '×2', cx + 32, iy + 4, { color: P.sea2 });
-  const left = offerLeft();
-  if (left > 0) { const h = Math.floor(left / 3600e3), m = Math.floor((left % 3600e3) / 60e3); text(c, L(['Here for {0} h {1} min', 'Står kvar i {0} h {1} min'], h, m), r.x + r.w / 2, r.y + r.h - 82, { align: 'c', color: P.coral3 }); }
   button(c, r.x + 10, r.y + r.h - 64, r.w - 20, 26, productName('startpaket') + ' · ' + priceText('startpaket'), () => { G.close(); doBuy('startpaket'); }, { kind: 'coral', icon: 'crate' });
   button(c, r.x + 50, r.y + r.h - 30, r.w - 100, 20, L(['Not now', 'Inte nu']), G.close, { kind: 'card' });
 };

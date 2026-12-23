@@ -7,7 +7,7 @@ import { G, say1, flyCoins, coinTarget } from './app.js';
 import { L } from './i18n.js';
 import { play } from './sound.js';
 import { ROOMS } from './data.js';
-import { S, nextRoom, canOpen, openRoom, decorOf, rentDue, collectRent, curJob, today, wishOf } from './state.js';
+import { S, farErbjuda, harErbjudit, nextRoom, canOpen, openRoom, decorOf, rentDue, collectRent, curJob, today, wishOf } from './state.js';
 import { heart } from './room.js';
 import { drawRoom, cat, smallLive, RW, RH } from './scene.js';
 import { houseArt, boatSprite, SKY_TOP, SEA_DEEP } from './house-art.js';
@@ -121,7 +121,7 @@ export function drawHouse(c) {
     if (state === 'done') { const w = wishOf(r.id); if (w) { const bob = w.ok ? 0 : Math.round(Math.sin(t * 4 + r.cost) * 1.5); panel(c, rx + cw - 17, ry + 3 + bob, 14, 12, w.ok ? 'mint' : 'card'); heart(c, rx + cw - 14, ry + 6 + bob, w.ok ? P.coral1 : P.coral2); } }
     if (state === 'mess') { const bob = Math.round(Math.sin(t * 5) * 2); panel(c, rx + 4, ry + 4 + bob, cw - 8, 16, 'coral'); icon(c, 'broom', rx + 6, ry + 4 + bob); text(c, L(['Guests left!', 'Gäster åkte!']), rx + 24, ry + 8 + bob, { color: P.ink0 }); }
     if (state === 'open') { panel(c, rx + 4, ry + ch - 22, cw - 8, 18, 'mint'); text(c, curJob()?.room === r.id ? L(['Continue', 'Fortsätt']) : L(['Clean it!', 'Städa!']), rx + cw / 2, ry + ch - 17, { align: 'c', color: P.ink0 }); }
-    if (state === 'next') button(c, rx + 6, ry + ch - 26, cw - 12, 22, String(r.cost), () => doOpen(rx + cw / 2, ry + Math.max(3, ch - 56) + 8), { kind: canOpen() ? 'coral' : 'dark', icon: 'coin', disabled: !canOpen(), onDisabled: () => { if (shortOffer(r)) return; play('fel'); say1(L(['{0} more coins needed. Guests pay rent every day, and quick cleans pay too.', '{0} mynt till behövs. Gästerna betalar hyra varje dag, och snabbstädningar ger också.'], r.cost - S.coins), 'bad'); } });
+    if (state === 'next') button(c, rx + 6, ry + ch - 26, cw - 12, 22, String(r.cost), () => doOpen(rx + cw / 2, ry + Math.max(3, ch - 56) + 8), { kind: canOpen() ? 'coral' : 'dark', icon: 'coin', disabled: !canOpen(), onDisabled: () => { window.balans8?.valutaSlut(); if (shortOffer(r)) return; play('fel'); say1(L(['{0} more coins needed. Guests pay rent every day, and quick cleans pay too.', '{0} mynt till behövs. Gästerna betalar hyra varje dag, och snabbstädningar ger också.'], r.cost - S.coins), 'bad'); } });
     hit(rx, ry, cw, state === 'next' ? ch - 28 : ch, () => tapRoom(r, state));
     if (opening && opening.id === r.id) drawOpening(c, rx, ry, cw, ch);
   }
@@ -166,8 +166,8 @@ function drawOpening(c, rx, ry, cw, ch) {
 }
 // för lite mynt till nästa rum (p4): en gång om dagen visas rutan med gratisvägen och köpen, annars bara texten
 function shortOffer(r) {
-  if (S.shortDay === today()) return false;
-  S.shortDay = today(); G.show('short', { id: r.id, need: r.cost - S.coins }); G.st8('erbjudande_visat_brist'); return true;
+  if (S.shortDay === today()) return false; const kop = farErbjuda();
+  S.shortDay = today(); G.show('short', { id: r.id, need: r.cost - S.coins, kop }); if (kop) { harErbjudit(); G.st8('erbjudande_visat_brist'); } return true;
 }
 function tapRoom(r, state) {
   if (state === 'locked') { say1(L(['Open the rooms below first.', 'Öppna rummen före först.'])); return; }

@@ -1,6 +1,6 @@
 // Notiserna (grundreglerna: lokala påminnelser + push från vår egen server sudsbury.8bitcat.io).
 // - Lokalt, schemalagt när appen går i bakgrunden: nya kunder nästa dag vid den tid man brukar spela (texterna
-//   roterar), en räddning för sviten på kvällen, och en sista efter 3 och 7 dagar. Högst 2 per dag,
+//   roterar) och en sista efter 3 och 7 dagar. Ingen notis varnar för sviten. Högst 2 per dag,
 //   aldrig 21–08, och ingenting efter 14 dagar utan appen.
 // - Frågan ställs efter första dagens slut: först spelets egen ruta (screens.js «notis»), sedan Apples.
 // - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis har gjort ett rum fint i dag».
@@ -34,9 +34,8 @@ const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate(
 
 // alla notiser som borde ligga i kö just nu: [{ id, prio, t, body }]
 export function plan(now = Date.now()) {
-  const out = [], solved = S.streak.last === today(), sn = streakNow(), h = Math.min(20, Math.max(9, N.hour | 0));
+  const out = [], h = Math.min(20, Math.max(9, N.hour | 0));
   const dayNo = Math.floor(now / DAY);
-  if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(solved ? 1 : 0, 20, 15), body: L(['You have cleaned {0} days in a row. Tidy one room tonight to keep your streak.', 'Du har städat {0} dagar i rad. Städa ett rum i kväll så håller sviten.'], sn) });
   out.push({ id: IDS.knock, prio: 1, t: at(1, h, 5), body: L(KNOCKS[(dayNo + 1) % KNOCKS.length]) });
   const nr = nextRoom();
   out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: nr ? L(['{0} is still dusty and waiting for you. Pip is keeping it warm.', '{0} är fortfarande dammigt och väntar på dig. Pip håller det varmt.'], L(nr.name)) : L(['The guests miss you. Their rooms could use a little shine.', 'Gästerna saknar dig. Rummen behöver lite glans.']) });

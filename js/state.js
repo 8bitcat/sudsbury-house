@@ -1,23 +1,32 @@
 // Sparläget (sudsbury.save) och köpen (sudsbury.kop, för sig så att inget i spelet kan ta bort ett köp).
 // Här bor spelets regler: rummen, det pågående städjobbet, gästernas stök, hyran, sviten, dagens gåva och köpen.
-import { ROOMS, ROOM_IDX, STYLES, GIFTS, NICK_A, NICK_B, RENT, SOAP_COST } from './data.js';
+import { ROOMS, ROOM_IDX, STYLES, GIFTS, NICK_A, NICK_B, RENT, SOAP_COST, STAYS, DAY_MAX, GAMLA_PRISER } from './data.js';
 
 const KEY = 'sudsbury.save', KOP_KEY = 'sudsbury.kop';
 const freshRooms = () => Object.fromEntries(ROOMS.map((r, i) => [r.id, { open: i === 0, done: false, stars: 0, decor: null, mess: false, cleans: 0 }]));
 const fresh = () => ({
   v: 1, coins: 40, soap: 1, rooms: freshRooms(), jobs: {}, cur: '', styles: {}, cleans: 0, quick: 0, firstQuick: '', toys: 0, wishes: {},
   rent: '', mistakes: 0, gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, days: [], sessions: 0,
-  lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), messDay: '', sorted: 0,
+  lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), messDay: '', sorted: 0, gast: null, pris: {},
 });
 function read() {
   try {
-    const s = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+    const sparat = JSON.parse(localStorage.getItem(KEY) || '{}'), s = { ...fresh(), ...sparat };
+    if (sparat.rooms && !sparat.pris) s.pris = gamlaPriser(sparat);
     const fr = freshRooms();
     for (const id of Object.keys(fr)) s.rooms[id] = { ...fr[id], ...(s.rooms[id] || {}) };
     return s;
   } catch { return fresh(); }
 }
+// Priserna på de senare rummen ändrades i 1.1.2. En sparfil från tiden före behåller priset på rummet som står på tur,
+// och den som har fem klara rum eller har köpt något behåller alla gamla priser. Ingen får ett dyrare rum än det som redan visas.
+function gamlaPriser(s) {
+  const klara = ROOMS.filter((r) => s.rooms[r.id]?.done).length, nasta = ROOMS.find((r) => !s.rooms[r.id]?.open && r.cost);
+  let kopt = false; try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); kopt = Object.keys(k.own || {}).length > 0 || (k.tx || []).length > 0; } catch { /* ok */ }
+  return klara >= 5 || kopt ? { ...GAMLA_PRISER } : nasta && GAMLA_PRISER[nasta.id] ? { [nasta.id]: GAMLA_PRISER[nasta.id] } : {};
+}
 export const S = read();
+for (const r of ROOMS) if (S.pris[r.id] < r.cost) r.cost = S.pris[r.id];
 // Hela huset: rum som kommit till efter köpet öppnas också
 try { if (JSON.parse(localStorage.getItem(KOP_KEY) || '{}')?.own?.allt) for (const r of ROOMS) S.rooms[r.id].open = true; } catch { /* ok */ }
 export const isNew = !localStorage.getItem(KEY);
@@ -68,8 +77,30 @@ export function guestsCheckOut() {
   const done = doneRooms();
   if (first || !done.length) { persist(); return; }
   const n = Math.min(3, done.length), off = dayNum(t) % done.length;
-  for (let k = 0; k < n; k++) S.rooms[done[(off + k) % done.length].id].mess = true;
+  for (let k = 0; k < n; k++) { const r = S.rooms[done[(off + k) % done.length].id]; r.mess = true; r.dagsgast = false; }
   persist();
+}
+// Gäster som checkar ut under dagen (data.js STAYS). S.gast = { dag, n, t }: n har kommit i dag, nästa kommer vid t.
+// Klockan startar när alla rum är städade och nästa rum inte går att öppna än, och går vidare även när spelet är stängt. → antal rum som blev stökiga nu
+export function dagensGaster(now = Date.now()) {
+  const t = today(); let nya = 0;
+  if (S.messDay !== t) return 0;
+  if (S.gast?.dag !== t) { if (messy().length || unfinished() || canOpen() || !doneRooms().length) return 0; S.gast = { dag: t, n: 0, t: now + STAYS[0] * 1000 }; persist(); return 0; }
+  const g = S.gast;
+  while (g.n < STAYS.length && now >= g.t) {
+    const done = doneRooms(), fria = done.filter((r) => !S.rooms[r.id].mess && !S.jobs[r.id]);
+    if (messy().length >= DAY_MAX || !fria.length) break;
+    const off = (dayNum(t) + 3 + g.n) % done.length, r = done.slice(off).concat(done.slice(0, off)).find((x) => fria.includes(x));
+    S.rooms[r.id].mess = true; S.rooms[r.id].dagsgast = true; nya++; g.n++;
+    if (g.n < STAYS.length) g.t += STAYS[g.n] * 1000;
+  }
+  if (nya) persist();
+  return nya;
+}
+// sekunder till nästa gäst checkar ut i dag, eller 0 när det inte kommer fler förrän i morgon
+export function nastaGast(now = Date.now()) {
+  const g = S.gast; if (g?.dag !== today() || g.n >= STAYS.length || new Date(g.t).getDate() !== new Date(now).getDate()) return 0;
+  return Math.max(1, Math.ceil((g.t - now) / 1000));
 }
 
 // ---------- städjobbet: ett rum i taget, fullt (plocka → skrubba → laga → inred) eller snabbt (plocka → skrubba) ----------
@@ -93,13 +124,14 @@ export function finishJob(pay) {
   const j = curJob(); if (!j) return null;
   const r = S.rooms[j.room], st = stars(j.mistakes);
   S.coins += pay;
-  let double = false;
+  let double = false; const dagsgast = !!(j.quick && r.dagsgast);
   if (j.restyle) { /* bara ny stil, ingen lön */ }
   else if (j.quick) {
     S.quick++; S.cleans++; r.cleans++; r.mess = false;
-    if (S.firstQuick !== today()) { S.firstQuick = today(); double = true; }
+    r.dagsgast = false;
+    if (!dagsgast && S.firstQuick !== today()) { S.firstQuick = today(); double = true; }
   } else { S.cleans++; r.cleans++; r.done = true; r.stars = Math.max(r.stars, st); r.mess = false; if (r.seed == null) r.seed = j.seed; }
-  if (!j.restyle) newWish(j.room);
+  if (!j.restyle && !dagsgast) newWish(j.room);
   j.stage = 'done';
   delete S.jobs[j.room]; S.cur = '';
   persist();
@@ -168,15 +200,15 @@ export function bumpStreak() {
   s.last = t; s.best = Math.max(s.best, s.n); persist();
   return { n: s.n, froze, milestone: [3, 7, 14, 30, 50, 100].includes(s.n) ? s.n : 0 };
 }
-export const freezeLeft = () => S.streak.freeze !== weekOf(today());
+// 20 % extra mynt i dagens gåva från den tredje gåvan. Hänger inte på sviten: en missad dag tar inte bort något.
+export const gavoBonus = () => S.gift.i >= 2 || streakNow() >= 3;
 
 // ---------- dagens gåva: sju kort, ett per dag man spelar ----------
 export const giftReady = () => S.gift.last !== today();
 export function takeGift() {
   if (!giftReady()) return null;
   const g = GIFTS[S.gift.i % 7], day = (S.gift.i % 7) + 1;
-  // sviten ger 20 % extra mynt från tredje dagen i rad
-  const bonus = streakNow() >= 3 && g.coins ? Math.round(g.coins * 0.2) : 0;
+  const bonus = gavoBonus() && g.coins ? Math.round(g.coins * 0.2) : 0;
   S.coins += (g.coins || 0) + bonus; S.soap += g.soap || 0;
   S.gift.i++; S.gift.last = today();
   persist();
@@ -196,7 +228,7 @@ export const PRODUCTS = {
   startpaket: { once: true, usd: '$1.99', icon: 'crate' },
   mynt: { once: false, usd: '$0.99', icon: 'jar' },
 };
-export const ORDER = ['allt', 'stilar', 'proffs', 'startpaket', 'mynt'];
+export const ORDER = ['startpaket', 'allt', 'stilar', 'proffs', 'mynt'];
 function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = readKop();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ok */ } }
@@ -218,5 +250,8 @@ export function grantProduct(k) {
   persist(); persistKop();
   return true;
 }
-// Startpaketet erbjuds i 72 timmar från tredje sessionen (det går alltid att köpa i butiken)
-export const offerLeft = () => (S.offer ? Math.max(0, S.offer + 72 * 3600e3 - Date.now()) : 0);
+// Högst ett självvisat köperbjudande per spelpass (main.js afterRoom, house.js shortOffer). Startpaketet har ingen nedräkning,
+// eftersom det alltid finns i butiken för samma pris.
+let erbjudet = -1;
+export const farErbjuda = () => erbjudet !== S.sessions;
+export const harErbjudit = () => { erbjudet = S.sessions; };

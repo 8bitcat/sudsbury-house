@@ -65,3 +65,10 @@
   - Prov: prov.mjs sv/en/de/fr, genomspel, utan-nat, gc-prov, kop-prov (skrevs om, testade ett annat spels varor) och i18n-koll gröna. Likhetskollen högst 8 % (Tinker Lane).
 - 2026-12-23 1.2 (bygge 5) inskickad till App Review 07:01, inskick 09070f6e, AFTER_APPROVAL. Ny appikon och nya butiksbilder på 15 språk.
   - Game Center-bilderna väntar till ett eget inskick efter godkännandet, eftersom Apples timkvot delas av alla spel: 218 av 240 är bytta. Se HANDOVER.md.
+- 2026-12-23 Balansrundan (grenen balans, planerad som självuppdatering 1.1.2). Mätt med balansagenten, adaptrar/sudsbury.mjs:
+  - Gäster checkar ut även under dagen (1 min, 10 min, 45 min, 2 h, 6 h), högst fem om dagen och tre stökiga rum samtidigt, med lägre lön (12 + 2 per rum). Förut fanns inget kvar att städa i två av tre pass.
+  - Biblioteket 850 → 1100, Vinden 1150 → 1700, Vinterträdgården 1500 → 2100, Strandboden 2000 → 2500 och Fyren 2600 → 2900, eftersom dagsgästerna ger fler mynt. Rosenträdgård 200 → 120 och Lapptäcke 200 → 160.
+  - Den som redan spelar behåller priset på rummet som står på tur. Med fem klara rum eller ett köp behålls alla gamla priser (state.js gamlaPriser).
+  - +20 % på dagens gåva gäller från den tredje gåvan och försvinner inte vid en missad dag. Kvällsnotisen om sviten är borttagen.
+  - Startpaketets nedräkning och märket «Populärast» är borttagna. Högst ett självvisat köperbjudande per spelpass, Startpaketet före Myntburken. Inga priser i App Store är ändrade.
+  - Missas: tiden mellan köp och att något nytt kommer varje dag. Det kräver fler rum och stilar att köpa.
