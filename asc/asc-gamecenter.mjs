@@ -202,7 +202,7 @@ async function texter(s, res, x, textAv) {
     return { ls, andra: onskat.filter(([loc, t]) => { const l = ls.find((y) => y.attributes.locale === loc); return !l || Object.keys(skillnad(l.attributes, t)).length; }) };
   };
   let { ls, andra } = await behov(v);
-  const bildSaknas = s === 'ach' && x.bild ? await bilderSaknas(ls, onskat) : false;
+  const bildSaknas = s === 'ach' && x.bild && !flagga('nya-bilder') ? await bilderSaknas(ls, onskat) : false;
   if (!andra.length && !bildSaknas && !(s === 'ach' && x.bild && flagga('nya-bilder'))) { console.log(`  ✓ språk ${onskat.map(([l]) => l).join(', ')} oförändrade (version ${v?.attributes.version} ${v?.attributes.state})`); return; }
   if (!v || !REDIGERBAR.includes(v.attributes.state)) {
     if (v && ['WAITING_FOR_REVIEW', 'IN_REVIEW', 'READY_FOR_REVIEW', 'PENDING_RELEASE'].includes(v.attributes.state)) {
@@ -245,13 +245,14 @@ async function bilderSaknas(ls, onskat) {
   return false;
 }
 async function bild(l, fil) {
+  // redan utbytt i en tidigare körning (samma fil, samma språkrad)? då kan --nya-bilder köras om efter ett avbrott.
+  // Minnet skrivs först när Apple svarat COMPLETE, så bilden behöver inte läsas igen (nyckelns kvot delas av alla appar)
+  const mfil = path.resolve(APP, '..', 'tools', 'out', 'gc-uppladdat.json'), minne = fs.existsSync(mfil) ? JSON.parse(fs.readFileSync(mfil, 'utf8')) : {}, sum = crypto.createHash('md5').update(fs.readFileSync(fil)).digest('hex');
+  if (flagga('nya-bilder') && minne[l.id] === sum) return;
   const har = await bildAv(l);
   // en bild som aldrig blev uppladdad (t.ex. avbruten körning) räknas inte: ta bort och ladda upp igen
   const klar = har && ['COMPLETE', 'UPLOAD_COMPLETE'].includes(har.attributes?.assetDeliveryState?.state);
   if (klar && !flagga('nya-bilder')) return;
-  // redan utbytt i en tidigare körning (samma fil, samma språkrad)? då kan --nya-bilder köras om efter ett avbrott
-  const mfil = path.resolve(APP, '..', 'tools', 'out', 'gc-uppladdat.json'), minne = fs.existsSync(mfil) ? JSON.parse(fs.readFileSync(mfil, 'utf8')) : {}, sum = crypto.createHash('md5').update(fs.readFileSync(fil)).digest('hex');
-  if (klar && minne[l.id] === sum) return;
   const klart = () => { minne[l.id] = sum; fs.mkdirSync(path.dirname(mfil), { recursive: true }); fs.writeFileSync(mfil, JSON.stringify(minne)); };
   if (har) { await call('DELETE', `/v2/gameCenterAchievementImages/${har.id}`); console.log(`  - gammal bild borttagen (${l.attributes.locale})`); }
   const data = fs.readFileSync(fil);
