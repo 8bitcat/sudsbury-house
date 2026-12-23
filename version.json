@@ -1,6 +1,6 @@
 {
-  "version": "1.1.1",
-  "title": "Hela spelet omritat: rummen, huset, havet, smutsen, menyerna och ikonen",
-  "zip": "app-paket/sudsbury-1.1.1.zip",
-  "sha256": "a21eea00487cef45340552c08a94aa69d5e624109a4150dd2ae963ad7652dbd3"
+  "version": "1.1.2",
+  "title": "Rummens standard och bättre städverktyg",
+  "zip": "app-paket/sudsbury-1.1.2.zip",
+  "sha256": "7cc520c7ad7331dcbb7278b1336d22d7c2030e82f289f38630d36c02b1d6075c"
 }
