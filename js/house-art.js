@@ -16,7 +16,7 @@ let cache = { key: '', art: null };
 export function houseArt(L) {
   const key = JSON.stringify(L);
   if (cache.key === key) return cache.art;
-  const g = geo(L), H = g.S0 + 58;
+  const g = geo(L), H = L.SB + L.ch + 52;
   const P = new Pix(L.W, H);
   sky(P, L, g);
   chimney(P, L, g);
@@ -24,10 +24,11 @@ export function houseArt(L) {
   dormer(P, L, g);
   sign(P, L, g);
   facade(P, L, g);
-  for (const r of L.rooms) opening(P, L, r);
+  for (const r of L.rooms) if (!r.out) opening(P, L, r);
   ground(P, L, g, H);
+  seaside(P, L, g);
   for (const r of L.rooms) if (r.pw) plaque(P, Math.round(r.x + L.cw / 2 - r.pw / 2), r.y + L.ch + 3, r.pw, 12, r.st === 'L');
-  cache = { key, art: { cv: P.flush(), H, chim: g.chim, S0: g.S0, boat: g.boat, glints: g.glints, cx: g.cx } };
+  cache = { key, art: { cv: P.flush(), H, chim: g.chim, S0: g.S0, boat: g.boat, lamp: g.lamp, glints: g.glints, cx: g.cx } };
   return cache.art;
 }
 
@@ -36,7 +37,7 @@ function geo(L) {
   const slopeY = (x) => L.RY + (Math.abs(x + 0.5 - cx) / halfW) * (yb - L.RY);
   const S0 = L.GY + 38;
   const glints = [];
-  for (let i = 0; i < 14; i++) glints.push([Math.round(4 + hash(i, 1, 501) * (L.W - 8)), Math.round(S0 + 6 + hash(i, 2, 501) * 44)]);
+  for (let i = 0; i < 20; i++) glints.push([Math.round(4 + hash(i, 1, 501) * (L.W - 8)), i < 13 ? Math.round(S0 + 6 + hash(i, 2, 501) * 60) : Math.round(L.SB + L.ch + 30 + hash(i, 2, 501) * 18)]);
   return {
     cx, halfW, yb, slopeY, S0, G1: L.GY + 31, HZ: L.GY - Math.round(L.floorH * 0.55),
     sun: [Math.max(18, L.hx + 22), L.RY + 11], chim: [0, 0], boat: [Math.round(cx) + 12, S0 + 9], glints,
@@ -52,7 +53,7 @@ function sky(P, L, g) {
     const d = Math.hypot(X + 0.5 - sx, Y + 0.5 - sy);
     if (d < 4) c = d < 2.6 ? 0xfffbe8 : 0xfff2b8;
     else if (d < 5.5) c = 0xffe08a;
-    else if (d < 22) c = qmix(c, 0xfff4c9, ((22 - d) / 22) * 0.75, X, Y, 4);
+    else if (d < 9) c = mix(c, 0xfff4c9, 0.5); else if (d < 13) c = mix(c, 0xfff4c9, 0.24); else if (d < 18) c = mix(c, 0xfff4c9, 0.1);
     return c;
   });
   // moln (de lägre syns bara på breda skärmar, bredvid huset)
@@ -75,7 +76,7 @@ function cloud(P, cx, cy, s) {
   P.area(Math.floor(cx - 26 * s), Math.floor(top), Math.ceil(46 * s), Math.ceil(12 * s), (X, Y) => {
     if (Y > bot) return null;
     if (!B.some(([bx, by, rx, ry]) => Math.hypot((X + 0.5 - bx) / rx, (Y + 0.5 - by) / ry) < 1)) return null;
-    const q = (Y - top) / (bot - top) + ((X - cx) / (30 * s)) * 0.35 + (bayer(X, Y) - 0.5) * 0.18;
+    const q = (Y - top) / (bot - top) + ((X - cx) / (30 * s)) * 0.35;
     return q < 0.42 ? WHITE : q < 0.74 ? 0xeaf6f8 : 0xc4dfea;
   });
 }
@@ -149,7 +150,7 @@ function dormer(P, L, g) {
   });
   P.hl(cx - 12, wb, 24, 0x7d6e55);
   // skugga till höger om kupan
-  for (let Y = base - 2; Y < wb + 2; Y++) for (let k = 0; k < 4; k++) if (bayer(cx + 12 + k, Y) < 1 - k * 0.22) P.darken(cx + 12 + k, Y, 1, 1, 0.74);
+  for (let Y = base - 2; Y < wb + 2; Y++) for (let k = 0; k < 4; k++) P.darken(cx + 12 + k, Y, 1, 1, 0.72 + k * 0.07);
 }
 function sign(P, L, g) {
   const sw = L.signW, sh = 16, sx = Math.round(g.cx - sw / 2), sy = L.FY0 - 25;
@@ -242,7 +243,7 @@ function dimRoom(P, x, y, w, h, seed, warm) {
   if (!warm) {
     cobweb(P, x, y, 13, 1); cobweb(P, x + w - 1, y, 10, -1);
     // dammstrimma av ljus genom en springa
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const d = i - j * 0.55 - w * 0.1; if (d > 0 && d < 10) P.px(x + i, y + j, 0xffe6a8, bayer(x + i, y + j) < 0.6 ? 0.07 : 0.04); }
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const d = i - j * 0.55 - w * 0.1; if (d > 0 && d < 10) P.px(x + i, y + j, 0xffe6a8, 0.06); }
     for (let k = 0; k < 18; k++) P.px(x + hash(k, 1, seed) * w, y + hash(k, 2, seed) * h * 0.8, 0xd8d4e8, 0.35);
   }
 }
@@ -257,7 +258,7 @@ function sheet(P, cx, by, rw, rh, seed, warm) {
     if (v > 0.93 && Math.sin(X * 0.9 + seed) > 0.6) return null;
     if (v - dome < 0.07 || Math.abs(u) > 0.94) return edge;
     let c = base;
-    const l = -u * 0.6 - (1 - v) * 0.5 + (bayer(X, Y) - 0.5) * 0.25;
+    const l = -u * 0.6 - (1 - v) * 0.5;
     if (l > 0.25) c = lit; else if (l < -0.45) c = dk;
     if (v > 0.5 && Math.sin(u * 10 + seed) > 0.75) c = dk;
     return jit(c, X, Y, seed, 0.05);
@@ -349,11 +350,10 @@ function ground(P, L, g, H) {
   });
   // gräset
   P.area(0, GY + 2, W, G1 - GY - 2, (X, Y, i, j) => {
-    const h = hash(X, Y >> 1, 41) + (bayer(X, Y) - 0.5) * 0.12;
-    let c = h > 0.86 ? 0x8ac86a : h > 0.62 ? 0x6fb058 : h < 0.12 ? 0x3f7a3a : 0x5a9a4a;
-    if (((X + (Y >> 2) * 3) % 23) === 0 && h > 0.4) c = 0x9ad07a;
-    return jit(c, X, Y, 42, 0.05);
+    // lugn botten i två toner som mörknar mot staketet; tuvorna läggs ovanpå
+    return j < 2 ? 0x4c8a44 : hash(X >> 4, Y >> 2, 41) > 0.6 ? 0x64a653 : 0x5a9a4a;
   });
+  for (let k = 0; k < Math.round(W * 0.7); k++) { const x = Math.floor(hash(k, 5, 41) * W), y = GY + 5 + Math.floor(hash(k, 6, 41) * (G1 - GY - 7)), hi = k % 3 === 0 ? 0x9ad07a : 0x7cbf62; P.px(x, y, hi); P.px(x + 1, y - 1, hi); P.px(x + 2, y, hi); P.hl(x, y + 1, 3, 0x3f7a3a); }
   // grästuvor mot havet på sidorna
   for (let X = 0; X < W; X++) if ((X < hx - 1 || X > hx + hw) && hash(X, 1, 43) > 0.45) { P.px(X, GY + 1, 0x6fb058); if (hash(X, 2, 43) > 0.6) P.px(X, GY, 0x8ac86a); }
   // kontaktskugga under huset och åt höger (ljuset från vänster)
@@ -438,6 +438,64 @@ function ground(P, L, g, H) {
   const [bx, by] = g.boat;
   P.ell(bx + 15, by + 18, 14, 2.4, 0x183a4a, 0.4);
   P.line(jx + jw, S0 + 18, bx + 4, by + 13, 0xd9c8a6);
+}
+
+// ---------- vid havet: badhytten och fyren på bryggan ----------
+function seaside(P, L, g) {
+  const { hx, hw, SB, cw, ch } = L, out = L.rooms.filter((r) => r.out), deck = SB + ch + 2, WOOD = 0xb08a62;
+  // sandreveln och stenarna under bryggan
+  P.oval(hx + hw / 2, deck + 30, hw / 2 + 2, 11, (X, Y, t) => (t > 0.93 ? 0xfffaf0 : t > 0.84 ? 0x9fdcd8 : Y > deck + 35 ? 0xcdb47e : 0xe6d2a0));
+  // pålarna med skum
+  for (let X = hx + 6; X < hx + hw - 5; X += 24) { P.area(X, deck + 15, 5, 16, (x, y, i, j) => (i === 0 ? 0xb5835a : i === 4 ? 0x4a3020 : j < 3 ? 0x5e3d25 : 0x8a5d3b)); P.hl(X - 1, deck + 31, 7, 0xfffaf0); P.hl(X, deck + 32, 7, 0x3f8ea0); }
+  for (const [rx, a, b] of [[hx + hw - 14, 10, 6], [hx + hw - 27, 6, 4], [hx + 16, 7, 4]]) P.oval(rx, deck + 32, a, b, (X, Y, t) => { const l = (rx - X) / a + (deck + 32 - Y) / b; return t > 0.86 ? 0x4b484c : l > 0.55 ? 0xc8c2b8 : l > -0.35 ? 0x97918b : 0x6a6568; });
+  // däcket och framkanten där namnen sitter
+  P.area(hx - 3, deck, hw + 6, 18, (X, Y, i, j) => {
+    if (i === 0 || i === hw + 5) return 0x4a3020;
+    if (j < 3) return X % 13 === 0 ? 0x8a6644 : j === 0 ? 0xe8c494 : 0xd0a878;
+    if (j === 3) return 0x5e3d25; if (j === 17) return 0x4a3020;
+    const c = X % 13 === 0 ? 0x6e4a30 : X % 13 === 1 ? 0xb98f66 : WOOD; return j === 4 ? mul(c, 0.8) : j > 14 ? mul(c, 0.86) : c;
+  });
+  for (const r of out) (r.kind === 'hut' ? hut : tower)(P, L, g, r);
+  for (const r of out) opening(P, L, r);
+}
+function hut(P, L, g, r) {
+  const { x, y } = r, w = L.cw, h = L.ch, cx = x + w / 2, top = y - 33, hW = w / 2 + 6;
+  // väggen runt rummet: randiga brädor
+  P.area(x - 3, y - 6, w + 6, h + 7, (X, Y, i) => (i === 0 || i === w + 5 ? 0x7a2f34 : i < 3 ? 0xf79a86 : 0xd9685c));
+  // gaveln: lodräta brädor i korall och grädde, vita vindskivor, en livboj
+  P.area(Math.floor(cx - hW), top, Math.ceil(hW * 2), 29, (X, Y) => {
+    const v = Y - top - (Math.abs(X + 0.5 - cx) / hW) * 26; if (v < 0) return null;
+    if (v < 1) return 0x8a7a60; if (v < 4) return X < cx ? (v < 3 ? 0xfffaf0 : 0xd8ccb2) : (v < 3 ? 0xf0e6d2 : 0xbfb398);
+    const k = Math.floor((X - Math.floor(cx) + 400) / 8) & 1, e = (X - Math.floor(cx) + 400) % 8, c = k ? 0xf2806f : 0xfff1dc;
+    return v < 6 ? mul(c, 0.78) : e === 7 ? mul(c, 0.86) : e === 0 ? mix(c, WHITE, 0.25) : c;
+  });
+  P.area(Math.floor(cx - hW) - 1, y - 6, Math.ceil(hW * 2) + 2, 3, (X, Y, i, j) => [0xfffaf0, 0xe2d4b6, 0x8e7a5c][j]);
+  P.oval(cx, y - 15, 6, 6, (X, Y, t) => { const d = Math.hypot(X + 0.5 - cx, Y + 0.5 - y + 15); if (d < 2.4) return null; const a = Math.abs(X + 0.5 - cx) < 1.6 || Math.abs(Y + 0.5 - y + 15) < 1.6; return t > 0.92 ? 0x8a3a3c : a ? 0xe0645a : X + Y < cx + y - 15 ? 0xfffaf0 : 0xe6dcc6; });
+  // vimpeln
+  P.vl(Math.round(cx), top - 9, 10, 0x8a7a60); for (let k = 0; k < 8; k++) P.vl(Math.round(cx) + 1 + k, top - 9 + (k >> 1), 6 - ((k >> 1) * 2), k & 1 ? 0x3f97a8 : 0x62b6c2);
+}
+function tower(P, L, g, r) {
+  const { x, y } = r, w = L.cw, h = L.ch, cx = Math.round(x + w / 2), top = y - 46;
+  // bottenvåningen: vitkalkad sten
+  const sten = (X, Y) => { const row = Math.floor((Y + 400) / 6), i = (X + (row & 1) * 5 + 400) % 10, j = (Y + 400) % 6; return j === 5 || i === 9 ? 0xd8ccb2 : j === 0 ? 0xfffaf0 : 0xf3ead8; };
+  P.area(x - 3, y - 7, w + 6, h + 8, (X, Y, i, j) => (i === 0 || i === w + 5 || j === 0 ? 0x8a7a60 : i >= w + 3 ? mul(sten(X, Y), 0.84) : sten(X, Y)));
+  P.area(x - 5, y - 8, w + 10, 3, (X, Y, i, j) => (i === 0 || i === w + 9 ? 0x8a4a40 : [0xf79a86, 0xe0645a, 0xa83f44][j]));
+  // tornet: smalnar uppåt, röda och vita band, rundat ljus från vänster
+  P.area(cx - 16, top + 17, 32, 22, (X, Y, i, j) => {
+    const hw = 11 + j * 0.2, u = (X + 0.5 - cx) / hw; if (Math.abs(u) > 1) return null;
+    if (Math.abs(u) > 0.92) return 0x7d6e55;
+    const red = j >= 7 && j < 15, c = u < -0.55 ? (red ? 0xf2806f : 0xfffaf0) : u < 0.35 ? (red ? 0xe0645a : 0xf6ecd8) : u < 0.7 ? (red ? 0xc04c4c : 0xdccfb6) : (red ? 0x9a3840 : 0xbfb09a);
+    return c;
+  });
+  P.area(cx - 2, top + 26, 5, 7, (X, Y, i, j) => (i === 0 || i === 4 || j === 0 || j === 6 ? 0x6e4a30 : j < 3 ? 0xffe9a8 : 0xf2c14e));
+  // balkongen med räcke
+  P.area(cx - 15, top + 14, 30, 3, (X, Y, i, j) => (i === 0 || i === 29 ? 0x3f3036 : [0x8a7a80, 0x5c4652, 0x412d36][j]));
+  P.hl(cx - 14, top + 9, 28, 0x5c4652); for (let k = -14; k <= 13; k += 3) P.vl(cx + k, top + 9, 5, 0x5c4652);
+  // lyktan och kupolen
+  P.area(cx - 7, top + 5, 14, 9, (X, Y, i, j) => (i === 0 || i === 13 || i === 4 || i === 9 ? 0x5e4a40 : i > 4 && i < 9 ? 0xfffbe0 : i < 4 ? 0xffe9a8 : 0xf2c14e));
+  P.area(cx - 9, top - 2, 18, 7, (X, Y, i, j) => { const hw = [2, 4, 6, 7, 8, 9, 9][j], d = X + 0.5 - cx; if (Math.abs(d) > hw) return null; return j === 6 ? 0x7a2a34 : Math.abs(d) > hw - 1 ? 0x8a3a3c : d < -hw * 0.3 ? 0xf2806f : d < hw * 0.4 ? 0xe0645a : 0xb8464a; });
+  P.vl(cx, top - 6, 4, 0x8a6a24); P.vl(cx - 1, top - 6, 4, 0xf2c14e);
+  g.lamp = [cx, top + 9];
 }
 
 // ---------- båten (egen liten bild, guppar) ----------

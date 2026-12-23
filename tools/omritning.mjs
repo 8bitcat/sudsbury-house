@@ -17,7 +17,7 @@ const scen = (namn, save, js, o = {}) => S.push({ namn, save, js, ...o });
 scen('start', null, '');
 for (const id of ID) {
   scen(`rum-${id}-stokigt`, spar(ID.indexOf(id)), `t.G.startClean('${id}', false)`);
-  scen(`rum-${id}-klart`, spar(10), `t.G.startClean('${id}', true, { restyle: true }); t.S.rooms['${id}'].decor = ${JSON.stringify(dek(id))}`);
+  scen(`rum-${id}-klart`, spar(10), `t.G.startClean('${id}', false, { restyle: true }); t.S.rooms['${id}'].decor = ${JSON.stringify(dek(id))}`);
 }
 scen('skrubba', spar(4), `t.G.startClean('living', false); t.tidyAll()`);
 scen('laga', spar(4), `t.G.startClean('living', false); t.tidyAll(); await new Promise(r=>setTimeout(r,900)); t.cleanAll()`, { vanta: 1500 });
@@ -28,7 +28,7 @@ for (const m of ['gift', 'streak', 'friends', 'more', 'notis', 'offer', 'guide',
 scen('ruta-husboken', spar(6), `t.G.go('house'); t.G.show('book', { i: 3 }); await new Promise(r=>setTimeout(r,400)); t.G.mdata.t0 = t.G.t - 1.48`, { vanta: 40 });
 scen('ruta-rumsinfo', spar(6), `t.G.go('house'); t.G.modal = 'roominfo'; t.G.mdata = { id: 'kitchen' }`);
 scen('ruta-belöning'.replace('ö', 'o'), spar(6), `t.G.go('house'); t.G.modal = 'reward'; t.G.mdata = { icon: 'crate', title: 'Startpaket', body: 'Tack! Ditt köp är klart.' }`);
-scen('ruta-rumklart', spar(5), `t.G.startClean('library', false); t.decorAll({ wall: 'rose', rug: 'patch', lamp: 'tulip' })`, { vanta: 3600 });
+scen('ruta-rumklart', spar(5), `t.G.startClean('library', false); t.curJob().stage = 'decor'; t.cleanAll(); t.decorAll({ wall: 'rose', rug: 'patch', lamp: 'tulip' })`, { vanta: 3600 });
 const ko = S.filter((s) => new RegExp(filt).test(s.namn)), fel = [], T0 = Date.now(), n = ko.length;
 const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 await Promise.all([...Array(6)].map(async () => {

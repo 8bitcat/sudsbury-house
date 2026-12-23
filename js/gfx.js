@@ -133,6 +133,11 @@ export function sparkle(c, x, y, s, col = PAL.white) {
 export function bubble(c, x, y, r) { disc(c, x, y, r + 1, PAL.sea3); disc(c, x, y, r, PAL.sea5); if (r > 1) { disc(c, x, y, r - 1, PAL.white); disc(c, x + 0.5, y + 0.5, Math.max(0, r - 2), PAL.sea5); } px(c, x - r / 2, y - r / 2, PAL.white); }
 
 // ---------- rutor ----------
+// svagt vågmönster på överraden och flikraden
+export function waves(c, x, y, w, h, col) {
+  c.fillStyle = col;
+  for (let j = 0, r = 0; j + 3 < h; j += 8, r++) for (let i = (r & 1) * 8 - 8; i < w; i += 16) for (const [dx, dy, l] of [[0, 2, 2], [2, 1, 2], [4, 0, 3], [7, 1, 2], [9, 2, 2]]) { const a = Math.max(0, i + dx), b = Math.min(w, i + dx + l); if (b > a) c.fillRect(x + a, y + j + dy, b - a, 1); }
+}
 // kind: 'tile' (kakel med fogar) | 'card' (tvättlapp, gräddvit) | 'sea' (havsblå) | 'mint' | 'coral' | 'dark' | 'butter'
 const PANEL = {
   tile: { a: PAL.sea5, b: PAL.sea4, edge: PAL.sea1, hi: PAL.white, lo: PAL.sea3 },
@@ -143,16 +148,31 @@ const PANEL = {
   butter: { a: PAL.butter1, b: PAL.butter2, edge: PAL.butter4, hi: PAL.butter0, lo: PAL.butter2 },
   dark: { a: PAL.ink1, b: PAL.ink0, edge: PAL.ink0, hi: PAL.ink2, lo: PAL.ink0 },
 };
+const tileCv = new Map();
+function tiles(w, h) {
+  const key = w + 'x' + h; let k = tileCv.get(key); if (k) return k;
+  if (tileCv.size > 12) tileCv.clear();
+  k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'), N = 16;
+  g.beginPath(); g.rect(1, 0, w - 2, h); g.rect(0, 1, w, h - 2); g.clip();
+  rect(g, 0, 0, w, h, '#a3d6d8');
+  const x0 = -Math.floor((N - (w % N)) / 2) % N;
+  for (let r = 0; r * N < h; r++) for (let q = 0; x0 + q * N < w; q++) {
+    const x = x0 + q * N, y = r * N, v = rnd(q * 31 + r * 97 + 5);
+    rect(g, x, y, N - 1, N - 1, v > 0.8 ? '#c0e6e6' : v < 0.2 ? '#d2f0ee' : '#c8ecea');
+    rect(g, x, y, N - 1, 1, '#e3f7f3'); rect(g, x, y, 1, N - 1, '#e3f7f3'); rect(g, x, y + N - 2, N - 1, 1, '#b2dddd'); rect(g, x + N - 2, y + 1, 1, N - 2, '#b2dddd');
+    if (r > 0 && (q + r * 3) % 7 === 3) { // snäcka
+      const cx = x + 7, cy = y + 5, m = '#9ccfd2'; rect(g, cx - 2, cy - 1, 5, 1, m); rect(g, cx - 3, cy, 7, 3, m); rect(g, cx - 2, cy + 3, 5, 1, m); rect(g, cx - 1, cy + 4, 3, 1, m); rect(g, cx - 1, cy, 1, 3, '#d8f2ef'); rect(g, cx + 1, cy, 1, 3, '#d8f2ef');
+    }
+  }
+  tileCv.set(key, k); return k;
+}
 export function panel(c, x, y, w, h, kind = 'card') {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   const K = PANEL[kind] || PANEL.card;
   rect(c, x + 2, y + h, w - 2, 2, 'rgba(10,20,30,0.35)');
   rect(c, x + 2, y, w - 4, h, K.edge); rect(c, x + 1, y + 1, w - 2, h - 2, K.edge); rect(c, x, y + 2, w, h - 4, K.edge);
   rect(c, x + 2, y + 1, w - 4, h - 2, K.a); rect(c, x + 1, y + 2, w - 2, h - 4, K.a);
-  if (kind === 'tile') {   // kakelfogar
-    for (let py = y + 12; py < y + h - 3; py += 12) rect(c, x + 1, py, w - 2, 1, K.b);
-    for (let px2 = x + 12; px2 < x + w - 3; px2 += 12) rect(c, px2, y + 1, 1, h - 2, K.b);
-  }
+  if (kind === 'tile' && h > 64) c.drawImage(tiles(w - 2, h - 2), x + 1, y + 1);
   rect(c, x + 3, y + 1, w - 6, 1, K.hi); rect(c, x + 1, y + 3, 1, h - 6, K.hi);
   rect(c, x + 3, y + h - 2, w - 6, 1, K.lo);
 }

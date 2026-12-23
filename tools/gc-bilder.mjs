@@ -26,33 +26,33 @@ const bilder = await page.evaluate(async (ids) => {
   const { PAL } = await import('/js/gfx.js');
   const K = Object.fromEntries(Object.entries(PAL).map(([n, v]) => [n, parseInt(v.slice(1), 16)]));
   const ik = (n) => paintIcon(n, K);   // 18×18 med kontur
-  const N = 64, S = 8;
+  
   // ringen i tre toner (ljus uppe till vänster) + mörk kant
   const NIVA = { brons: [0xf0b080, 0xc47a48, 0x8a4c2a], silver: [0xf2f4f8, 0xb8c0cc, 0x6e7686], guld: [0xfff4c9, 0xf2c14e, 0xc48d2b] };
   // vad varje prestation visar: [nivå, [ikon, skala, dx, dy]…]
   const MOTIV = {
-    forsta_rummet: ['brons', ['broom', 2, 0, 0]],
-    tre_rum: ['silver', ['house', 1, -9, 5], ['house', 1, 9, 5], ['house', 1, 0, -8]],
-    hela_huset: ['guld', ['bighouse', 2, 0, 0]],
-    tre_stjarnor: ['silver', ['star', 1, -11, 3], ['star', 1, 11, 3], ['star', 1, 0, -5]],
-    alla_stjarnor: ['guld', ['bighouse', 1, 0, 6], ['star', 1, -12, -8], ['star', 1, 0, -12], ['star', 1, 12, -8]],
-    sorterat_100: ['brons', ['crate', 2, 0, 0]],
-    sorterat_1000: ['guld', ['crate', 2, -2, 2], ['check', 1, 11, -11]],
-    stadningar_25: ['brons', ['sponge', 2, 0, 0]],
-    stadningar_100: ['guld', ['mop', 2, 0, 1], ['sparkles', 1, 12, -11]],
-    snabb_10: ['silver', ['duster', 2, -1, 1], ['sparkles', 1, 12, -11]],
-    stilsamlare: ['silver', ['palette', 2, 0, 0]],
-    manga_stilar: ['guld', ['palette', 1, -9, 6], ['paint', 1, 9, 6], ['sparkles', 1, 0, -9]],
-    svit_3: ['brons', ['flame', 2, 0, 0]],
-    svit_7: ['silver', ['flame', 1, -8, 2], ['flame', 2, 6, -1]],
-    svit_30: ['guld', ['flame', 1, -12, 4], ['flame', 1, 12, 4], ['flame', 2, 0, -2]],
-    gavor_7: ['silver', ['gift', 2, 0, 0]],
+    forsta_rummet: ['brons', ['broom', 0, 0]],
+    tre_rum: ['silver', ['house', -11, 6], ['house', 11, 6], ['house', 0, -9]],
+    hela_huset: ['guld', ['bighouse', 0, 0]],
+    tre_stjarnor: ['silver', ['star', -12, 5], ['star', 12, 5], ['star', 0, -7]],
+    alla_stjarnor: ['guld', ['bighouse', 0, 9], ['star', -12, -7], ['star', 0, -11], ['star', 12, -7]],
+    sorterat_100: ['brons', ['crate', 0, 0]],
+    sorterat_1000: ['guld', ['crate', -10, 7], ['crate', 10, 7], ['crate', 0, -7]],
+    stadningar_25: ['brons', ['sponge', 0, 0]],
+    stadningar_100: ['guld', ['mop', -9, -4], ['bucket', 9, 4], ['sparkles', 7, -12]],
+    snabb_10: ['silver', ['duster', 0, 0]],
+    stilsamlare: ['silver', ['palette', 0, 0]],
+    manga_stilar: ['guld', ['palette', -10, 6], ['paint', 10, 6], ['sparkles', 0, -10]],
+    svit_3: ['brons', ['flame', 0, 0]],
+    svit_7: ['silver', ['flame', -9, 1], ['flame', 9, 1]],
+    svit_30: ['guld', ['flame', -13, 4], ['flame', 13, 4], ['flame', 0, -4]],
+    gavor_7: ['silver', ['gift', 0, 0]],
   };
   const hex = (v) => '#' + v.toString(16).padStart(6, '0');
   const ut = {};
   for (const id of ids) {
-    const [niva, ...lager] = MOTIV[id] || ['brons', ['star', 2, 0, 0]];
-    const R = NIVA[niva];
+    const [niva, ...lager] = MOTIV[id] || ['brons', ['star', 0, 0]];
+    const R = NIVA[niva], N = lager.length > 1 ? 64 : 32, S = 512 / N, m = N / 64;   // en sak: 32 pixlar, flera: 64. Aldrig två pixelstorlekar i samma bild
     const c = document.createElement('canvas'); c.width = N; c.height = N;
     const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
     // bakgrund: havsblått kakel med ljusa fogar, som badrummets kakel
@@ -61,21 +61,21 @@ const bilder = await page.evaluate(async (ids) => {
       x.fillStyle = fog ? PAL.sea3 : alt ? PAL.sea1 : PAL.sea2; x.fillRect(xx, yy, 1, 1);
     }
     // medaljen: kant, ring i tre toner, kant, krämvit insida med svag skugga nere till höger
-    const cx = 31.5, cy = 31.5;
+    const cx = (N - 1) / 2, cy = cx, ut0 = N / 2 - (m < 1 ? 0.6 : 2.2), ring = m < 1 ? 2.6 : 4.4;
     for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) {
-      const d = Math.hypot(xx - cx, yy - cy);
-      if (d > 29.5) continue;
+      const d = Math.hypot(xx - cx, yy - cy), l = (xx - cx + yy - cy) / ut0;
+      if (d > ut0) { if (Math.hypot(xx - cx - 1, yy - cy - 1) <= ut0) { x.fillStyle = 'rgba(24,58,74,0.5)'; x.fillRect(xx, yy, 1, 1); } continue; }
       let f;
-      if (d > 28.5) f = K.ink0;
-      else if (d > 24.5) f = (xx + yy < 58) ? R[0] : (xx + yy < 70 ? R[1] : R[2]);
-      else if (d > 23.5) f = K.ink0;
-      else f = d > 20 && xx + yy > 66 ? K.cream2 : K.cream;
+      if (d > ut0 - 1) f = K.ink1;
+      else if (d > ut0 - 1 - ring) f = l < -0.5 ? R[0] : l < 0.55 ? R[1] : R[2];
+      else if (d > ut0 - 2 - ring) f = l < 0 ? R[2] : R[0];
+      else f = l > 0.75 ? K.cream2 : l < -0.7 ? K.paper : K.cream;
       x.fillStyle = hex(f); x.fillRect(xx, yy, 1, 1);
     }
-    for (const [namn, k, dx, dy] of lager) {
+    for (const [namn, dx, dy] of lager) {
       const img = ik(namn); if (!img) continue;
-      const w = img.width * k, h = img.height * k;
-      x.drawImage(img, Math.round(32 - w / 2 + dx), Math.round(32 - h / 2 + dy), w, h);
+      const w = img.width, h = img.height;
+      x.drawImage(img, Math.round(N / 2 - w / 2 + dx), Math.round(N / 2 - h / 2 + dy), w, h);
     }
     const big = document.createElement('canvas'); big.width = N * S; big.height = N * S;
     const bx = big.getContext('2d'); bx.imageSmoothingEnabled = false; bx.drawImage(c, 0, 0, N * S, N * S);
