@@ -88,7 +88,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   await bild(900);
   // 5. biblioteket klart
   await ev(() => { const t = window.__sh; t.G.startClean('library', false); t.decorAll({ wall: 'rose', rug: 'patch', lamp: 'tulip' }); });
-  await bild(3000);   // alla tre stjärnorna har landat
+  await bild(5500);   // alla tre stjärnorna och mynten har landat
   console.log(`✓ ${lang} ${enh}: ${n} bilder`);
   await pg.close();
 }
